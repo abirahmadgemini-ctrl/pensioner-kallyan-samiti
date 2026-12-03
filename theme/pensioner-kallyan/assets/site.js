@@ -92,8 +92,8 @@
     const defaultPrefs = {
         fontStep: 0,
         lineStep: 0,
+        cursorStep: 0,
         readable: false,
-        cursor: false,
         spacing: false,
         align: false,
         weight: false,
@@ -111,7 +111,10 @@
     let prefs = { ...defaultPrefs };
     try {
         const stored = JSON.parse(localStorage.getItem(A11Y_KEY) || 'null');
-        if (stored && typeof stored === 'object') prefs = { ...defaultPrefs, ...stored };
+        if (stored && typeof stored === 'object') {
+            prefs = { ...defaultPrefs, ...stored };
+            if (stored.cursor && !stored.cursorStep) prefs.cursorStep = 2;
+        }
     } catch (e) {}
 
     const readingLineEl = document.createElement('div');
@@ -145,8 +148,12 @@
         <div class="pks-a11y-card">
           <h3>Senior Reading &amp; Cursor</h3>
           <div class="pks-a11y-stepper">
-            <span>Big Cursor (বড় কার্সর)</span>
-            <button type="button" class="pks-a11y-mod" style="padding:0.4rem 0.9rem;flex-direction:row;" data-toggle="cursor"><span>&#8598;</span> Toggle</button>
+            <span>Cursor Size (কার্সর)</span>
+            <div class="pks-a11y-step-btns">
+              <button type="button" data-step="cursor" data-dir="-1" aria-label="Decrease cursor size">−</button>
+              <span data-val="cursor">Default</span>
+              <button type="button" data-step="cursor" data-dir="1" aria-label="Increase cursor size">+</button>
+            </div>
           </div>
           <div class="pks-a11y-stepper">
             <span>Font Size</span>
@@ -211,11 +218,16 @@
 
         const fontLabel = drawer.querySelector('[data-val="font"]');
         const lineLabel = drawer.querySelector('[data-val="line"]');
+        const cursorLabel = drawer.querySelector('[data-val="cursor"]');
+        const cursorNames = ['Default', '36px', '48px', '64px'];
         if (fontLabel) fontLabel.textContent = prefs.fontStep === 0 ? 'Default' : `${100 + prefs.fontStep * 8}%`;
         if (lineLabel) lineLabel.textContent = prefs.lineStep === 0 ? 'Default' : `${(1.68 + prefs.lineStep * 0.2).toFixed(1)}x`;
+        if (cursorLabel) cursorLabel.textContent = cursorNames[prefs.cursorStep] || 'Default';
 
         html.classList.toggle('pks-a11y-readable', prefs.readable);
-        html.classList.toggle('pks-a11y-cursor', prefs.cursor);
+        html.classList.toggle('pks-a11y-cursor-1', prefs.cursorStep === 1);
+        html.classList.toggle('pks-a11y-cursor-2', prefs.cursorStep === 2);
+        html.classList.toggle('pks-a11y-cursor-3', prefs.cursorStep === 3);
         html.classList.toggle('pks-a11y-spacing', prefs.spacing);
         html.classList.toggle('pks-a11y-align', prefs.align);
         html.classList.toggle('pks-a11y-weight', prefs.weight);
@@ -259,6 +271,7 @@
             const dir = parseInt(btn.dataset.dir, 10);
             if (btn.dataset.step === 'font') prefs.fontStep = Math.max(-2, Math.min(4, prefs.fontStep + dir));
             if (btn.dataset.step === 'line') prefs.lineStep = Math.max(-1, Math.min(4, prefs.lineStep + dir));
+            if (btn.dataset.step === 'cursor') prefs.cursorStep = Math.max(0, Math.min(3, prefs.cursorStep + dir));
             applyPrefs();
         });
     });

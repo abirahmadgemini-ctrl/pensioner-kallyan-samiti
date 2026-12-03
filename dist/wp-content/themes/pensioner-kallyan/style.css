@@ -1756,9 +1756,17 @@ header.wp-block-template-part {
 
 /* Active Accessibility Modes */
 html.pks-a11y-readable body { font-family: Arial, Helvetica, sans-serif !important; }
-html.pks-a11y-cursor,
-html.pks-a11y-cursor * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%2300253A' stroke='%23FFFFFF' stroke-width='2.4' d='M5 3l20 13.5-8.5 1.8 4.4 9-3.4 1.6-4.4-9L5 25V3z'/%3E%3C/svg%3E") 4 2, auto !important;
+html.pks-a11y-cursor-1,
+html.pks-a11y-cursor-1 * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 32 32'%3E%3Cpath fill='%2300253A' stroke='%23FFFFFF' stroke-width='2.4' d='M5 3l20 13.5-8.5 1.8 4.4 9-3.4 1.6-4.4-9L5 25V3z'/%3E%3C/svg%3E") 5 3, auto !important;
+}
+html.pks-a11y-cursor-2,
+html.pks-a11y-cursor-2 * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 32 32'%3E%3Cpath fill='%2300253A' stroke='%23FFFFFF' stroke-width='2.4' d='M5 3l20 13.5-8.5 1.8 4.4 9-3.4 1.6-4.4-9L5 25V3z'/%3E%3C/svg%3E") 7 4, auto !important;
+}
+html.pks-a11y-cursor-3,
+html.pks-a11y-cursor-3 * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 32 32'%3E%3Cpath fill='%2300253A' stroke='%23FFE600' stroke-width='2.4' d='M5 3l20 13.5-8.5 1.8 4.4 9-3.4 1.6-4.4-9L5 25V3z'/%3E%3C/svg%3E") 10 6, auto !important;
 }
 html.pks-a11y-spacing body { letter-spacing: 0.06em; word-spacing: 0.12em; }
 html.pks-a11y-weight body, html.pks-a11y-weight p, html.pks-a11y-weight li { font-weight: 650 !important; }
