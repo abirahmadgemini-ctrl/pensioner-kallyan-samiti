@@ -1821,14 +1821,20 @@ html.pks-a11y-warm-reading .eyebrow {
 html.pks-a11y-warm-reading .pks-stat-card.is-red .pks-stat-num {
   color: #9E1B2B !important;
 }
-html.pks-a11y-warm-reading .wp-block-cover h1,
-html.pks-a11y-warm-reading .wp-block-cover h2,
-html.pks-a11y-warm-reading .wp-block-cover p,
-html.pks-a11y-warm-reading .pks-faq-band h2,
-html.pks-a11y-warm-reading .pks-faq-band p,
-html.pks-a11y-warm-reading .profile-hero-banner h1,
-html.pks-a11y-warm-reading .profile-hero-banner p {
+html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover h1,
+html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover h2,
+html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover h3,
+html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover p:not(.eyebrow),
+html.pks-a11y-warm-reading main .pks-faq-band.pks-faq-band h2,
+html.pks-a11y-warm-reading main .pks-faq-band.pks-faq-band p:not(.eyebrow),
+html.pks-a11y-warm-reading main .profile-hero-banner.profile-hero-banner h1,
+html.pks-a11y-warm-reading main .profile-hero-banner.profile-hero-banner p:not(.eyebrow) {
   color: #FFFDF7 !important;
+}
+html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover .eyebrow,
+html.pks-a11y-warm-reading main .pks-faq-band.pks-faq-band .eyebrow,
+html.pks-a11y-warm-reading main .profile-hero-banner.profile-hero-banner .eyebrow {
+  color: #96D8EB !important;
 }
 
 /* Soft Anti-Glare Light Contrast (18.3:1 AAA contrast without harsh pure-white glare) */
