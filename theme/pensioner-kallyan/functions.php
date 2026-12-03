@@ -42,7 +42,13 @@ add_action( 'wp_head', function () {
     $title   = wp_get_document_title();
     $desc    = get_bloginfo( 'description' ) ?: 'Pensioners Welfare Association, Bangladesh';
     $og_img  = get_theme_file_uri( 'assets/og-logo.jpg' );
+    $fav_png = get_theme_file_uri( 'assets/favicon.png' );
+    $fav_ico = get_theme_file_uri( 'assets/favicon.ico' );
+    $apple   = get_theme_file_uri( 'assets/apple-touch-icon.png' );
     $og_url  = is_singular() ? get_permalink() : home_url( '/' );
+    echo '<link rel="icon" type="image/x-icon" href="' . esc_url( $fav_ico ) . '" />' . "\n";
+    echo '<link rel="icon" type="image/png" sizes="64x64" href="' . esc_url( $fav_png ) . '" />' . "\n";
+    echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $apple ) . '" />' . "\n";
     echo '<meta property="og:type" content="website" />' . "\n";
     echo '<meta property="og:title" content="' . esc_attr( $title ) . '" />' . "\n";
     echo '<meta property="og:description" content="' . esc_attr( $desc ) . '" />' . "\n";

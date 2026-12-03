@@ -1,15 +1,28 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
 <main class="wp-block-group">
-<!-- wp:cover {"useFeaturedImage":true,"dimRatio":100,"customGradient":"linear-gradient(90deg, rgba(0,37,58,0.96) 0%, rgba(0,37,58,0.84) 55%, rgba(0,37,58,0.46) 100%)","align":"full","className":"subpage-cover","layout":{"type":"constrained"}} -->
-<div class="wp-block-cover alignfull subpage-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(90deg, rgba(0,37,58,0.96) 0%, rgba(0,37,58,0.84) 55%, rgba(0,37,58,0.46) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"align":"wide","className":"subpage-cover-content","layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignwide subpage-cover-content"><!-- wp:paragraph {"className":"eyebrow"} -->
+<!-- wp:group {"align":"full","className":"profile-hero-banner","layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull profile-hero-banner">
+<!-- wp:columns {"align":"wide","className":"profile-hero-inner","verticalAlignment":"center"} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-center profile-hero-inner">
+<!-- wp:column {"width":"250px","className":"profile-hero-photo-col"} -->
+<div class="wp-block-column is-vertically-aligned-center profile-hero-photo-col" style="flex-basis:250px">
+<!-- wp:post-featured-image {"className":"profile-passport-photo"} /-->
+</div>
+<!-- /wp:column -->
+<!-- wp:column {"className":"profile-hero-meta-col"} -->
+<div class="wp-block-column is-vertically-aligned-center profile-hero-meta-col">
+<!-- wp:paragraph {"className":"eyebrow"} -->
 <p class="eyebrow">MEMBER &amp; COMMITTEE PROFILE</p>
 <!-- /wp:paragraph -->
 <!-- wp:post-title {"level":1} /-->
-<!-- wp:post-excerpt {"showMoreOnNewLine":false} /--></div>
-<!-- /wp:group --></div></div>
-<!-- /wp:cover -->
+<!-- wp:post-excerpt {"showMoreOnNewLine":false} /-->
+</div>
+<!-- /wp:column -->
+</div>
+<!-- /wp:columns -->
+</div>
+<!-- /wp:group -->
 <!-- wp:group {"className":"content-shell","layout":{"type":"constrained"}} -->
 <div class="wp-block-group content-shell"><!-- wp:post-content {"layout":{"type":"constrained"}} /--></div>
 <!-- /wp:group -->

@@ -665,13 +665,52 @@ page(
 
 page(
     'privacy',
-    'Privacy & visitor notice',
-    'How this demonstration website handles member privacy and visitor information.',
-    'WEBSITE INFORMATION',
+    'Privacy policy & data protection notice',
+    'Member data protection commitments aligned with the laws of Bangladesh and transparent association governance.',
+    'PRIVACY POLICY · BANGLADESH LAW',
     'notes',
-    h('Privacy commitment')
-    + p('This demonstration site validates membership form entries locally in your browser and does not transmit or store personal NID, PPO, or banking information.')
-    + p('When official live intake opens, access-restricted review workflows and explicit privacy notices will govern all member records.'),
+    stat_strip([
+        ('PDPA 2026', 'Aligned with Personal Data Protection principles of consent & purpose limitation', 'is-navy'),
+        ('Zero NID / PPO', 'No National ID, PPO number, or bank account collected on online preview forms', ''),
+        ('DSS Oversight', 'Governed under Voluntary Social Welfare Agencies Ordinance, 1961 accountability', 'is-red'),
+    ])
+    + h('1. Legal & regulatory basis in Bangladesh')
+    + p('Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ) handles visitor and member information in alignment with applicable laws of the People’s Republic of Bangladesh, including Article 43 of the Constitution of Bangladesh (protection of privacy of home and correspondence), the Personal Data Protection Act, 2026 (consent, purpose limitation, data minimisation, accuracy, and member access/erasure rights), the Cyber Security Act, 2026 (safeguards against unauthorised access or alteration), the Right to Information Act, 2009 (institutional transparency), and the Voluntary Social Welfare Agencies (Registration and Control) Ordinance, 1961 administered by the Department of Social Services (DSS).')
+    + h('2. Information collected & strict minimisation')
+    + p('• Online Membership Expression of Interest (/membership/): Only essential details required for retiree verification and branch coordination are requested—full name, former rank/designation, retirement year, district/division, phone number, email address, optional portrait image, and a brief career bio.')
+    + p('• Sensitive Identifiers Excluded Online: We do NOT collect National Identity (NID) numbers, Pension Payment Order (PPO) numbers, TIN/tax records, or bank account/mobile-banking credentials through the public web form.')
+    + h('3. Approval workflow & public directory vs confidential contacts')
+    + p('• Pending Review Queue: Submitted online applications enter an access-restricted “Pending Review” queue inside WordPress Admin and are never published automatically.')
+    + p('• Public Member Directory (/members/): Only after verification and explicit approval by an authorised central office bearer do a member’s name, rank/cadre, district branch, portrait, and approved biography appear in the public directory.')
+    + p('• Confidential Contact Details: Phone numbers and email addresses submitted by applicants are restricted to authorised Secretariat office bearers solely for membership verification, seminar circulars, and welfare assistance—they are never sold, rented, or disclosed to commercial marketers.')
+    + h('4. Cookies, local storage & display preferences')
+    + p('This website uses no third-party advertising cookies or cross-site tracking pixels. Functional browser storage (localStorage) is used strictly on your device to remember your chosen EN / বাংলা interface language and Display & Reading preferences (text scale, high contrast, dyslexia-friendly font, reading guide, or large pointer), and—when testing on the static showcase preview—to show your membership submission reference number locally.')
+    + h('5. Member rights & data grievance desk')
+    + p('Under Bangladesh data protection principles, applicants and published members retain the right to request confirmation of stored records, inspect or correct inaccurate profile details, withdraw publication consent, or request removal of their profile from the public directory at any time.')
+    + p('To exercise your privacy rights or report a data concern, contact General Secretary Engr. M.H. Rashid (01711-245866) or President Lt. Cdr. S.M. Monirul Islam (Retd., BN) (01316-360709).')
+    + btns(('Read Terms & Conditions', '/terms/'), ('Governance & registration', '/governance/'), ('Contact secretariat', '/contact/')),
+)
+
+page(
+    'terms',
+    'Terms & conditions of use',
+    'Governing rules for using pensionerkallyansamiti.org, membership requests, and association publications under Bangladesh law.',
+    'TERMS & CONDITIONS · BANGLADESH LAW',
+    'hall',
+    h('1. Acceptance & organisational scope')
+    + p('By accessing or using this website (pensionerkallyansamiti.org and its official preview portals), you agree to these Terms & Conditions. This portal is operated on behalf of Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ), a voluntary non-profit retiree welfare and advocacy organisation registered under the Voluntary Social Welfare Agencies (Registration and Control) Ordinance, 1961 (Department of Social Services, Bangladesh).')
+    + h('2. Lawful use & cyber security compliance')
+    + p('Users must use this website exclusively for lawful, non-commercial informational and membership purposes in accordance with the Cyber Security Act, 2026, the Personal Data Protection Act, 2026, and the Contract Act, 1872 of Bangladesh. Uploading false identities, impersonating another retiree or official, attempting unauthorised administrative access, or scraping private contact data is strictly prohibited.')
+    + h('3. Membership applications & executive review')
+    + p('• No Automatic Membership: Completing the 3-step interactive membership form records an expression of interest and issues a tracking reference only. Formal admission, voting eligibility, and publication on the Member Profiles Directory require verification of retiree status, compliance with association bylaws, and approval by authorised Executive Committee office bearers.')
+    + p('• Accuracy Responsibility: Applicants affirm that uploaded portrait images and career statements are genuine, lawful, and provided with consent for institutional review.')
+    + h('4. Advocacy & informational disclaimer')
+    + p('Materials regarding our 10-Point Charter—including proposals on Pension Rules 1994 reinstatement, 50% gratuity return, Tk 350 commutation parity, Tk 20,000 minimum pension, Tk 15,000 senior medical allowance, 27 June National Pension Day, and a Dedicated Ministry for Pensioners & Senior Citizens—constitute official policy advocacy and public position statements of the Association. They do not replace official Government of Bangladesh Gazette notifications, Finance Division circulars, or personalised legal/financial advice.')
+    + h('5. Intellectual property & attribution')
+    + p('The association emblem, bilingual charter translations, original Bengali leaflet reproduction, and original editorial briefings remain the property of Pensioners Welfare Association, Bangladesh. Retirees, branches, and journalists may share excerpts for non-commercial public-interest advocacy with attribution to pensionerkallyansamiti.org.')
+    + h('6. Governing law & jurisdiction')
+    + p('These Terms & Conditions are governed by and construed exclusively in accordance with the laws of the People’s Republic of Bangladesh. Any dispute arising out of or relating to this portal shall fall within the jurisdiction of the competent courts in Dhaka, Bangladesh. The Association may update these Terms from time to time by publishing the revised version on this page.')
+    + btns(('Read Privacy Policy', '/privacy/'), ('Become a member', '/membership/'), ('Contact office bearers', '/contact/')),
 )
 
 # ---------------------------------------------------------------------------
@@ -737,11 +776,21 @@ demo_members = [
 
 for slug, title, summary, image, name_bn, district, employer, year, tier, applicant, bio in demo_members:
     m_content = (
-        p('APPROVED MEMBER PROFILE', 'eyebrow')
-        + p(esc(bio))
-        + h('Member Directory Details')
-        + block('list', f'<ul class="wp-block-list"><li><strong>Bengali Name:</strong> {esc(name_bn)}</li><li><strong>Membership Tier:</strong> {esc(tier)}</li><li><strong>Category:</strong> {esc(applicant)}</li><li><strong>District:</strong> {esc(district)}</li><li><strong>Former Department / Organisation:</strong> {esc(employer)}</li><li><strong>Retirement Year:</strong> {esc(year)}</li></ul>')
-        + btns(('Back to Member Profiles', '/members/'), ('Apply for membership', '/membership/'))
+        stat_strip([
+            (tier.split(' (')[0], 'Membership Tier', 'is-navy'),
+            (district, 'District Chapter', ''),
+            (year, 'Year of Retirement', 'is-red'),
+        ])
+        + group(
+            p('PUBLIC BIOGRAPHY &amp; ROLE', 'eyebrow')
+            + h('Member Overview')
+            + p(esc(bio))
+            + h('Verified Directory Information')
+            + block('list', f'<ul class="wp-block-list"><li><strong>Bengali Name:</strong> {esc(name_bn)}</li><li><strong>Membership Tier:</strong> {esc(tier)}</li><li><strong>Applicant Category:</strong> {esc(applicant)}</li><li><strong>District Chapter:</strong> {esc(district)}</li><li><strong>Former Ministry / Department:</strong> {esc(employer)}</li><li><strong>Retirement Year:</strong> {esc(year)}</li></ul>')
+            + p('<em>Note: Personal phone number and email address are kept private in the WordPress backend for administrative verification only.</em>'),
+            'pks-ice-card',
+        )
+        + btns(('← Back to Member Profiles', '/members/'), ('Apply for Membership', '/membership/'))
     )
     add(
         slug,

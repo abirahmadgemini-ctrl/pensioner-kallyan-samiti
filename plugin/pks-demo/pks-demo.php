@@ -311,6 +311,7 @@ function pks_install_demo( $force = false ) {
     update_option( 'blog_public', 0 );
     if ( isset( $media['logo'] ) ) {
         set_theme_mod( 'custom_logo', $media['logo'] );
+        update_option( 'site_icon', $media['logo'] );
     }
     update_option( 'pks_demo_installed', '2.0.0', false );
     flush_rewrite_rules( false );

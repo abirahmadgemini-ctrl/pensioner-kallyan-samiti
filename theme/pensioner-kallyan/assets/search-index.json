@@ -192,10 +192,16 @@
     "url": "/contact/"
   },
   {
-    "title": "Privacy & visitor notice",
-    "summary": "How this demonstration website handles member privacy and visitor information.",
+    "title": "Privacy policy & data protection notice",
+    "summary": "Member data protection commitments aligned with the laws of Bangladesh and transparent association governance.",
     "type": "Page",
     "url": "/privacy/"
+  },
+  {
+    "title": "Terms & conditions of use",
+    "summary": "Governing rules for using pensionerkallyansamiti.org, membership requests, and association publications under Bangladesh law.",
+    "type": "Page",
+    "url": "/terms/"
   },
   {
     "title": "Campaign briefing: Returning the deducted 50% gratuity",

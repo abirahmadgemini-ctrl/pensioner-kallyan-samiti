@@ -1,6 +1,19 @@
 (function () {
     'use strict';
 
+    /* Ensure site title / logo / tagline always navigate to site home cleanly */
+    document.querySelectorAll('.site-header .brand a[href=""], .footer-brand a[href=""]').forEach((a) => {
+        a.setAttribute('href', '/');
+    });
+    const brandTagline = document.querySelector('.site-header .brand-tagline');
+    const brandTitleLink = document.querySelector('.site-header .wp-block-site-title a');
+    if (brandTagline && brandTitleLink) {
+        brandTagline.style.cursor = 'pointer';
+        brandTagline.addEventListener('click', () => {
+            window.location.href = brandTitleLink.getAttribute('href') || '/';
+        });
+    }
+
     /* ======================================================================
        1. Auto-Advancing Multi-Slide Hero Cover (no 1,2,3 buttons)
        ====================================================================== */
@@ -106,12 +119,17 @@
     readingMaskEl.className = 'pks-reading-mask';
     document.body.append(readingLineEl, readingMaskEl);
 
+    const DISPLAY_ICON_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.75" fill="#96D8EB" stroke="currentColor"/><path d="M5 19.5h14" stroke="#96D8EB" stroke-width="1.8"/></svg>';
+    document.querySelectorAll('.pks-a11y-icon').forEach((el) => {
+        el.innerHTML = DISPLAY_ICON_SVG;
+    });
+
     const fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'pks-a11y-fab';
     fab.setAttribute('aria-label', 'Display and Reading Options');
     fab.setAttribute('title', 'Display, Cursor & Reading Options');
-    fab.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.75" fill="#96D8EB" stroke="currentColor"/><path d="M5 19.5h14" stroke="#96D8EB" stroke-width="1.8"/></svg>';
 
     const drawer = document.createElement('aside');
     drawer.className = 'pks-a11y-drawer';
@@ -119,7 +137,7 @@
     drawer.setAttribute('aria-label', 'Display & Reading Adjustments');
     drawer.innerHTML = `
       <div class="pks-a11y-header">
-        <h2>Display &amp; Reading Tools</h2>
+        <h2 style="display:flex;align-items:center;gap:0.5rem;"><span class="pks-a11y-icon" style="width:28px;height:28px;border-radius:8px;">${DISPLAY_ICON_SVG}</span><span>Display &amp; Reading Tools</span></h2>
         <button type="button" class="pks-a11y-close" aria-label="Close display panel">✕</button>
       </div>
       <div class="pks-a11y-body">
@@ -432,6 +450,7 @@
         'Governance & Registration': 'পরিচালনা ও সমাজসেবা নিবন্ধন',
         'Contact & Office Bearers': 'যোগাযোগ ও দায়িত্বশীলবৃন্দ',
         'Privacy Policy': 'গোপনীয়তা নীতি',
+        'Terms & Conditions': 'শর্তাবলি',
         'Explore our 10 demands': 'আমাদের ১০ দফা দাবি দেখুন',
         'Become a member': 'সদস্য হোন',
         'Read principal demand': 'প্রধান দাবি পড়ুন',

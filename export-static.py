@@ -85,6 +85,9 @@ def clean_html(raw_html):
     for match in re.findall(esc_pattern, text):
         asset_urls.add(match.replace(r'\/', '/').split('#')[0])
 
+    # Rewrite bare home URL attributes BEFORE stripping BASE so <a href="BASE"> becomes href="/"
+    text = re.sub(r'(href|action)=(["\'])' + re.escape(BASE) + r'\2', r'\1=\2/\2', text)
+
     # Rewrite absolute local URLs to root-relative
     text = text.replace(BASE + '/', '/')
     text = text.replace(BASE, '')
@@ -152,12 +155,16 @@ while queue:
     except Exception as e:
         print(f'Warn: skipped {rel_with_q}: {e}')
 
-# Ensure og-logo.jpg & search-index.json are always included in static export
-og_src = ROOT / 'theme/pensioner-kallyan/assets/og-logo.jpg'
-if og_src.is_file():
-    og_dst = DIST / 'wp-content/themes/pensioner-kallyan/assets/og-logo.jpg'
-    og_dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(og_src, og_dst)
+# Ensure og-logo.jpg, favicons, DK mark & search-index.json are always included in static export
+theme_assets_src = ROOT / 'theme/pensioner-kallyan/assets'
+theme_assets_dst = DIST / 'wp-content/themes/pensioner-kallyan/assets'
+theme_assets_dst.mkdir(parents=True, exist_ok=True)
+for fname in ['og-logo.jpg', 'favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'digital-kutum-logo.png']:
+    fsrc = theme_assets_src / fname
+    if fsrc.is_file():
+        shutil.copyfile(fsrc, theme_assets_dst / fname)
+        if fname in ('favicon.ico', 'favicon.png', 'apple-touch-icon.png'):
+            shutil.copyfile(fsrc, DIST / fname)
 
 idx_src = ROOT / 'search-index.json'
 if idx_src.is_file():
