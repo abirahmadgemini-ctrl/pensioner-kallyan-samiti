@@ -97,6 +97,7 @@
         spacing: false,
         align: false,
         weight: false,
+        warmReading: false,
         lightContrast: false,
         highContrast: false,
         monochrome: false,
@@ -171,8 +172,9 @@
           </div>
         </div>
         <div class="pks-a11y-card">
-          <h3>Color Modules</h3>
+          <h3>Color Modules (Senior Eye Care)</h3>
           <div class="pks-a11y-grid">
+            <button type="button" class="pks-a11y-mod" data-toggle="warmReading"><span>&#9749;</span>Warm Cream</button>
             <button type="button" class="pks-a11y-mod" data-toggle="lightContrast"><span>&#9788;</span>Light Contrast</button>
             <button type="button" class="pks-a11y-mod" data-toggle="highContrast"><span>&#9680;</span>High Contrast</button>
             <button type="button" class="pks-a11y-mod" data-toggle="monochrome"><span>&#9681;</span>Monochrome</button>
@@ -217,6 +219,7 @@
         html.classList.toggle('pks-a11y-spacing', prefs.spacing);
         html.classList.toggle('pks-a11y-align', prefs.align);
         html.classList.toggle('pks-a11y-weight', prefs.weight);
+        html.classList.toggle('pks-a11y-warm-reading', prefs.warmReading);
         html.classList.toggle('pks-a11y-light-contrast', prefs.lightContrast);
         html.classList.toggle('pks-a11y-high-contrast', prefs.highContrast);
         html.classList.toggle('pks-a11y-monochrome', prefs.monochrome);
@@ -263,8 +266,11 @@
     drawer.querySelectorAll('[data-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const key = btn.dataset.toggle;
-            if (key === 'lightContrast' && !prefs.lightContrast) prefs.highContrast = false;
-            if (key === 'highContrast' && !prefs.highContrast) prefs.lightContrast = false;
+            if (['warmReading', 'lightContrast', 'highContrast'].includes(key) && !prefs[key]) {
+                prefs.warmReading = false;
+                prefs.lightContrast = false;
+                prefs.highContrast = false;
+            }
             prefs[key] = !prefs[key];
             applyPrefs();
         });

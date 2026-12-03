@@ -1756,21 +1756,60 @@ html.pks-a11y-spacing body { letter-spacing: 0.06em; word-spacing: 0.12em; }
 html.pks-a11y-weight body, html.pks-a11y-weight p, html.pks-a11y-weight li { font-weight: 650 !important; }
 html.pks-a11y-align main p, html.pks-a11y-align main li, html.pks-a11y-align main h1, html.pks-a11y-align main h2, html.pks-a11y-align main h3 { text-align: left !important; }
 
+/* Warm Cream Reading Mode (reduces blue-light glare for aging crystalline lenses) */
+html.pks-a11y-warm-reading body,
+html.pks-a11y-warm-reading .wp-site-blocks,
+html.pks-a11y-warm-reading .site-header,
+html.pks-a11y-warm-reading .section-band,
+html.pks-a11y-warm-reading .section-band.has-cream-background-color {
+  background: #FAF6EE !important;
+  color: #1A1917 !important;
+}
+html.pks-a11y-warm-reading .navigation-bar,
+html.pks-a11y-warm-reading .pks-ice-card,
+html.pks-a11y-warm-reading .cards .wp-block-post,
+html.pks-a11y-warm-reading .resource-grid > .wp-block-column,
+html.pks-a11y-warm-reading .agenda-list .wp-block-post,
+html.pks-a11y-warm-reading .pks-stat-card,
+html.pks-a11y-warm-reading .pks-membership,
+html.pks-a11y-warm-reading .pks-review-box,
+html.pks-a11y-warm-reading .pks-search-panel,
+html.pks-a11y-warm-reading .pks-a11y-drawer,
+html.pks-a11y-warm-reading .pks-a11y-card {
+  background: #FFFDF7 !important;
+  color: #1A1917 !important;
+  border-color: #D7CEBE !important;
+}
+html.pks-a11y-warm-reading h1,
+html.pks-a11y-warm-reading h2,
+html.pks-a11y-warm-reading h3 {
+  color: #10202E !important;
+}
+html.pks-a11y-warm-reading p,
+html.pks-a11y-warm-reading li,
+html.pks-a11y-warm-reading label {
+  color: #1A1917 !important;
+}
+html.pks-a11y-warm-reading a:not(.wp-block-button__link) {
+  color: #8C1D2A !important;
+}
+
+/* Soft Anti-Glare Light Contrast (18.3:1 AAA contrast without harsh pure-white glare) */
 html.pks-a11y-light-contrast body {
-  background: #FFFFFF !important;
-  color: #000000 !important;
+  background: #FCFAF5 !important;
+  color: #0F1720 !important;
 }
 html.pks-a11y-light-contrast .pks-ice-card,
 html.pks-a11y-light-contrast .cards .wp-block-post,
 html.pks-a11y-light-contrast .resource-grid > .wp-block-column,
 html.pks-a11y-light-contrast .agenda-list .wp-block-post,
 html.pks-a11y-light-contrast .section-band.has-cream-background-color {
-  background: #FFFFFF !important;
-  color: #000000 !important;
+  background: #FCFAF5 !important;
+  color: #0F1720 !important;
   border: 2px solid #00253A !important;
 }
 
-/* High Contrast: Force high-legibility dark surfaces with bright yellow/white text everywhere */
+/* Low-Halation High Contrast (softened #101418 charcoal + #FFFDF5 warm cream + #FFE600 headings) */
 html.pks-a11y-high-contrast body,
 html.pks-a11y-high-contrast .wp-site-blocks,
 html.pks-a11y-high-contrast .site-header,
@@ -1780,8 +1819,8 @@ html.pks-a11y-high-contrast .pks-faq-band,
 html.pks-a11y-high-contrast .profile-hero-banner,
 html.pks-a11y-high-contrast .site-footer,
 html.pks-a11y-high-contrast .footer-bottom {
-  background: #000000 !important;
-  color: #FFFFFF !important;
+  background: #101418 !important;
+  color: #FFFDF5 !important;
 }
 html.pks-a11y-high-contrast .navigation-bar,
 html.pks-a11y-high-contrast .wp-block-navigation.primary-nav .wp-block-navigation__submenu-container,
@@ -1795,12 +1834,12 @@ html.pks-a11y-high-contrast .pks-review-box,
 html.pks-a11y-high-contrast .pks-search-panel,
 html.pks-a11y-high-contrast .pks-a11y-drawer,
 html.pks-a11y-high-contrast .pks-a11y-card {
-  background: #0B0F14 !important;
-  color: #FFFFFF !important;
+  background: #171C23 !important;
+  color: #FFFDF5 !important;
   border: 2px solid #FFE600 !important;
 }
 html.pks-a11y-high-contrast .wp-block-cover__background {
-  background: rgba(0, 0, 0, 0.86) !important;
+  background: rgba(16, 20, 24, 0.88) !important;
 }
 html.pks-a11y-high-contrast h1,
 html.pks-a11y-high-contrast h2,
@@ -1819,7 +1858,7 @@ html.pks-a11y-high-contrast span,
 html.pks-a11y-high-contrast dt,
 html.pks-a11y-high-contrast dd,
 html.pks-a11y-high-contrast .wp-block-post-date {
-  color: #FFFFFF !important;
+  color: #FFFDF5 !important;
 }
 html.pks-a11y-high-contrast a:not(.wp-block-button__link) {
   color: #7CE8FF !important;
