@@ -1,0 +1,48 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+add_action( 'wp_enqueue_scripts', function () {
+    wp_enqueue_style(
+        'pensioner-kallyan-fonts',
+        'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+        array(),
+        null
+    );
+    wp_enqueue_style(
+        'pensioner-kallyan',
+        get_stylesheet_uri(),
+        array( 'pensioner-kallyan-fonts' ),
+        wp_get_theme()->get( 'Version' )
+    );
+    wp_enqueue_script(
+        'pensioner-kallyan-site',
+        get_theme_file_uri( 'assets/site.js' ),
+        array(),
+        wp_get_theme()->get( 'Version' ),
+        true
+    );
+} );
+
+add_action( 'after_setup_theme', function () {
+    add_editor_style( 'style.css' );
+    register_block_pattern_category(
+        'pks-sections',
+        array( 'label' => __( 'Pensioner Kallyan Sections', 'pensioner-kallyan' ) )
+    );
+} );
+
+add_action( 'wp_head', function () {
+    $title   = wp_get_document_title();
+    $desc    = get_bloginfo( 'description' ) ?: 'Pensioners Welfare Association, Bangladesh';
+    $og_img  = get_theme_file_uri( 'assets/og-logo.jpg' );
+    $og_url  = is_singular() ? get_permalink() : home_url( '/' );
+    echo '<meta property="og:type" content="website" />' . "\n";
+    echo '<meta property="og:title" content="' . esc_attr( $title ) . '" />' . "\n";
+    echo '<meta property="og:description" content="' . esc_attr( $desc ) . '" />' . "\n";
+    echo '<meta property="og:url" content="' . esc_url( $og_url ) . '" />' . "\n";
+    echo '<meta property="og:image" content="' . esc_url( $og_img ) . '" />' . "\n";
+    echo '<meta property="og:image:width" content="1200" />' . "\n";
+    echo '<meta property="og:image:height" content="630" />' . "\n";
+    echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
+    echo '<meta name="twitter:image" content="' . esc_url( $og_img ) . '" />' . "\n";
+}, 5 );

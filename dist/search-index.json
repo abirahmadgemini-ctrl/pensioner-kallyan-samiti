@@ -1,0 +1,338 @@
+[
+  {
+    "title": "01. Return of deducted 50% gratuity & pension parity",
+    "summary": "Return the remaining 50% of deducted gratuity or grant a proportional 50% pension increment, and restore 100% surrendered pensioners after 10 years.",
+    "type": "10-Point Demand",
+    "url": "/demand/gratuity-restoration/"
+  },
+  {
+    "title": "02. Reinstatement of Pension Rules 1994",
+    "summary": "Restore Pension Rules 1994 for civil government employees and return voluntary choice between 50% and 100% commutation.",
+    "type": "10-Point Demand",
+    "url": "/demand/pension-rules/"
+  },
+  {
+    "title": "03. Commutation rate raised to Tk 350 per Taka",
+    "summary": "Increase the pension commutation rate from Tk 230 to at least Tk 350 per Taka to reflect current living costs.",
+    "type": "10-Point Demand",
+    "url": "/demand/allowances/"
+  },
+  {
+    "title": "04. Minimum monthly pension of Tk 20,000",
+    "summary": "Set a floor minimum pension of Tk 20,000 per month for pre-30/06/2017 pensioners and two-member senior households.",
+    "type": "10-Point Demand",
+    "url": "/demand/minimum-pension/"
+  },
+  {
+    "title": "05. Senior citizen ration & benefits (Age 60+)",
+    "summary": "Declare all pensioners aged 60 and above as Senior Citizens with two-unit ration support or equivalent cash allowance.",
+    "type": "10-Point Demand",
+    "url": "/demand/senior-services/"
+  },
+  {
+    "title": "06. Family pension & 20-year continuity guarantee",
+    "summary": "Guarantee family pension continuity for at least 20 years, or return 50% of unpaid gratuity to heirs if discontinued earlier.",
+    "type": "10-Point Demand",
+    "url": "/demand/family-pension-security/"
+  },
+  {
+    "title": "07. Three-generation pension in special cases",
+    "summary": "Extend family pension protection up to three generations for dependents with special needs or disabilities.",
+    "type": "10-Point Demand",
+    "url": "/demand/exceptional-cases/"
+  },
+  {
+    "title": "08. Burial support & Tk 15,000 monthly medical allowance",
+    "summary": "Provide burial/funeral assistance, critical-illness support, and at least Tk 15,000/month medical allowance for pensioners aged 65+.",
+    "type": "10-Point Demand",
+    "url": "/demand/medical-allowance/"
+  },
+  {
+    "title": "09. Pension protection for surviving second spouses",
+    "summary": "Bring surviving second spouses under lawful pension coverage as independent and vulnerable senior citizens.",
+    "type": "10-Point Demand",
+    "url": "/demand/spouse-pension/"
+  },
+  {
+    "title": "10. Special dignity, travel & medical privileges (Age 60+)",
+    "summary": "Grant Senior Citizen Special Honour status with rail, bus, and priority healthcare concessions across Bangladesh.",
+    "type": "10-Point Demand",
+    "url": "/demand/senior-dignity/"
+  },
+  {
+    "title": "Home",
+    "summary": "Pensioners Welfare Association, Bangladesh",
+    "type": "Page",
+    "url": "/"
+  },
+  {
+    "title": "About the association",
+    "summary": "A collective voice for fair pensions, family protection, and dignity in retirement across Bangladesh.",
+    "type": "Page",
+    "url": "/about/"
+  },
+  {
+    "title": "Our ten demands",
+    "summary": "The complete 10-point pension reform, gratuity restoration, and senior welfare agenda.",
+    "type": "Page",
+    "url": "/our-advocacy/"
+  },
+  {
+    "title": "Dedicated Ministry for Pensioners & Senior Citizens",
+    "summary": "Institutionalising retiree welfare, transparent gratuity management, and National Pension Day on 27 June.",
+    "type": "Page",
+    "url": "/ministry-proposal/"
+  },
+  {
+    "title": "Become a member",
+    "summary": "Join retired colleagues and family pension recipients strengthening our collective voice.",
+    "type": "Page",
+    "url": "/membership/"
+  },
+  {
+    "title": "Membership guide & eligibility",
+    "summary": "Everything you need to know about General Membership, Life Membership, and branch verification.",
+    "type": "Page",
+    "url": "/membership-guide/"
+  },
+  {
+    "title": "Member benefits & welfare support",
+    "summary": "Advisory guidance, policy circulars, community solidarity, and senior citizen privilege advocacy.",
+    "type": "Page",
+    "url": "/member-benefits/"
+  },
+  {
+    "title": "Volunteer & organise",
+    "summary": "Help coordinate district chapters, member outreach, and retiree welfare seminars.",
+    "type": "Page",
+    "url": "/volunteer/"
+  },
+  {
+    "title": "Community & member network",
+    "summary": "Connecting pensioners across Bangladesh through leadership, district chapters, and shared advocacy.",
+    "type": "Page",
+    "url": "/community/"
+  },
+  {
+    "title": "Executive committee",
+    "summary": "Elected office bearers leading the Pensioners Welfare Association, Bangladesh.",
+    "type": "Page",
+    "url": "/committee/"
+  },
+  {
+    "title": "Member profiles",
+    "summary": "Directory of approved general, life, and family pensioner members across Bangladesh.",
+    "type": "Page",
+    "url": "/members/"
+  },
+  {
+    "title": "District & divisional branches",
+    "summary": "Regional coordination chapters serving pensioners across all 8 divisions of Bangladesh.",
+    "type": "Page",
+    "url": "/branches/"
+  },
+  {
+    "title": "National Pension Day — 27 June",
+    "summary": "Calling for official recognition of 27 June as National Pension Day to honour Bangladesh’s senior citizens.",
+    "type": "Page",
+    "url": "/national-pension-day/"
+  },
+  {
+    "title": "Featured news & campaigns",
+    "summary": "Latest briefings, policy discussions, and community updates from across the association.",
+    "type": "Page",
+    "url": "/news/"
+  },
+  {
+    "title": "Official notices & circulars",
+    "summary": "Announcements, meeting calls, publication notes, and member advisories.",
+    "type": "Page",
+    "url": "/notices/"
+  },
+  {
+    "title": "Seminars & general meetings",
+    "summary": "Upcoming consultative workshops, divisional assemblies, and annual conventions.",
+    "type": "Page",
+    "url": "/events/"
+  },
+  {
+    "title": "Documents & publications",
+    "summary": "Access the original Bengali leaflet, pension rules summaries, circulars, and membership guides.",
+    "type": "Page",
+    "url": "/resources/"
+  },
+  {
+    "title": "The ten demands leaflet",
+    "summary": "Original Bengali source document published by Pensioners Welfare Association, Bangladesh.",
+    "type": "Page",
+    "url": "/leaflet/"
+  },
+  {
+    "title": "Policy briefs & pension circulars",
+    "summary": "Key dates, rates, and statutory references cited in our 10-point reform charter.",
+    "type": "Page",
+    "url": "/circulars/"
+  },
+  {
+    "title": "Frequently asked questions",
+    "summary": "Clear answers on our 10-point charter, membership eligibility, and association contacts.",
+    "type": "Page",
+    "url": "/faq/"
+  },
+  {
+    "title": "Governance & registration",
+    "summary": "Registered non-profit advocacy structure accountable to retired members nationwide.",
+    "type": "Page",
+    "url": "/governance/"
+  },
+  {
+    "title": "Contact & office bearers",
+    "summary": "Reach our central leadership and secretariat for membership, branch coordination, and policy enquiries.",
+    "type": "Page",
+    "url": "/contact/"
+  },
+  {
+    "title": "Privacy & visitor notice",
+    "summary": "How this demonstration website handles member privacy and visitor information.",
+    "type": "Page",
+    "url": "/privacy/"
+  },
+  {
+    "title": "Campaign briefing: Returning the deducted 50% gratuity",
+    "summary": "Why Point 01 of our 10-point charter calls for returning the withheld 50% gratuity or adding an equivalent pension increment.",
+    "type": "News & Notice",
+    "url": "/updates/gratuity-return-briefing/"
+  },
+  {
+    "title": "Why Tk 350 commutation and Tk 20,000 minimum pension are essential",
+    "summary": "Economic rationale behind updating the Tk 230 commutation multiplier and setting a humane Tk 20,000 pension floor.",
+    "type": "News & Notice",
+    "url": "/updates/commutation-and-minimum-pension/"
+  },
+  {
+    "title": "Expanding medical allowance to Tk 15,000 for seniors aged 65+",
+    "summary": "Highlighting healthcare vulnerability in later life and our call for comprehensive medical and burial assistance.",
+    "type": "News & Notice",
+    "url": "/updates/senior-medical-support-drive/"
+  },
+  {
+    "title": "Protecting families with a 20-year pension guarantee",
+    "summary": "How Point 06, Point 07, and Point 09 safeguard surviving spouses and differently-abled dependents.",
+    "type": "News & Notice",
+    "url": "/updates/family-pension-20-year-security/"
+  },
+  {
+    "title": "Preparing for 27 June: Our call for National Pension Day",
+    "summary": "Mobilising divisional branches around 27 June observance and a Dedicated Ministry for Pensioners & Senior Citizens.",
+    "type": "News & Notice",
+    "url": "/updates/national-pension-day-june-27/"
+  },
+  {
+    "title": "Consultative forum on reinstating Pension Rules 1994",
+    "summary": "Retired administrators and legal advisors examine steps to restore voluntary 50% or 100% commutation choice.",
+    "type": "News & Notice",
+    "url": "/updates/pension-rules-1994-forum/"
+  },
+  {
+    "title": "Official release: 10-point charter & Bengali leaflet archive",
+    "summary": "The full translated 10-point charter and high-resolution original Bengali leaflet are now published for member review.",
+    "type": "News & Notice",
+    "url": "/updates/notice-ten-point-charter/"
+  },
+  {
+    "title": "Notice: Online 3-step membership expression of interest preview",
+    "summary": "Prospective members across all 64 districts can test the interactive membership workflow while rules are finalised.",
+    "type": "News & Notice",
+    "url": "/updates/notice-membership-demo/"
+  },
+  {
+    "title": "Updated central secretariat contact numbers published",
+    "summary": "Direct mobile contacts for the President, General Secretary, Organising, Finance, and Publicity Secretaries.",
+    "type": "News & Notice",
+    "url": "/updates/notice-office-bearers/"
+  },
+  {
+    "title": "Call for divisional & district volunteer coordinators",
+    "summary": "Inviting retired colleagues in all eight divisions to help establish local member support desks.",
+    "type": "News & Notice",
+    "url": "/updates/notice-divisional-coordinators/"
+  },
+  {
+    "title": "Draft memorandum on Senior Citizen Special Honour (Age 60+)",
+    "summary": "Preparing submissions for rail, bus, and priority hospital privileges for pensioners aged 60 and above.",
+    "type": "News & Notice",
+    "url": "/updates/notice-senior-privilege-memorandum/"
+  },
+  {
+    "title": "President — Lt. Cdr. S.M. Monirul Islam (Retd., BN)",
+    "summary": "Leads national policy dialogue, presides over executive assemblies, and represents the association across Bangladesh.",
+    "type": "Profile",
+    "url": "/profile/president/"
+  },
+  {
+    "title": "General Secretary — Engr. M.H. Rashid",
+    "summary": "Coordinates secretariat operations, official circulars, inter-agency correspondence, and national member communication.",
+    "type": "Profile",
+    "url": "/profile/general-secretary/"
+  },
+  {
+    "title": "Organising Secretary",
+    "summary": "Builds and coordinates district and divisional chapters across all 64 districts and leads volunteer outreach.",
+    "type": "Profile",
+    "url": "/profile/organising-secretary/"
+  },
+  {
+    "title": "Finance Secretary",
+    "summary": "Oversees membership accounts, transparent budgeting, and welfare fund stewardship for association activities.",
+    "type": "Profile",
+    "url": "/profile/finance-secretary/"
+  },
+  {
+    "title": "Publicity & Publication Secretary",
+    "summary": "Manages official leaflets, website notices, policy briefings, and press outreach for the 10-point charter.",
+    "type": "Profile",
+    "url": "/profile/publicity-secretary/"
+  },
+  {
+    "title": "Senior & Family Welfare Coordinator",
+    "summary": "Supports senior members aged 65+ and family pension households with advisory clinics and community care.",
+    "type": "Profile",
+    "url": "/profile/senior-welfare-coordinator/"
+  },
+  {
+    "title": "Engr. Md. Mahbubur Rahman",
+    "summary": "Life Member (আজীবন সদস্য) · Dhaka · Retired Chief Engineer, LGED (2018)",
+    "type": "Profile",
+    "url": "/profile/member-mahbubur-rahman/"
+  },
+  {
+    "title": "Mrs. Shamsun Nahar Begum",
+    "summary": "Life Member (আজীবন সদস্য) · Chattogram · Retired Principal, Govt. High School (2020)",
+    "type": "Profile",
+    "url": "/profile/member-shamsun-nahar/"
+  },
+  {
+    "title": "Dr. A.K.M. Anwar Hossain",
+    "summary": "General Member (সাধারণ সদস্য) · Rajshahi · Retired Senior Medical Officer (2017)",
+    "type": "Profile",
+    "url": "/profile/member-dr-anwar-hossain/"
+  },
+  {
+    "title": "Mrs. Firoza Khatun",
+    "summary": "General Member (সাধারণ সদস্য) · Khulna · Family Pension Recipient (2019)",
+    "type": "Profile",
+    "url": "/profile/member-firoza-khatun/"
+  },
+  {
+    "title": "Md. Nurul Islam Chowdhury",
+    "summary": "Life Member (আজীবন সদস্য) · Sylhet · Retired Deputy Controller of Accounts (2016)",
+    "type": "Profile",
+    "url": "/profile/member-nurul-islam/"
+  },
+  {
+    "title": "Mrs. Rehana Akter Banu",
+    "summary": "Life Member (আজীবন সদস্য) · Barishal · Retired Senior Agriculture Officer (2021)",
+    "type": "Profile",
+    "url": "/profile/member-habibur-rahman/"
+  }
+]

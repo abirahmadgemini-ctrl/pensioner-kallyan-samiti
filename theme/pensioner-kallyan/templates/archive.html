@@ -1,0 +1,26 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+<!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
+<main class="wp-block-group">
+<!-- wp:cover {"dimRatio":100,"customGradient":"linear-gradient(125deg, #00253A 0%, #0B3B59 68%, #126E4B 100%)","align":"full","className":"subpage-cover","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover alignfull subpage-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(125deg, #00253A 0%, #0B3B59 68%, #126E4B 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"align":"wide","className":"subpage-cover-content","layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignwide subpage-cover-content"><!-- wp:paragraph {"className":"eyebrow"} -->
+<p class="eyebrow">ASSOCIATION ARCHIVE</p>
+<!-- /wp:paragraph -->
+<!-- wp:query-title {"type":"archive","level":1} /-->
+<!-- wp:term-description /--></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+<!-- wp:group {"className":"content-shell","layout":{"type":"constrained"}} -->
+<div class="wp-block-group content-shell">
+<!-- wp:query {"query":{"inherit":true},"align":"wide","className":"cards"} -->
+<div class="wp-block-query alignwide cards"><!-- wp:post-template {"layout":{"type":"grid","columnCount":3}} -->
+<!-- wp:post-featured-image {"isLink":true,"sizeSlug":"large"} /--><!-- wp:post-title {"level":2,"isLink":true} /--><!-- wp:post-date {"fontSize":"small"} /--><!-- wp:post-excerpt {"moreText":"Read article"} /-->
+<!-- /wp:post-template -->
+<!-- wp:query-pagination --><!-- wp:query-pagination-previous /--><!-- wp:query-pagination-numbers /--><!-- wp:query-pagination-next /--><!-- /wp:query-pagination -->
+<!-- wp:query-no-results --><!-- wp:paragraph --><p>No items have been published in this archive yet.</p><!-- /wp:paragraph --><!-- /wp:query-no-results --></div>
+<!-- /wp:query -->
+</div>
+<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

@@ -1,0 +1,148 @@
+import html
+import http.cookiejar
+import json
+import re
+import shutil
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DIST = ROOT / 'dist'
+BASE = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else 'http://127.0.0.1:9414'
+PUBLIC_ORIGIN = sys.argv[2].rstrip('/') if len(sys.argv) > 2 else 'https://pensionerkalyan.pages.dev'
+
+if DIST.exists():
+    shutil.rmtree(DIST)
+DIST.mkdir(parents=True, exist_ok=True)
+
+opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+opener.addheaders = [('User-Agent', 'PKS-Static-Exporter/1.0')]
+
+data = json.loads((ROOT / 'plugin/pks-demo/content.json').read_text('utf-8'))
+prefixes = {'page': '', 'post': 'updates/', 'pks_demand': 'demand/', 'pks_profile': 'profile/'}
+
+routes = [
+    '/',
+    '/updates/category/news/',
+    '/updates/category/notices/',
+    '/member-group/committee/',
+    '/member-group/member/',
+]
+for entry in data:
+    if entry.get('status') == 'pending':
+        continue
+    path = '/' if entry['slug'] == 'home' else '/' + prefixes[entry['kind']] + entry['slug'] + '/'
+    if path not in routes:
+        routes.append(path)
+
+asset_urls = set()
+
+def fetch(url):
+    with opener.open(url, timeout=30) as resp:
+        return resp.read()
+
+def clean_html(raw_html):
+    text = raw_html.decode('utf-8', errors='replace')
+    # Strip any logged-in admin bar markup & CSS/JS so public static preview is clean
+    text = re.sub(r'<div id="wpadminbar"[^>]*>.*?</div><!-- #wpadminbar -->', '', text, flags=re.S)
+    text = re.sub(r'<div id="wpadminbar".*?</div>\s*(?=<script|</body>)', '', text, flags=re.S)
+    text = re.sub(r'<link[^>]+admin-bar[^>]+>\s*', '', text)
+    text = re.sub(r'<style[^>]+admin-bar[^>]*>.*?</style>\s*', '', text, flags=re.S)
+    text = re.sub(r'<script[^>]+admin-bar[^>]*>.*?</script>\s*', '', text, flags=re.S)
+    text = text.replace(' admin-bar', '').replace('admin-bar ', '')
+
+    # Collect local asset URLs (CSS, JS, images, fonts)
+    pattern = re.escape(BASE) + r'(/wp-(?:content|includes)/[^\s"\'<>)]+)'
+    for match in re.findall(pattern, text):
+        clean_path = html_unescape(match).split('#')[0]
+        asset_urls.add(clean_path)
+
+    # Also catch escaped JSON URLs inside importmaps / script-modules
+    esc_base = BASE.replace('/', r'\/')
+    esc_pattern = re.escape(esc_base) + r'(\\/wp-(?:content|includes)\\/[^\s"\'<>)]+)'
+    for match in re.findall(esc_pattern, text):
+        asset_urls.add(match.replace(r'\/', '/').split('#')[0])
+
+    # Rewrite absolute local URLs to root-relative
+    text = text.replace(BASE + '/', '/')
+    text = text.replace(BASE, '')
+    text = text.replace(esc_base + r'\/', r'\/')
+    text = text.replace(esc_base, '')
+    # Rewrite og:image / og:url to PUBLIC_ORIGIN so social previews work everywhere
+    og_img = f'{PUBLIC_ORIGIN}/wp-content/themes/pensioner-kallyan/assets/og-logo.jpg'
+    if 'property="og:image"' in text:
+        text = re.sub(r'(<meta\s+property="og:image"\s+content=")[^"]+(")', r'\g<1>' + og_img + r'\g<2>', text)
+        text = re.sub(r'(<meta\s+name="twitter:image"\s+content=")[^"]+(")', r'\g<1>' + og_img + r'\g<2>', text)
+    else:
+        og_tags = (
+            f'<meta property="og:type" content="website" />\n'
+            f'<meta property="og:image" content="{og_img}" />\n'
+            f'<meta property="og:image:width" content="1200" />\n'
+            f'<meta property="og:image:height" content="630" />\n'
+            f'<meta name="twitter:card" content="summary_large_image" />\n'
+            f'<meta name="twitter:image" content="{og_img}" />\n'
+        )
+        text = text.replace('</head>', og_tags + '</head>', 1)
+    return text.encode('utf-8')
+
+def html_unescape(s):
+    import html
+    return html.unescape(s)
+
+for route in routes:
+    raw = fetch(BASE + route)
+    out_dir = DIST if route == '/' else DIST / route.strip('/')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / 'index.html').write_bytes(clean_html(raw))
+
+# Export 404 page
+try:
+    with opener.open(BASE + '/non-existent-pks-404-page/', timeout=20) as resp:
+        (DIST / '404.html').write_bytes(clean_html(resp.read()))
+except urllib.error.HTTPError as err:
+    (DIST / '404.html').write_bytes(clean_html(err.read()))
+
+# Download all collected static assets (ignoring query strings on disk)
+downloaded = 0
+seen_paths = set()
+queue = list(sorted(asset_urls))
+while queue:
+    rel_with_q = queue.pop(0)
+    rel_no_q = rel_with_q.split('?')[0]
+    if rel_no_q in seen_paths or not rel_no_q.startswith('/wp-'):
+        continue
+    seen_paths.add(rel_no_q)
+    target = DIST / rel_no_q.lstrip('/')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        content = fetch(BASE + rel_with_q)
+        target.write_bytes(content)
+        downloaded += 1
+        # If CSS or JS, discover relative url(...) or import references
+        if rel_no_q.endswith('.css'):
+            css_txt = content.decode('utf-8', errors='ignore')
+            for ref in re.findall(r'url\(["\']?([^"\')]+)["\']?\)', css_txt):
+                if ref.startswith('data:') or ref.startswith('http'):
+                    continue
+                resolved = urllib.parse.urljoin(rel_no_q, ref)
+                if resolved.startswith('/wp-') and resolved.split('?')[0] not in seen_paths:
+                    queue.append(resolved)
+    except Exception as e:
+        print(f'Warn: skipped {rel_with_q}: {e}')
+
+# Ensure og-logo.jpg & search-index.json are always included in static export
+og_src = ROOT / 'theme/pensioner-kallyan/assets/og-logo.jpg'
+if og_src.is_file():
+    og_dst = DIST / 'wp-content/themes/pensioner-kallyan/assets/og-logo.jpg'
+    og_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(og_src, og_dst)
+
+idx_src = ROOT / 'search-index.json'
+if idx_src.is_file():
+    shutil.copyfile(idx_src, DIST / 'search-index.json')
+
+# Add robots.txt & _headers for clean Cloudflare Pages caching
+(DIST / 'robots.txt').write_text('User-agent: *\nDisallow: /wp-admin/\n', encoding='utf-8')
+print(f'Exported {len(routes)} HTML routes + 404.html + {downloaded} static assets into {DIST}')

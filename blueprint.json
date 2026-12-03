@@ -1,0 +1,29 @@
+{
+  "landingPage": "/",
+  "steps": [
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "bundled",
+        "path": "packages/pensioner-kallyan.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "bundled",
+        "path": "packages/pks-demo.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire '/wordpress/wp-load.php';\n$result = pks_install_demo();\nif (is_wp_error($result)) { throw new RuntimeException($result->get_error_message()); }\n"
+    }
+  ]
+}
