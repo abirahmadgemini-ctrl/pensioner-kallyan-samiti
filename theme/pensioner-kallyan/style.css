@@ -1796,44 +1796,36 @@ html.pks-a11y-warm-reading .pks-a11y-card {
   color: #1A1917 !important;
   border-color: #D7CEBE !important;
 }
-html.pks-a11y-warm-reading main .section-band:not(.pks-faq-band) h1,
-html.pks-a11y-warm-reading main .section-band:not(.pks-faq-band) h2,
-html.pks-a11y-warm-reading main .section-band:not(.pks-faq-band) h3,
-html.pks-a11y-warm-reading .pks-a11y-drawer h2,
-html.pks-a11y-warm-reading .pks-a11y-drawer h3,
-html.pks-a11y-warm-reading .site-header .wp-block-site-title a {
+html.pks-a11y-warm-reading :where(main .section-band:not(.pks-faq-band) h1, main .section-band:not(.pks-faq-band) h2, main .section-band:not(.pks-faq-band) h3, .pks-a11y-drawer h2, .pks-a11y-drawer h3, .site-header .wp-block-site-title a) {
   color: #10202E !important;
 }
-html.pks-a11y-warm-reading main .section-band:not(.pks-faq-band) p:not(.eyebrow):not(.pks-stat-num),
-html.pks-a11y-warm-reading main .section-band:not(.pks-faq-band) li,
-html.pks-a11y-warm-reading .pks-a11y-drawer label,
-html.pks-a11y-warm-reading .pks-a11y-drawer .pks-a11y-stepper span {
+html.pks-a11y-warm-reading :where(main .section-band:not(.pks-faq-band) p:not(.eyebrow):not(.pks-stat-num), main .section-band:not(.pks-faq-band) li, .pks-a11y-drawer label, .pks-a11y-drawer .pks-a11y-stepper span) {
   color: #1A1917 !important;
 }
-html.pks-a11y-warm-reading main .section-band:not(.pks-faq-band) a:not(.wp-block-button__link) {
+html.pks-a11y-warm-reading :where(main .section-band:not(.pks-faq-band) a:not(.wp-block-button__link)) {
   color: #8C1D2A !important;
 }
 html.pks-a11y-warm-reading .pks-stat-card .pks-stat-num,
 html.pks-a11y-warm-reading .pks-stat-card.is-navy .pks-stat-num,
-html.pks-a11y-warm-reading .eyebrow {
+html.pks-a11y-warm-reading :where(.eyebrow) {
   color: #00253A !important;
 }
 html.pks-a11y-warm-reading .pks-stat-card.is-red .pks-stat-num {
   color: #9E1B2B !important;
 }
-html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover h1,
-html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover h2,
-html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover h3,
-html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover p:not(.eyebrow),
-html.pks-a11y-warm-reading main .pks-faq-band.pks-faq-band h2,
-html.pks-a11y-warm-reading main .pks-faq-band.pks-faq-band p:not(.eyebrow),
-html.pks-a11y-warm-reading main .profile-hero-banner.profile-hero-banner h1,
-html.pks-a11y-warm-reading main .profile-hero-banner.profile-hero-banner p:not(.eyebrow) {
+html.pks-a11y-warm-reading main .wp-block-cover h1,
+html.pks-a11y-warm-reading main .wp-block-cover h2,
+html.pks-a11y-warm-reading main .wp-block-cover h3,
+html.pks-a11y-warm-reading main .wp-block-cover p:not(.eyebrow),
+html.pks-a11y-warm-reading main .pks-faq-band h2,
+html.pks-a11y-warm-reading main .pks-faq-band p:not(.eyebrow),
+html.pks-a11y-warm-reading main .profile-hero-banner h1,
+html.pks-a11y-warm-reading main .profile-hero-banner p:not(.eyebrow) {
   color: #FFFDF7 !important;
 }
-html.pks-a11y-warm-reading main .wp-block-cover.wp-block-cover .eyebrow,
-html.pks-a11y-warm-reading main .pks-faq-band.pks-faq-band .eyebrow,
-html.pks-a11y-warm-reading main .profile-hero-banner.profile-hero-banner .eyebrow {
+html.pks-a11y-warm-reading main .wp-block-cover .eyebrow,
+html.pks-a11y-warm-reading main .pks-faq-band .eyebrow,
+html.pks-a11y-warm-reading main .profile-hero-banner .eyebrow {
   color: #96D8EB !important;
 }
 
