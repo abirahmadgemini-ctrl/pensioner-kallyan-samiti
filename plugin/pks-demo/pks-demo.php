@@ -98,7 +98,8 @@ function pks_demo_media() {
             $media[ $key ] = (int) $ids[0];
             continue;
         }
-        $name = $key . '.jpg';
+        $name = ( 'logo' === $key && is_readable( __DIR__ . '/media/logo.png' ) ) ? 'logo.png' : $key . '.jpg';
+        $mime = str_ends_with( $name, '.png' ) ? 'image/png' : 'image/jpeg';
         $path = __DIR__ . '/media/' . $name;
         if ( ! is_readable( $path ) ) {
             continue;
@@ -110,7 +111,7 @@ function pks_demo_media() {
         $attachment = wp_insert_attachment(
             array(
                 'post_title'     => $label,
-                'post_mime_type' => 'image/jpeg',
+                'post_mime_type' => $mime,
                 'post_status'    => 'inherit',
                 'meta_input'     => array( '_pks_demo_media' => $key, '_wp_attachment_image_alt' => $label ),
             ),

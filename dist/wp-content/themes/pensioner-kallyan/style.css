@@ -125,8 +125,6 @@ header.wp-block-template-part {
 
 .brand .wp-block-site-logo img {
   border-radius: 50%;
-  border: 2px solid #E5E9EA;
-  box-shadow: 0 4px 14px rgba(0, 37, 58, 0.08);
 }
 
 .brand-text {
@@ -354,12 +352,15 @@ header.wp-block-template-part {
 .primary-nav .wp-block-navigation__container {
   width: 100%;
   justify-content: space-between;
+  align-items: stretch;
   gap: clamp(0.5rem, 1.25vw, 1.5rem);
   position: static !important;
 }
 
 .primary-nav .wp-block-navigation-item {
   position: static !important;
+  display: flex;
+  align-items: center;
 }
 
 .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
@@ -376,6 +377,7 @@ header.wp-block-template-part {
 }
 
 .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
 .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content {
   background: #0B3B59;
   color: var(--wp--preset--color--white);
@@ -387,10 +389,22 @@ header.wp-block-template-part {
   margin-inline-start: 0.28rem;
 }
 
+/* Invisible hover bridge & persistent open state so moving cursor down never closes submenu */
+.navigation-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 16px;
+  pointer-events: auto;
+  z-index: 998;
+}
+
 /* Full-Bar-Width Mega-Dropdown matching federalretirees.ca (never clips or misaligns) */
 .wp-block-navigation.primary-nav .wp-block-navigation__submenu-container {
   position: absolute !important;
-  top: 100% !important;
+  top: calc(100% - 2px) !important;
   left: 0 !important;
   right: 0 !important;
   inset-inline-start: 0 !important;
@@ -409,6 +423,22 @@ header.wp-block-template-part {
   gap: 0.35rem 2rem;
   box-shadow: 0 24px 52px rgba(0, 37, 58, 0.22);
   z-index: 1000 !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.14s ease, visibility 0.14s ease;
+}
+
+.wp-block-navigation.primary-nav .wp-block-navigation-item.is-pks-open > .wp-block-navigation__submenu-container,
+.wp-block-navigation.primary-nav .wp-block-navigation-item:hover > .wp-block-navigation__submenu-container,
+.wp-block-navigation.primary-nav .wp-block-navigation-item:focus-within > .wp-block-navigation__submenu-container,
+.wp-block-navigation.primary-nav .wp-block-navigation__submenu-container:hover {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  overflow: visible !important;
 }
 
 .primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
@@ -1563,17 +1593,113 @@ header.wp-block-template-part {
 
 /* Active Accessibility Modes */
 html.pks-a11y-readable body { font-family: Arial, Helvetica, sans-serif !important; }
-html.pks-a11y-cursor, html.pks-a11y-cursor * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 24 24'%3E%3Cpath fill='%2300253A' stroke='%23FFFFFF' stroke-width='1.8' d='M4 2l14 10.5-6.2 1.2 3.2 6.8-2.4 1.1-3.2-6.8L4 19V2z'/%3E%3C/svg%3E") 4 2, auto !important; }
+html.pks-a11y-cursor,
+html.pks-a11y-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%2300253A' stroke='%23FFFFFF' stroke-width='2.4' d='M5 3l20 13.5-8.5 1.8 4.4 9-3.4 1.6-4.4-9L5 25V3z'/%3E%3C/svg%3E") 4 2, auto !important;
+}
 html.pks-a11y-spacing body { letter-spacing: 0.06em; word-spacing: 0.12em; }
 html.pks-a11y-weight body, html.pks-a11y-weight p, html.pks-a11y-weight li { font-weight: 650 !important; }
 html.pks-a11y-align main p, html.pks-a11y-align main li, html.pks-a11y-align main h1, html.pks-a11y-align main h2, html.pks-a11y-align main h3 { text-align: left !important; }
-html.pks-a11y-light-contrast { filter: brightness(1.06) contrast(0.95); }
-html.pks-a11y-high-contrast body { background: #000000 !important; color: #FFFF00 !important; }
+
+html.pks-a11y-light-contrast body {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+}
+html.pks-a11y-light-contrast .pks-ice-card,
+html.pks-a11y-light-contrast .cards .wp-block-post,
+html.pks-a11y-light-contrast .resource-grid > .wp-block-column,
+html.pks-a11y-light-contrast .agenda-list .wp-block-post,
+html.pks-a11y-light-contrast .section-band.has-cream-background-color {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 2px solid #00253A !important;
+}
+
+/* High Contrast: Force high-legibility dark surfaces with bright yellow/white text everywhere */
+html.pks-a11y-high-contrast body,
+html.pks-a11y-high-contrast .wp-site-blocks,
 html.pks-a11y-high-contrast .site-header,
 html.pks-a11y-high-contrast .section-band,
+html.pks-a11y-high-contrast .section-band.has-cream-background-color,
+html.pks-a11y-high-contrast .pks-faq-band,
+html.pks-a11y-high-contrast .site-footer,
+html.pks-a11y-high-contrast .footer-bottom {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+}
+html.pks-a11y-high-contrast .navigation-bar,
+html.pks-a11y-high-contrast .wp-block-navigation.primary-nav .wp-block-navigation__submenu-container,
 html.pks-a11y-high-contrast .pks-ice-card,
 html.pks-a11y-high-contrast .cards .wp-block-post,
-html.pks-a11y-high-contrast .resource-grid > .wp-block-column { background: #0D1117 !important; color: #FFFFFF !important; border-color: #FFFF00 !important; }
+html.pks-a11y-high-contrast .resource-grid > .wp-block-column,
+html.pks-a11y-high-contrast .agenda-list .wp-block-post,
+html.pks-a11y-high-contrast .pks-stat-card,
+html.pks-a11y-high-contrast .pks-membership,
+html.pks-a11y-high-contrast .pks-review-box,
+html.pks-a11y-high-contrast .pks-search-panel,
+html.pks-a11y-high-contrast .pks-a11y-drawer,
+html.pks-a11y-high-contrast .pks-a11y-card {
+  background: #0B0F14 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFE600 !important;
+}
+html.pks-a11y-high-contrast .wp-block-cover__background {
+  background: rgba(0, 0, 0, 0.86) !important;
+}
+html.pks-a11y-high-contrast h1,
+html.pks-a11y-high-contrast h2,
+html.pks-a11y-high-contrast h3,
+html.pks-a11y-high-contrast legend,
+html.pks-a11y-high-contrast label,
+html.pks-a11y-high-contrast .eyebrow,
+html.pks-a11y-high-contrast .brand-tagline,
+html.pks-a11y-high-contrast .pks-stat-num,
+html.pks-a11y-high-contrast summary {
+  color: #FFE600 !important;
+}
+html.pks-a11y-high-contrast p,
+html.pks-a11y-high-contrast li,
+html.pks-a11y-high-contrast span,
+html.pks-a11y-high-contrast dt,
+html.pks-a11y-high-contrast dd,
+html.pks-a11y-high-contrast .wp-block-post-date {
+  color: #FFFFFF !important;
+}
+html.pks-a11y-high-contrast a:not(.wp-block-button__link) {
+  color: #7CE8FF !important;
+  text-decoration: underline !important;
+}
+html.pks-a11y-high-contrast .wp-block-button__link,
+html.pks-a11y-high-contrast .cards .wp-block-post-excerpt__more-link,
+html.pks-a11y-high-contrast .pks-btn-primary,
+html.pks-a11y-high-contrast .pks-filter-pill.is-active {
+  background: #FFE600 !important;
+  color: #000000 !important;
+  border: 2px solid #FFFFFF !important;
+}
+html.pks-a11y-high-contrast .header-cta-pills .wp-block-button__link,
+html.pks-a11y-high-contrast .pks-filter-pill,
+html.pks-a11y-high-contrast .pks-btn-secondary,
+html.pks-a11y-high-contrast .pks-a11y-toggle {
+  background: #000000 !important;
+  color: #FFE600 !important;
+  border: 2px solid #FFE600 !important;
+}
+html.pks-a11y-high-contrast input,
+html.pks-a11y-high-contrast select,
+html.pks-a11y-high-contrast textarea {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFE600 !important;
+}
+html.pks-a11y-high-contrast .pks-demo-message,
+html.pks-a11y-high-contrast .pks-consent,
+html.pks-a11y-high-contrast .pks-steps li {
+  background: #141B24 !important;
+  color: #FFFFFF !important;
+  border-color: #FFE600 !important;
+}
+
 html.pks-a11y-monochrome { filter: grayscale(100%); }
 html.pks-a11y-hide-imgs img, html.pks-a11y-hide-imgs .wp-block-cover__image-background { opacity: 0.06 !important; }
 html.pks-a11y-links a { text-decoration: underline !important; text-decoration-thickness: 2px !important; outline: 2px solid #00AEDB; outline-offset: 2px; }

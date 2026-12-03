@@ -45,6 +45,34 @@
     });
 
     /* ======================================================================
+       1b. Mega-Menu Hover-Intent (keeps dropdown open while moving cursor down)
+       ====================================================================== */
+    const navItems = Array.from(document.querySelectorAll('.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
+    let closeTimer = null;
+    function closeAllSubmenus(except) {
+        navItems.forEach((item) => {
+            if (item !== except) item.classList.remove('is-pks-open');
+        });
+    }
+    navItems.forEach((item) => {
+        item.addEventListener('mouseenter', () => {
+            if (window.innerWidth <= 960) return;
+            if (closeTimer) {
+                window.clearTimeout(closeTimer);
+                closeTimer = null;
+            }
+            closeAllSubmenus(item);
+            item.classList.add('is-pks-open');
+        });
+        item.addEventListener('mouseleave', () => {
+            if (window.innerWidth <= 960) return;
+            closeTimer = window.setTimeout(() => {
+                item.classList.remove('is-pks-open');
+            }, 220);
+        });
+    });
+
+    /* ======================================================================
        2. Full Accessibility Adjustments Drawer (Content, Color, Orientation)
        ====================================================================== */
     const A11Y_KEY = 'pks_a11y_prefs_v1';
@@ -81,21 +109,26 @@
     const fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'pks-a11y-fab';
-    fab.setAttribute('aria-label', 'Accessibility Adjustments');
-    fab.innerHTML = '&#9855;';
+    fab.setAttribute('aria-label', 'Display and Reading Options');
+    fab.setAttribute('title', 'Display, Cursor & Reading Options');
+    fab.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>';
 
     const drawer = document.createElement('aside');
     drawer.className = 'pks-a11y-drawer';
     drawer.hidden = true;
-    drawer.setAttribute('aria-label', 'Accessibility Adjustments');
+    drawer.setAttribute('aria-label', 'Display & Reading Adjustments');
     drawer.innerHTML = `
       <div class="pks-a11y-header">
-        <h2>Accessibility Adjustments</h2>
-        <button type="button" class="pks-a11y-close" aria-label="Close accessibility panel">✕</button>
+        <h2>Display &amp; Reading Tools</h2>
+        <button type="button" class="pks-a11y-close" aria-label="Close display panel">✕</button>
       </div>
       <div class="pks-a11y-body">
         <div class="pks-a11y-card">
-          <h3>Content Modules</h3>
+          <h3>Senior Reading &amp; Cursor</h3>
+          <div class="pks-a11y-stepper">
+            <span>Big Cursor (বড় কার্সর)</span>
+            <button type="button" class="pks-a11y-mod" style="padding:0.4rem 0.9rem;flex-direction:row;" data-toggle="cursor"><span>&#8598;</span> Toggle</button>
+          </div>
           <div class="pks-a11y-stepper">
             <span>Font Size</span>
             <div class="pks-a11y-step-btns">
@@ -114,7 +147,6 @@
           </div>
           <div class="pks-a11y-grid">
             <button type="button" class="pks-a11y-mod" data-toggle="readable"><span>A</span>Readable Font</button>
-            <button type="button" class="pks-a11y-mod" data-toggle="cursor"><span>&#8598;</span>Big Cursor</button>
             <button type="button" class="pks-a11y-mod" data-toggle="spacing"><span>&#8596;</span>Letter Spacing</button>
             <button type="button" class="pks-a11y-mod" data-toggle="align"><span>&#8801;</span>Align Left</button>
             <button type="button" class="pks-a11y-mod" data-toggle="weight"><span>B</span>Font Weight</button>
@@ -367,6 +399,7 @@
         'Join': 'সদস্য হোন',
         'Members': 'সদস্যবৃন্দ',
         'Contact': 'যোগাযোগ',
+        'Display & Reading': 'সহজপাঠ্যতা',
         'Accessibility': 'সহজপাঠ্যতা',
         'All 10 Demands Overview': '১০ দফা দাবির সারসংক্ষেপ',
         '01. Return 50% Gratuity': '০১. কর্তনকৃত ৫০% আনুতোষিক ফেরৎ',
