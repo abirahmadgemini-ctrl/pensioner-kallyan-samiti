@@ -479,7 +479,7 @@ page(
     'hero-2',
     h('Build strength in your district')
     + p('Volunteers play a vital role in reaching retired colleagues in every upazila and district, sharing verified notices, and assisting elderly members with documentation.')
-    + p('To volunteer as a district or divisional coordinator, reach out directly to our Organising Secretary (01718-514313) or General Secretary (01711-245866).')
+    + p('To volunteer as a district or divisional coordinator, reach out directly to our Organising Secretary (01718-XXXXXX) or General Secretary (01711-XXXXXX).')
     + btns(('View district branches', '/branches/'), ('Contact leadership', '/contact/')),
 )
 
@@ -534,7 +534,7 @@ page(
     ], 'quick-links')
     + columns([
         group(h('Khulna & Barishal Division', 3) + p('Southern regional network assisting senior members aged 65+ with medical and family pension guidance.'), 'pks-ice-card pks-branch-card'),
-        group(h('Start a District Chapter', 3) + p('Contact Organising Secretary (01718-514313) to coordinate a local upazila or district unit across Dhaka, Chattogram, Rajshahi, Khulna, Sylhet, Barishal, Rangpur, or Mymensingh.'), 'pks-ice-card pks-branch-card'),
+        group(h('Start a District Chapter', 3) + p('Contact Organising Secretary (01718-XXXXXX) to coordinate a local upazila or district unit across Dhaka, Chattogram, Rajshahi, Khulna, Sylhet, Barishal, Rangpur, or Mymensingh.'), 'pks-ice-card pks-branch-card'),
     ], 'quick-links')
     + btns(('Volunteer as a coordinator', '/volunteer/'), ('Contact central office', '/contact/')),
 )
@@ -633,7 +633,7 @@ page(
     'hero-3',
     faq('What are the core demands of the Pensioners Welfare Association?', 'Our 10-point charter covers returning the deducted 50% gratuity, reinstating Pension Rules 1994, raising commutation to Tk 350/Tk 1, setting a Tk 20,000 minimum pension, 60+ senior rations, 20-year family pension guarantees, 3-generation support for special-needs dependents, Tk 15,000 senior medical allowance, second spouse coverage, and 60+ transport/medical privileges.', True)
     + faq('Who leads the association?', 'President Lt. Cdr. S.M. Monirul Islam (Retd., BN) and General Secretary Engr. M.H. Rashid lead the central executive committee alongside Organising, Finance, and Publicity Secretaries.')
-    + faq('How can I join or volunteer?', 'Use our three-step interactive membership form on the Become a Member page or call the Organising Secretary at 01718-514313.')
+    + faq('How can I join or volunteer?', 'Use our three-step interactive membership form on the Become a Member page or call the Organising Secretary at 01718-XXXXXX.')
     + faq('Where can I read the original Bengali document?', 'Visit the Original Bengali Leaflet page under Publications & Resources to view or download the full high-resolution leaflet.'),
 )
 
@@ -656,9 +656,9 @@ page(
     'GET IN TOUCH',
     'hero-1',
     columns([
-        group(p('PRESIDENT', 'eyebrow') + h('Lt. Cdr. S.M. Monirul Islam (Retd., BN)', 3) + p('Central policy leadership & official representation.') + p('Mobile: 01316-360709'), 'pks-ice-card'),
-        group(p('GENERAL SECRETARY', 'eyebrow') + h('Engr. M.H. Rashid', 3) + p('Secretariat operations, circulars & general enquiries.') + p('Mobile: 01711-245866'), 'pks-ice-card'),
-        group(p('SECRETARIAT DESK', 'eyebrow') + h('Organising, Finance & Publicity', 3) + p('Organising: 01718-514313') + p('Finance: 01711-489554') + p('Publicity & Publication: 01307-413948'), 'pks-ice-card'),
+        group(p('PRESIDENT', 'eyebrow') + h('Lt. Cdr. S.M. Monirul Islam (Retd., BN)', 3) + p('Central policy leadership & official representation.') + p('Mobile: 01316-XXXXXX'), 'pks-ice-card'),
+        group(p('GENERAL SECRETARY', 'eyebrow') + h('Engr. M.H. Rashid', 3) + p('Secretariat operations, circulars & general enquiries.') + p('Mobile: 01711-XXXXXX'), 'pks-ice-card'),
+        group(p('SECRETARIAT DESK', 'eyebrow') + h('Organising, Finance & Publicity', 3) + p('Organising: 01718-XXXXXX') + p('Finance: 01711-XXXXXX') + p('Publicity & Publication: 01307-XXXXXX'), 'pks-ice-card'),
     ], 'quick-links')
     + btns(('Become a member', '/membership/'), ('View district branches', '/branches/')),
 )
@@ -687,7 +687,7 @@ page(
     + p('This website uses no third-party advertising cookies or cross-site tracking pixels. Functional browser storage (localStorage) is used strictly on your device to remember your chosen EN / বাংলা interface language and Display & Reading preferences (text scale, high contrast, dyslexia-friendly font, reading guide, or large pointer), and—when testing on the static showcase preview—to show your membership submission reference number locally.')
     + h('5. Member rights & data grievance desk')
     + p('Under Bangladesh data protection principles, applicants and published members retain the right to request confirmation of stored records, inspect or correct inaccurate profile details, withdraw publication consent, or request removal of their profile from the public directory at any time.')
-    + p('To exercise your privacy rights or report a data concern, contact General Secretary Engr. M.H. Rashid (01711-245866) or President Lt. Cdr. S.M. Monirul Islam (Retd., BN) (01316-360709).')
+    + p('To exercise your privacy rights or report a data concern, contact General Secretary Engr. M.H. Rashid (01711-XXXXXX) or President Lt. Cdr. S.M. Monirul Islam (Retd., BN) (01316-XXXXXX).')
     + btns(('Read Terms & Conditions', '/terms/'), ('Governance & registration', '/governance/'), ('Contact secretariat', '/contact/')),
 )
 
@@ -725,8 +725,8 @@ entries = [
     ('pension-rules-1994-forum', 'Consultative forum on reinstating Pension Rules 1994', 'Retired administrators and legal advisors examine steps to restore voluntary 50% or 100% commutation choice.', 'news', 'notes', 'Forum participants emphasised that restoring Pension Rules 1994 simplifies procedures and honours retirees’ right to choose the commutation option best suited to their family responsibilities.'),
     ('notice-ten-point-charter', 'Official release: 10-point charter & Bengali leaflet archive', 'The full translated 10-point charter and high-resolution original Bengali leaflet are now published for member review.', 'notices', 'notes', 'Members and branch coordinators can now inspect every point of the 10-point charter online alongside the original Bengali leaflet and statutory reference dates.'),
     ('notice-membership-demo', 'Notice: Online 3-step membership expression of interest preview', 'Prospective members across all 64 districts can test the interactive membership workflow while rules are finalised.', 'notices', 'meeting', 'The association has published an interactive three-step membership application preview. Formal fee schedules and document checklists will be announced via official circulars.'),
-    ('notice-office-bearers', 'Updated central secretariat contact numbers published', 'Direct mobile contacts for the President, General Secretary, Organising, Finance, and Publicity Secretaries.', 'notices', 'hall', 'For branch coordination, general queries, or volunteer sign-ups, members may reach President Lt. Cdr. S.M. Monirul Islam (01316-360709) or General Secretary Engr. M.H. Rashid (01711-245866).'),
-    ('notice-divisional-coordinators', 'Call for divisional & district volunteer coordinators', 'Inviting retired colleagues in all eight divisions to help establish local member support desks.', 'notices', 'hero-2', 'District coordinators assist senior pensioners with circular updates, seminar invitations, and family pension guidance. Contact the Organising Secretary at 01718-514313 to volunteer.'),
+    ('notice-office-bearers', 'Updated central secretariat contact numbers published', 'Direct mobile contacts for the President, General Secretary, Organising, Finance, and Publicity Secretaries.', 'notices', 'hall', 'For branch coordination, general queries, or volunteer sign-ups, members may reach President Lt. Cdr. S.M. Monirul Islam (01316-XXXXXX) or General Secretary Engr. M.H. Rashid (01711-XXXXXX).'),
+    ('notice-divisional-coordinators', 'Call for divisional & district volunteer coordinators', 'Inviting retired colleagues in all eight divisions to help establish local member support desks.', 'notices', 'hero-2', 'District coordinators assist senior pensioners with circular updates, seminar invitations, and family pension guidance. Contact the Organising Secretary at 01718-XXXXXX to volunteer.'),
     ('notice-senior-privilege-memorandum', 'Draft memorandum on Senior Citizen Special Honour (Age 60+)', 'Preparing submissions for rail, bus, and priority hospital privileges for pensioners aged 60 and above.', 'notices', 'hero-1', 'Branch feedback is invited ahead of our consultative submission on Senior Citizen Special Honour cards, two-unit ration support, and priority public transport and hospital access.'),
 ]
 
@@ -744,11 +744,11 @@ for slug, title, summary, category, image, body in entries:
 # 5. Executive Committee Profiles (6 roles with real leaflet contacts)
 # ---------------------------------------------------------------------------
 profiles = [
-    ('president', 'President — Lt. Cdr. S.M. Monirul Islam (Retd., BN)', 'Leads national policy dialogue, presides over executive assemblies, and represents the association across Bangladesh.', 'member-m1', '01316-360709'),
-    ('general-secretary', 'General Secretary — Engr. M.H. Rashid', 'Coordinates secretariat operations, official circulars, inter-agency correspondence, and national member communication.', 'member-m2', '01711-245866'),
-    ('organising-secretary', 'Organising Secretary', 'Builds and coordinates district and divisional chapters across all 64 districts and leads volunteer outreach.', 'member-m3', '01718-514313'),
-    ('finance-secretary', 'Finance Secretary', 'Oversees membership accounts, transparent budgeting, and welfare fund stewardship for association activities.', 'member-m4', '01711-489554'),
-    ('publicity-secretary', 'Publicity & Publication Secretary', 'Manages official leaflets, website notices, policy briefings, and press outreach for the 10-point charter.', 'member-f2', '01307-413948'),
+    ('president', 'President — Lt. Cdr. S.M. Monirul Islam (Retd., BN)', 'Leads national policy dialogue, presides over executive assemblies, and represents the association across Bangladesh.', 'member-m1', '01316-XXXXXX'),
+    ('general-secretary', 'General Secretary — Engr. M.H. Rashid', 'Coordinates secretariat operations, official circulars, inter-agency correspondence, and national member communication.', 'member-m2', '01711-XXXXXX'),
+    ('organising-secretary', 'Organising Secretary', 'Builds and coordinates district and divisional chapters across all 64 districts and leads volunteer outreach.', 'member-m3', '01718-XXXXXX'),
+    ('finance-secretary', 'Finance Secretary', 'Oversees membership accounts, transparent budgeting, and welfare fund stewardship for association activities.', 'member-m4', '01711-XXXXXX'),
+    ('publicity-secretary', 'Publicity & Publication Secretary', 'Manages official leaflets, website notices, policy briefings, and press outreach for the 10-point charter.', 'member-f2', '01307-XXXXXX'),
     ('senior-welfare-coordinator', 'Senior & Family Welfare Coordinator', 'Supports senior members aged 65+ and family pension households with advisory clinics and community care.', 'member-f1', 'Central Secretariat Desk'),
 ]
 
