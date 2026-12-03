@@ -1269,8 +1269,7 @@ header.wp-block-template-part {
 .footer-bottom {
   background: var(--wp--preset--color--sky);
   color: var(--wp--preset--color--deep);
-  padding-block: 0.95rem;
-  padding-inline: clamp(1rem, 3.5vw, 2.5rem) !important;
+  padding: 0.95rem clamp(1rem, 3.5vw, 2.5rem) 4.75rem !important;
   margin-block: 0 !important;
 }
 
@@ -1888,6 +1887,10 @@ html.pks-a11y-high-contrast .footer-search-pill .wp-block-search__button {
   background: #141B24 !important;
   color: #FFE600 !important;
   border: 2px solid #FFE600 !important;
+}
+
+html.pks-a11y-high-contrast .pks-lang-pill button:not(.is-active) {
+  color: #FFE600 !important;
 }
 
 html.pks-a11y-high-contrast .pks-lang-pill button.is-active {
