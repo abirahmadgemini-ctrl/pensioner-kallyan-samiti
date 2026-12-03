@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style(
         'pensioner-kallyan-fonts',
-        'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+        'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
         array(),
         null
     );
@@ -25,6 +25,9 @@ add_action( 'wp_enqueue_scripts', function () {
         'pensioner-kallyan-site',
         'window.pksSiteConfig = ' . wp_json_encode( array(
             'searchIndexUrl' => get_theme_file_uri( 'assets/search-index.json' ),
+            'logoBnUrl'      => get_theme_file_uri( 'assets/logo-bn.png' ),
+            'logoEnUrl'      => get_theme_file_uri( 'assets/logo.png' ),
+            'defaultLang'    => 'bn',
         ) ) . ';',
         'before'
     );

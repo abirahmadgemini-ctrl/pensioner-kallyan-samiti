@@ -7,8 +7,8 @@
 ?>
 <!-- wp:group {"align":"full","className":"section-band","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull section-band">
-<!-- wp:cover {"dimRatio":100,"customGradient":"linear-gradient(95deg, rgba(0,37,58,0.94) 0%, rgba(0,37,58,0.82) 55%, rgba(11,59,89,0.68) 100%)","align":"wide","className":"pks-promo-card","layout":{"type":"default"}} -->
-<div class="wp-block-cover alignwide pks-promo-card"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(95deg, rgba(0,37,58,0.94) 0%, rgba(0,37,58,0.82) 55%, rgba(11,59,89,0.68) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"pks-promo-inner","layout":{"type":"constrained"}} -->
+<!-- wp:cover {"dimRatio":100,"customGradient":"linear-gradient(95deg, rgba(11,66,41,0.95) 0%, rgba(18,110,75,0.86) 58%, rgba(143,27,43,0.72) 100%)","align":"wide","className":"pks-promo-card","layout":{"type":"default"}} -->
+<div class="wp-block-cover alignwide pks-promo-card"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(95deg, rgba(11,66,41,0.95) 0%, rgba(18,110,75,0.86) 58%, rgba(143,27,43,0.72) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"className":"pks-promo-inner","layout":{"type":"constrained"}} -->
 <div class="wp-block-group pks-promo-inner"><!-- wp:paragraph {"className":"eyebrow"} -->
 <p class="eyebrow">HEADLINE CAMPAIGN</p>
 <!-- /wp:paragraph -->

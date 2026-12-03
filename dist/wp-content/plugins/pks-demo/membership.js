@@ -17,6 +17,24 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
     const nonce = root.dataset.nonce;
     let current = 0;
 
+    // Pre-fill from homepage hero registration card (sessionStorage or URL query params)
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const stored = JSON.parse(sessionStorage.getItem('pks_prefill_reg') || 'null') || {};
+        ['name_bn', 'name_en', 'mobile', 'email', 'present_address'].forEach((k) => {
+            const val = params.get(k) || stored[k] || '';
+            if (!val) return;
+            const fields = Array.from(flow.querySelectorAll(`[name="${k}"]`));
+            if (fields.length > 1 && fields[0].type === 'radio') {
+                const match = fields.find((f) => f.value === val);
+                if (match) match.checked = true;
+            } else if (fields[0]) {
+                fields[0].value = val;
+            }
+        });
+        sessionStorage.removeItem('pks_prefill_reg');
+    } catch (e) {}
+
     function updateIndicators(step) {
         indicators.forEach((ind, index) => {
             const num = ind.querySelector('.pks-step-num');
@@ -41,18 +59,21 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
         });
         updateIndicators(step);
         back.hidden = step === 0;
-        next.hidden = step === 2;
-        complete.hidden = step !== 2;
+        next.hidden = step === steps.length - 1;
+        complete.hidden = step !== steps.length - 1;
         if (errorBox) errorBox.hidden = true;
         steps[step].querySelector('legend').focus();
+        root.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function validate() {
-        return Array.from(steps[current].querySelectorAll('input, select, textarea')).every(field => {
-            if (field.type === 'tel') {
-                field.value = field.value.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 2534)).replace(/[\s-]+/g, '');
+        return Array.from(steps[current].querySelectorAll('input, select, textarea')).every((field) => {
+            if (field.type === 'tel' || field.name === 'nid' || field.name === 'ppo_number' || field.name === 'payment_sender' || field.name === 'heir_mobile') {
+                field.value = field.value.trim().replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 2534));
             }
-            if (field.type === 'text' || field.tagName === 'TEXTAREA') {
+            if (field.type === 'tel') {
+                field.value = field.value.replace(/[\s-]+/g, '');
+            } else if (field.type === 'text' || field.tagName === 'TEXTAREA') {
                 field.value = field.value.trim();
             }
             return field.reportValidity();
@@ -61,7 +82,20 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
     function populateSummary(target) {
         target.replaceChildren();
-        root.querySelectorAll('[data-review-label]').forEach(field => {
+        const seenRadio = new Set();
+        root.querySelectorAll('[data-review-label]').forEach((field) => {
+            if (field.type === 'radio') {
+                if (seenRadio.has(field.name)) return;
+                const checked = root.querySelector(`input[type="radio"][name="${field.name}"]:checked`);
+                if (!checked) return;
+                seenRadio.add(field.name);
+                const label = document.createElement('dt');
+                const value = document.createElement('dd');
+                label.textContent = field.dataset.reviewLabel;
+                value.textContent = checked.value;
+                target.append(label, value);
+                return;
+            }
             if (!field.value) return;
             const label = document.createElement('dt');
             const value = document.createElement('dd');
@@ -73,7 +107,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
     next.addEventListener('click', function () {
         if (!validate()) return;
-        if (current === 1) {
+        if (current === steps.length - 2) {
             populateSummary(review);
         }
         show(current + 1);
@@ -87,7 +121,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
         const originalLabel = complete.textContent;
         complete.disabled = true;
-        complete.textContent = 'Submitting...';
+        complete.textContent = 'জমা হচ্ছে...';
 
         try {
             const formData = new FormData(flow);
@@ -100,12 +134,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
             if ((!res.ok && (res.status === 404 || res.status === 405)) || !payload) {
                 populateSummary(finalSummary);
-                if (refCodeEl) {
-                    refCodeEl.textContent = 'PKS-PREVIEW-' + String(Math.floor(1000 + Math.random() * 9000));
-                }
-                if (finishedHeading) {
-                    finishedHeading.textContent = 'Application preview ready! On the live WordPress site this submits directly to Pending Requests for admin approval.';
-                }
+                if (refCodeEl) refCodeEl.textContent = 'PKS-PREVIEW-' + String(Math.floor(1000 + Math.random() * 9000));
                 flow.hidden = true;
                 finished.hidden = false;
                 finished.focus();
@@ -113,7 +142,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
             }
 
             if (!res.ok || !payload.success) {
-                const msg = (payload && payload.data && payload.data.message) ? payload.data.message : 'Unable to submit right now. Please try again.';
+                const msg = (payload && payload.data && payload.data.message) ? payload.data.message : 'জমা দেওয়া যায়নি, দয়া করে আবার চেষ্টা করুন।';
                 if (errorBox) {
                     errorBox.textContent = msg;
                     errorBox.hidden = false;
@@ -122,18 +151,14 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
             }
 
             populateSummary(finalSummary);
-            if (refCodeEl && payload.data.reference) {
-                refCodeEl.textContent = payload.data.reference;
-            }
-            if (finishedHeading && payload.data.message) {
-                finishedHeading.textContent = payload.data.message;
-            }
+            if (refCodeEl && payload.data.reference) refCodeEl.textContent = payload.data.reference;
+            if (finishedHeading && payload.data.message) finishedHeading.textContent = payload.data.message;
             flow.hidden = true;
             finished.hidden = false;
             finished.focus();
         } catch (err) {
             if (errorBox) {
-                errorBox.textContent = 'Network error while sending application. Please try again.';
+                errorBox.textContent = 'নেটওয়ার্ক ত্রুটি, অনুগ্রহ করে আবার চেষ্টা করুন।';
                 errorBox.hidden = false;
             }
         } finally {
@@ -142,9 +167,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
         }
     });
 
-    if (printBtn) {
-        printBtn.addEventListener('click', () => window.print());
-    }
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
 
     if (resetBtn) {
         resetBtn.addEventListener('click', function () {

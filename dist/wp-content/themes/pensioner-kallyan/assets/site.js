@@ -81,9 +81,97 @@
             if (window.innerWidth <= 960) return;
             closeTimer = window.setTimeout(() => {
                 item.classList.remove('is-pks-open');
-            }, 220);
+            }, 340);
         });
     });
+
+    /* Nested 3rd-level submenu (News -> TV News / Newspaper / Online Portal): collapsed by default, click News or arrow to expand */
+    document.querySelectorAll('.primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item.has-child').forEach((subParent) => {
+        const subMenu = subParent.querySelector(':scope > .wp-block-navigation__submenu-container');
+        if (!subMenu) return;
+        const parentLink = subParent.querySelector(':scope > a.wp-block-navigation-item__content');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pks-sub-toggle';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Toggle news categories');
+        btn.textContent = '▾';
+        subParent.classList.add('is-sub-collapsed');
+
+        function toggleSub(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const collapsed = subParent.classList.toggle('is-sub-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            btn.textContent = collapsed ? '▾' : '▴';
+        }
+
+        btn.addEventListener('click', toggleSub);
+        if (parentLink) {
+            parentLink.addEventListener('click', toggleSub);
+        }
+        subParent.insertBefore(btn, subMenu);
+    });
+
+    /* Mobile full-screen menu: Android/browser Back button + Right-swipe gesture close */
+    const mobileNavDrawer = document.querySelector('.primary-nav .wp-block-navigation__responsive-container');
+    const mobileNavCloseBtn = document.querySelector('.primary-nav .wp-block-navigation__responsive-container-close');
+    if (mobileNavDrawer && mobileNavCloseBtn) {
+        let pushedNavHistory = false;
+        let closingFromPopstate = false;
+
+        const closeMobileDrawer = () => {
+            if (mobileNavDrawer.classList.contains('is-menu-open')) {
+                mobileNavCloseBtn.click();
+            }
+        };
+
+        const navObserver = new MutationObserver(() => {
+            const isOpen = mobileNavDrawer.classList.contains('is-menu-open');
+            if (isOpen && !pushedNavHistory) {
+                try {
+                    window.history.pushState({ pksNavDrawer: true }, '', window.location.href);
+                    pushedNavHistory = true;
+                } catch (e) {}
+            } else if (!isOpen && pushedNavHistory) {
+                pushedNavHistory = false;
+                if (!closingFromPopstate && window.history.state && window.history.state.pksNavDrawer) {
+                    try {
+                        window.history.back();
+                    } catch (e) {}
+                }
+                closingFromPopstate = false;
+            }
+        });
+        navObserver.observe(mobileNavDrawer, { attributes: true, attributeFilter: ['class'] });
+
+        window.addEventListener('popstate', () => {
+            if (mobileNavDrawer.classList.contains('is-menu-open')) {
+                closingFromPopstate = true;
+                pushedNavHistory = false;
+                closeMobileDrawer();
+            }
+        });
+
+        let mSwipeX = 0;
+        let mSwipeY = 0;
+        let mSwiping = false;
+        mobileNavDrawer.addEventListener('touchstart', (e) => {
+            if (!mobileNavDrawer.classList.contains('is-menu-open') || !e.touches.length) return;
+            mSwipeX = e.touches[0].clientX;
+            mSwipeY = e.touches[0].clientY;
+            mSwiping = true;
+        }, { passive: true });
+        mobileNavDrawer.addEventListener('touchend', (e) => {
+            if (!mSwiping || !mobileNavDrawer.classList.contains('is-menu-open') || !e.changedTouches.length) return;
+            mSwiping = false;
+            const dx = e.changedTouches[0].clientX - mSwipeX;
+            const dy = e.changedTouches[0].clientY - mSwipeY;
+            if (dx > 64 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                closeMobileDrawer();
+            }
+        }, { passive: true });
+    }
 
     /* ======================================================================
        2. Full Accessibility Adjustments Drawer (Content, Color, Orientation)
@@ -123,7 +211,7 @@
     readingMaskEl.className = 'pks-reading-mask';
     document.body.append(readingLineEl, readingMaskEl);
 
-    const DISPLAY_ICON_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.75" fill="#96D8EB" stroke="currentColor"/><path d="M5 19.5h14" stroke="#96D8EB" stroke-width="1.8"/></svg>';
+    const DISPLAY_ICON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.75" stroke="currentColor"/></svg>';
     document.querySelectorAll('.pks-a11y-icon').forEach((el) => {
         el.innerHTML = DISPLAY_ICON_SVG;
     });
@@ -310,8 +398,45 @@
     applyPrefs();
 
     /* ======================================================================
-       3. Functional Live Site Search (Works in WordPress AND Static Pages)
+       3. Functional Live Bilingual Site Search (Header + Footer + WP REST + Index)
        ====================================================================== */
+    const SEARCH_ALIASES = {
+        gratuity: 'আনুতোষিক',
+        pension: 'পেনশন',
+        medical: 'চিকিৎসা',
+        allowance: 'ভাতা',
+        senior: 'প্রবীণ সিনিয়র',
+        family: 'পারিবারিক',
+        member: 'সদস্য মেম্বার',
+        members: 'সদস্য',
+        registration: 'নিবন্ধন রেজিস্ট্রেশন ফর্ম',
+        form: 'ফর্ম রেজিস্ট্রেশন',
+        demand: 'দফা দাবি',
+        demands: 'দফা দাবি',
+        notice: 'বিজ্ঞপ্তি নোটিশ',
+        news: 'সংবাদ নিউজ',
+        committee: 'কমিটি',
+        executive: 'নির্বাহী',
+        advisory: 'উপদেষ্টা',
+        founder: 'ফাউন্ডার',
+        district: 'জেলা',
+        constitution: 'গঠনতন্ত্র',
+        leaflet: 'লিফলেট',
+        contact: 'যোগাযোগ কন্টাক্ট',
+        whatsapp: 'হোয়াটসঅ্যাপ',
+        gallery: 'গ্যালারি',
+        photo: 'ফটো',
+        video: 'ভিডিও',
+        faq: 'জিজ্ঞাসা',
+        benefit: 'বেনিফিট ফি',
+        fee: 'ফি ১৫০০',
+        ministry: 'মন্ত্রণালয়',
+        hospital: 'চিকিৎসা',
+        privacy: 'গোপনীয়তা',
+        terms: 'শর্তাবলি',
+        about: 'পরিচিতি এবাউট'
+    };
+
     let searchIndex = null;
     async function getSearchIndex() {
         if (searchIndex) return searchIndex;
@@ -332,38 +457,143 @@
         return [];
     }
 
+    function createSearchPanel(host) {
+        if (!host) return null;
+        const panel = document.createElement('div');
+        panel.className = 'pks-search-panel';
+        panel.hidden = true;
+        host.appendChild(panel);
+        return panel;
+    }
+
     const rafter = document.querySelector('.header-rafter');
-    let searchPanel = null;
-    if (rafter) {
-        searchPanel = document.createElement('div');
-        searchPanel.className = 'pks-search-panel';
-        searchPanel.hidden = true;
-        rafter.appendChild(searchPanel);
+    const footerSearchWrap = document.querySelector('.footer-search-pill');
+    const headerPanel = createSearchPanel(rafter);
+    const footerPanel = createSearchPanel(footerSearchWrap);
+
+    function escapeHtml(s) {
+        return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function highlightTerm(text, terms) {
+        let safe = escapeHtml(text);
+        const needles = Array.from(terms).filter((t) => t && t.length >= 2);
+        if (!needles.length) return safe;
+        const escaped = needles.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        if (!escaped) return safe;
+        try {
+            const re = new RegExp(`(${escaped})`, 'gi');
+            safe = safe.replace(re, '<mark>$1</mark>');
+        } catch (e) {}
+        return safe;
+    }
+
+    function showQuickSearchSuggestions(input, targetPanel) {
+        if (!targetPanel) return;
+        const lang = document.documentElement.lang && document.documentElement.lang.startsWith('en') ? 'en' : 'bn';
+        const chips = lang === 'en'
+            ? ['Gratuity', 'Pension', 'Medical', 'Member List', 'Committee', 'Registration']
+            : ['আনুতোষিক', 'পেনশন', 'চিকিৎসা', 'সদস্য তালিকা', 'কমিটি', 'লিফলেট'];
+        const titleTxt = lang === 'en' ? 'Popular Searches' : 'জনপ্রিয় অনুসন্ধান';
+        targetPanel.innerHTML =
+            `<div class="pks-search-head"><span>${titleTxt}</span><button type="button" class="pks-search-close" aria-label="Close search">✕</button></div>` +
+            `<div class="pks-search-chips">${chips.map((c) => `<button type="button" class="pks-search-chip" data-suggest="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>`;
+        targetPanel.hidden = false;
+        const closeBtn = targetPanel.querySelector('.pks-search-close');
+        if (closeBtn) closeBtn.addEventListener('click', () => { targetPanel.hidden = true; });
+        targetPanel.querySelectorAll('.pks-search-chip').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                input.value = btn.dataset.suggest || '';
+                runSearch(input.value, targetPanel);
+                input.focus();
+            });
+        });
     }
 
     async function runSearch(query, targetPanel) {
-        const q = (query || '').trim().toLowerCase();
+        const rawQ = (query || '').trim();
+        const q = rawQ.toLowerCase();
         if (!q || !targetPanel) {
             if (targetPanel) targetPanel.hidden = true;
             return;
         }
-        const items = await getSearchIndex();
-        const matches = items.filter((item) => {
-            const hay = `${item.title} ${item.summary} ${item.type}`.toLowerCase();
-            return hay.includes(q);
-        }).slice(0, 8);
 
-        const lang = localStorage.getItem('pks_ui_lang') === 'bn' ? 'bn' : 'en';
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const expandedTerms = new Set(tokens);
+        tokens.forEach((tok) => {
+            if (SEARCH_ALIASES[tok]) {
+                SEARCH_ALIASES[tok].split(/\s+/).forEach((alt) => expandedTerms.add(alt));
+            }
+        });
+
+        const indexItems = await getSearchIndex();
+        const preliminary = indexItems.filter((item) => {
+            const hay = `${item.title || ''} ${item.summary || ''} ${item.type || ''} ${item.url || ''}`.toLowerCase();
+            return hay.includes(q) || Array.from(expandedTerms).some((term) => hay.includes(term));
+        });
+        const wpRestItems = preliminary.length < 3
+            ? await fetch(`/wp-json/wp/v2/search?search=${encodeURIComponent(rawQ)}&per_page=5`)
+                .then((r) => (r.ok ? r.json() : []))
+                .catch(() => [])
+            : [];
+
+        const scored = [];
+        const seenUrls = new Set();
+
+        indexItems.forEach((item) => {
+            const hay = `${item.title || ''} ${item.summary || ''} ${item.type || ''} ${item.url || ''}`.toLowerCase();
+            let score = 0;
+            if (hay.includes(q)) score += 10;
+            expandedTerms.forEach((term) => {
+                if (hay.includes(term)) score += 3;
+            });
+            if (score > 0 && item.url && !seenUrls.has(item.url)) {
+                seenUrls.add(item.url);
+                scored.push({ ...item, _score: score });
+            }
+        });
+
+        if (Array.isArray(wpRestItems)) {
+            wpRestItems.forEach((r) => {
+                if (!r || !r.url || !r.title) return;
+                let pathUrl = r.url;
+                try {
+                    const parsed = new URL(r.url, window.location.origin);
+                    pathUrl = parsed.pathname + parsed.search;
+                } catch (e) {}
+                if (!seenUrls.has(pathUrl)) {
+                    seenUrls.add(pathUrl);
+                    scored.push({
+                        title: r.title,
+                        summary: '',
+                        type: r.subtype || r.type || 'Page',
+                        url: pathUrl,
+                        _score: 6
+                    });
+                }
+            });
+        }
+
+        scored.sort((a, b) => b._score - a._score);
+        const matches = scored.slice(0, 8);
+
+        const lang = document.documentElement.lang && document.documentElement.lang.startsWith('en') ? 'en' : 'bn';
         const headerTxt = lang === 'bn'
-            ? `"${query}"-এর ফলাফল (${matches.length}টি)`
-            : `Search results for "${query}" (${matches.length})`;
+            ? `"${escapeHtml(rawQ)}"-এর ফলাফল (${matches.length}টি)`
+            : `Search results for "${escapeHtml(rawQ)}" (${matches.length})`;
 
         let html = `<div class="pks-search-head"><span>${headerTxt}</span><button type="button" class="pks-search-close" aria-label="Close search">✕</button></div>`;
         if (!matches.length) {
-            html += `<p style="margin:0.5rem 0;font-size:0.9rem;">${lang === 'bn' ? 'কোনো তথ্য পাওয়া যায়নি। "gratuity", "medical", "pension", অথবা "member" লিখে চেষ্টা করুন।' : 'No matches found. Try searching "gratuity", "medical", "20,000", or "member".'}</p>`;
+            html += `<p style="margin:0.5rem 0;font-size:0.9rem;">${lang === 'bn' ? 'কোনো তথ্য পাওয়া যায়নি। "আনুতোষিক", "পেনশন", "সদস্য", "চিকিৎসা", "ফর্ম" বা "member" লিখে চেষ্টা করুন।' : 'No matches found. Try searching "gratuity", "pension", "medical", "member", or "form".'}</p>`;
         } else {
             matches.forEach((m) => {
-                html += `<a class="pks-search-item" href="${m.url}"><span class="pks-search-badge">${m.type}</span><span class="pks-search-title">${m.title}</span><span class="pks-search-summary">${m.summary}</span></a>`;
+                const displayTitle = lang === 'en' && EN_MAP[m.title] ? EN_MAP[m.title] : m.title;
+                const displaySummary = lang === 'en' && EN_MAP[m.summary] ? EN_MAP[m.summary] : m.summary;
+                html += `<a class="pks-search-item" href="${escapeHtml(m.url)}"><span class="pks-search-badge">${escapeHtml(m.type)}</span><span class="pks-search-title">${highlightTerm(displayTitle, expandedTerms)}</span>${displaySummary ? `<span class="pks-search-summary">${highlightTerm(displaySummary, expandedTerms)}</span>` : ''}</a>`;
             });
         }
         targetPanel.innerHTML = html;
@@ -374,26 +604,69 @@
 
     document.querySelectorAll('.wp-block-search').forEach((form) => {
         const input = form.querySelector('input[type="search"]');
-        if (!input) return;
+        const panel = footerSearchWrap && footerSearchWrap.contains(form) ? footerPanel : headerPanel;
+        if (!input || !panel) return;
+
+        let debounceTimer = null;
+        input.addEventListener('focus', () => {
+            if (!input.value.trim()) {
+                showQuickSearchSuggestions(input, panel);
+            } else {
+                runSearch(input.value, panel);
+            }
+        });
         input.addEventListener('input', () => {
-            if (searchPanel && input.value.trim().length >= 2) {
-                runSearch(input.value, searchPanel);
-            } else if (searchPanel && !input.value.trim()) {
-                searchPanel.hidden = true;
+            clearTimeout(debounceTimer);
+            const val = input.value.trim();
+            if (val.length >= 1) {
+                debounceTimer = setTimeout(() => runSearch(val, panel), 110);
+            } else {
+                showQuickSearchSuggestions(input, panel);
+            }
+        });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                panel.hidden = true;
+                return;
+            }
+            const items = Array.from(panel.querySelectorAll('.pks-search-item'));
+            if (!items.length) return;
+            const idx = items.findIndex((el) => el.classList.contains('is-kb-active'));
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                items.forEach((el) => el.classList.remove('is-kb-active'));
+                const next = items[(idx + 1) % items.length];
+                next.classList.add('is-kb-active');
+                next.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                items.forEach((el) => el.classList.remove('is-kb-active'));
+                const prev = items[(idx - 1 + items.length) % items.length];
+                prev.classList.add('is-kb-active');
+                prev.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' && idx >= 0) {
+                e.preventDefault();
+                items[idx].click();
             }
         });
         form.addEventListener('submit', (e) => {
-            if (searchPanel && input.value.trim()) {
-                e.preventDefault();
-                runSearch(input.value, searchPanel);
-                searchPanel.scrollIntoView({ block: 'nearest' });
+            e.preventDefault();
+            if (input.value.trim()) {
+                runSearch(input.value, panel);
+                panel.scrollIntoView({ block: 'nearest' });
+            } else {
+                showQuickSearchSuggestions(input, panel);
+                input.focus();
             }
         });
     });
 
     document.addEventListener('click', (e) => {
-        if (searchPanel && !searchPanel.hidden && rafter && !rafter.contains(e.target)) {
-            searchPanel.hidden = true;
+        if (headerPanel && !headerPanel.hidden && rafter && !rafter.contains(e.target)) {
+            headerPanel.hidden = true;
+        }
+        if (footerPanel && !footerPanel.hidden && footerSearchWrap && !footerSearchWrap.contains(e.target)) {
+            footerPanel.hidden = true;
         }
     });
 
@@ -424,103 +697,286 @@
     });
 
     /* ======================================================================
-       5. Comprehensive EN <-> বাংলা Bilingual Toggle (+ Google Translate Hook)
+       5. Bangla-Default Bilingual Toggle (বাংলা <-> EN) + Dynamic Logo Swap + Hero Quick Reg
        ====================================================================== */
-    const BN_MAP = {
-        '10-Point Charter': '১০ দফা সনদ',
-        'Membership': 'সদস্যপদ',
-        'Member Profiles': 'সদস্য প্রোফাইল',
-        'News & Notices': 'সংবাদ ও নোটিশ',
-        'Leaflet & Resources': 'লিফলেট ও রিসোর্স',
-        'About & Contact': 'পরিচিতি ও যোগাযোগ',
-        'Join': 'সদস্য হোন',
-        'Members': 'সদস্যবৃন্দ',
-        'Contact': 'যোগাযোগ',
-        'Display & Reading': 'সহজপাঠ্যতা',
-        'Accessibility': 'সহজপাঠ্যতা',
-        'All 10 Demands Overview': '১০ দফা দাবির সারসংক্ষেপ',
-        '01. Return 50% Gratuity': '০১. কর্তনকৃত ৫০% আনুতোষিক ফেরৎ',
-        '02. Pension Rules 1994': '০২. পেনশনবিধি-১৯৯৪ পুনরায় চালু',
-        '03. Commutation Tk 350': '০৩. আনুতোষিক হার ৩৫০/- টাকা',
-        '04. Minimum Pension Tk 20,000': '০৪. সর্বনিম্ন পেনশন ২০,০০০/- টাকা',
-        '05. Senior Ration (Age 60+)': '০৫. সিনিয়র সিটিজেন রেশন (৬০+)',
-        '06. 20-Year Family Pension': '০৬. ২০ বছরের পারিবারিক পেনশন',
-        '07. 3-Generation Special Cases': '০৭. বিশেষ ক্ষেত্রে ৩ প্রজন্ম পেনশন',
-        '08. Medical Allowance Tk 15,000': '০৮. চিকিৎসা ভাতা ১৫,০০০/- টাকা',
-        '09. Surviving Spouse Support': '০৯. দ্বিতীয় স্ত্রী/স্বামীর পেনশন',
-        '10. Senior Travel & Dignity': '১০. প্রবীণ নাগরিকের বিশেষ মর্যাদা',
-        'Dedicated Ministry Proposal': 'স্বতন্ত্র মন্ত্রণালয়ের প্রস্তাব',
-        'Online Membership Application': 'অনলাইন সদস্যপদ আবেদন',
-        'Membership Guide & Rules': 'সদস্যপদ নির্দেশিকা ও নিয়মাবলি',
-        'Member Benefits & Welfare': 'সদস্য সুবিধা ও কল্যাণ',
-        'Volunteer & Organise': 'স্বেচ্ছাসেবক ও সাংগঠনিক কার্যক্রম',
-        'Approved Member Profiles': 'অনুমোদিত সদস্য প্রোফাইল',
-        'Executive Committee': 'কার্যকরী কমিটি',
-        'District & Divisional Branches': 'জেলা ও বিভাগীয় শাখা',
-        'National Pension Day (27 June)': 'জাতীয় পেনশন দিবস (২৭ জুন)',
-        'Featured News & Campaigns': 'প্রধান সংবাদ ও কার্যক্রম',
-        'Official Notices & Circulars': 'অফিসিয়াল নোটিশ ও পরিপত্র',
-        'Seminars & General Meetings': 'সেমিনার ও সাধারণ সভা',
-        'Original Bengali Leaflet': 'মূল বাংলা লিফলেট',
-        'Policy Briefs & Circulars': 'নীতিমালা ও পরিপত্র সারসংক্ষেপ',
-        'Documents & Downloads': 'নথিপত্র ও ডাউনলোড',
-        'Frequently Asked Questions': 'সচরাচর জিজ্ঞাসিত প্রশ্ন',
-        'About the Association': 'সমিতি সম্পর্কে',
-        'Governance & Registration': 'পরিচালনা ও সমাজসেবা নিবন্ধন',
-        'Contact & Office Bearers': 'যোগাযোগ ও দায়িত্বশীলবৃন্দ',
-        'Privacy Policy': 'গোপনীয়তা নীতি',
-        'Terms & Conditions': 'শর্তাবলি',
-        'Explore our 10 demands': 'আমাদের ১০ দফা দাবি দেখুন',
-        'Become a member': 'সদস্য হোন',
-        'Read principal demand': 'প্রধান দাবি পড়ুন',
-        'Meet the committee': 'কার্যকরী কমিটি দেখুন',
-        'Ministry proposal': 'স্বতন্ত্র মন্ত্রণালয় প্রস্তাব',
-        'Original Bengali leaflet': 'মূল বাংলা লিফলেট দেখুন',
-        'Return the deducted 50% of gratuity': 'কর্তনকৃত ৫০% আনুতোষিক ফেরৎ চাই',
-        'What we are proposing': 'আমাদের প্রস্তাবনা দেখুন',
-        'View Bengali leaflet': 'বাংলা লিফলেট দেখুন',
-        'Featured news': 'প্রধান সংবাদ',
-        'View latest news': 'সব সংবাদ দেখুন',
-        'Read article': 'বিস্তারিত পড়ুন',
-        'Read details': 'বিস্তারিত দেখুন',
-        'Membership guide': 'সদস্যপদ নির্দেশিকা',
-        'Frequently asked questions': 'সচরাচর জিজ্ঞাসিত প্রশ্ন',
-        'Our 10-point charter': 'আমাদের ১০ দফা সনদ',
-        'Explore priorities': 'অগ্রাধিকার দেখুন',
-        'District branches & committee': 'জেলা শাখা ও কমিটি',
-        'View branches': 'শাখাসমূহ দেখুন',
-        'Publications & Bengali leaflet': 'প্রকাশনা ও বাংলা লিফলেট',
-        'Browse publications': 'প্রকাশনা দেখুন',
-        'Latest official notices': 'সর্বশেষ নোটিশসমূহ',
-        'View all notices': 'সব নোটিশ দেখুন',
-        'Stay informed': 'সর্বশেষ তথ্য জানুন',
-        'Quick links': 'গুরুত্বপূর্ণ লিংক',
-        'Our ten demands': 'আমাদের ১০ দফা দাবি',
-        'Member profiles directory': 'সদস্য প্রোফাইল ডিরেক্টরি',
-        'District & divisional branches': 'জেলা ও বিভাগীয় শাখা',
-        'Publications & downloads': 'প্রকাশনা ও ডাউনলোড',
-        'Apply for membership': 'সদস্যপদের জন্য আবেদন করুন',
-        'View profile': 'প্রোফাইল দেখুন',
-        'About the association': 'সমিতি সম্পর্কে',
-        'Member profiles': 'সদস্য প্রোফাইল',
-        'Executive committee': 'কার্যকরী কমিটি',
-        'Protecting pensioners’ dignity across Bangladesh': 'বাংলাদেশ জুড়ে পেনশনারদের মর্যাদা সুরক্ষায়',
-        'Uniting retired officers & employees nationwide': 'সারা দেশের অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের ঐক্যবদ্ধ কণ্ঠস্বর',
-        'Safeguarding families & senior citizens': 'পরিবার ও প্রবীণ নাগরিকদের সুরক্ষায় আমাদের অঙ্গীকার',
-        'Stand with retired colleagues nationwide': 'সারা দেশের অবসরপ্রাপ্ত সহকর্মীদের সাথে যুক্ত হোন',
-        'Approved members across 64 districts': '৬৪ জেলার অনুমোদিত সদস্যবৃন্দ',
-        'A collective national voice advocating for the return of deducted 50% gratuity, fair pension rules, healthcare security, and dignified retirement.': 'কর্তনকৃত ৫০% আনুতোষিক ফেরৎ, ন্যায্য পেনশন বিধি, চিকিৎসা নিরাপত্তা ও মর্যাদাপূর্ণ অবসরের দাবিতে একটি সম্মিলিত জাতীয় কণ্ঠস্বর।',
-        'Our founding leaflet calls for returning the remaining 50% of deducted gratuity or adding an equivalent 50% pension adjustment, restoring 10-year eligibility, and paying pre-2017 arrears from July 1, 2017.': 'আমাদের মূল লিফলেটে কর্তনকৃত অবশিষ্ট ৫০% আনুতোষিক ফেরৎ অথবা সমপরিমাণ ৫০% পেনশন বৃদ্ধি, ১০ বছর পর পেনশন পুনর্বহাল এবং ০১/০৭/২০১৭ থেকে বকেয়া পরিশোধের দাবি জানানো হয়েছে।',
-        'Join retired civil servants, autonomous body retirees, corporate pensioners, and family pension recipients working together for financial security and senior dignity.': 'সরকারি, আধাসরকারি, স্বায়ত্তশাসিত ও কর্পোরেট অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারী এবং পারিবারিক পেনশনভোগীদের আর্থিক নিরাপত্তা ও মর্যাদা প্রতিষ্ঠায় যুক্ত হোন।',
-        'What is the Pensioners Welfare Association, Bangladesh?': 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ কী?',
-        'What is the headline demand in the 10-point charter?': '১০ দফা সনদের প্রধান দাবিটি কী?',
-        'What minimum pension and medical allowance are proposed?': 'সর্বনিম্ন পেনশন ও চিকিৎসা ভাতা কত প্রস্তাব করা হয়েছে?',
-        'Who can apply for membership?': 'কারা সদস্যপদের জন্য আবেদন করতে পারবেন?',
-        'Why does the association propose 27 June as National Pension Day?': 'কেন ২৭ জুনকে জাতীয় পেনশন দিবস হিসেবে ঘোষণার দাবি করা হয়েছে?',
-        'Become a member of Pensioners Welfare Association': 'পেনশনার কল্যাণ সমিতি, বাংলাদেশের সদস্য হোন',
-        '1. Personal & Contact Details': '১. ব্যক্তিগত ও যোগাযোগের তথ্য',
-        '2. Pension & Public Profile Details': '২. পেনশন ও প্রোফাইলের তথ্য',
-        '3. Review & Submit': '৩. যাচাই ও আবেদন জমা'
+    const EN_MAP = {
+        /* Navigation & Header Utility */
+        'পরিচিতি ও নথি': 'About & Docs',
+        'অর্গানাইজেশন সম্পর্কে': 'About the Organization',
+        'এবাউট অর্গানাইজেশন': 'About the Organization',
+        'রেজিস্ট্রেশন পেপার ও ডকুমেন্টস': 'Registration Documents',
+        'গঠনতন্ত্র (Constitution)': 'Constitution',
+        'লক্ষ্য': 'Aims',
+        'উদ্দেশ্য': 'Objectives',
+        'ভবিষ্যৎ কর্মপরিকল্পনা': 'Future Action Plan',
+        'লক্ষ্য, উদ্দেশ্য ও ভবিষ্যৎ কর্মপরিকল্পনা': 'Mission, Vision & Future Plan',
+        'সমঝোতা স্মারক (MOU)': 'MOU Partnerships',
+        'মূল বাংলা লিফলেট (PDF)': 'Original Bengali Leaflet (PDF)',
+        'কমিটি ও নেটওয়ার্ক': 'Committees & Network',
+        'ফাউন্ডারস নামের তালিকা': 'Founders Directory',
+        'নির্বাহী কমিটি (২০২৭–২০২৮)': 'Executive Committee (2027–2028)',
+        'উপদেষ্টা কমিটি': 'Advisory Committee',
+        'আওয়ার নেটওয়ার্ক: বিভাগীয় কমিটি': 'Our Network: Divisional Committees',
+        'জেলা কমিটিসমূহ (৬৪ জেলা)': 'District Committees (64 Districts)',
+        'সিটি কর্পোরেশন কমিটি': 'City Corporation Committees',
+        'কার্যক্রম ও ১০ দফা': '10 Demands',
+        'দশ দফা দাবী': '10-Point Demands',
+        'কার্যক্রমসমূহ': 'Activities',
+        'বার্ষিক পরিকল্পনা ও রেজুলুশন স্লট': 'Annual Plan & Resolutions',
+        'সেবামূলক কাজ / সোশ্যাল ওয়ার্ক / হেলথ কেয়ার': 'Social Work & Healthcare',
+        'স্বতন্ত্র মন্ত্রণালয় ও ২৭ জুন জাতীয় পেনশন দিবস': 'Dedicated Ministry & 27 June Pension Day',
+        'সদস্যবৃন্দ ও ফর্ম': 'Members & Form',
+        'মেম্বারদের নামের তালিকা ও প্রোফাইল': 'Members Name List & Profiles',
+        'সাধারণ সদস্যদের জেলাভিত্তিক তালিকা': 'General Members Directory (By District)',
+        'মেম্বার বেনিফিট ও ফি': 'Member Benefits & Fees',
+        'সদস্য রেজিস্ট্রেশন ফর্ম': 'Member Registration Form',
+        'সদস্যপদ নির্দেশিকা ও নিয়মাবলি': 'Membership Guide & Rules',
+        'সংবাদ, নোটিশ ও গ্যালারি': 'News & Gallery',
+        'নিউজ (News)': 'News',
+        'টিভি নিউজ': 'TV News',
+        'নিউজপেপার': 'Newspaper',
+        'অনলাইন পোর্টাল': 'Online Portal',
+        'নোটিশ বোর্ড': 'Notice Board',
+        'ফটো গ্যালারি': 'Photo Gallery',
+        'ভিডিও গ্যালারি': 'Video Gallery',
+        'যোগাযোগ ও নীতিমালা': 'Contact & Legal',
+        'কন্টাক্ট ইনফরমেশন': 'Contact Information',
+        'হোয়াটসঅ্যাপ কমিউনিটি': 'WhatsApp Community',
+        'গোপনীয়তা নীতি (Privacy Policy)': 'Privacy Policy',
+        'শর্তাবলি (Terms & Conditions)': 'Terms & Conditions',
+        'সাধারণ জিজ্ঞাসা (FAQ)': 'Frequently Asked Questions',
+        'নতুন সদস্য আবেদন': 'New Member Form',
+        'রেজিস্ট্রেশন ফর্ম': 'Registration Form',
+        'সদস্য তালিকা': 'Member List',
+        'যোগাযোগ': 'Contact',
+        'পড়ার সুবিধা': 'Display & Reading',
+
+        /* Hero Slides & Quick Reg Card */
+        'পেনশনার কল্যাণ সমিতি, বাংলাদেশ · সমাজসেবা অধিদপ্তর কর্তৃক নিবন্ধনপ্রাপ্ত': 'Pensioners Welfare Association, Bangladesh · Registered by Dept. of Social Services',
+        'কর্তনকৃত ৫০% আনুতোষিক ফেরৎ চাই': 'Return the Deducted <span class="has-sky-color">50% Gratuity</span>',
+        'ন্যায়ভিত্তিক, বৈষম্যহীন এবং মানবিক পেনশন নীতি প্রণয়নসহ পেনশনার ও দেশের প্রবীণ নাগরিকদের জন্য স্বতন্ত্র মন্ত্রণালয় প্রতিষ্ঠায় ঐক্যবদ্ধ হোন।': 'Unite for a fair, non-discriminatory, and humane pension policy and a dedicated Ministry for pensioners and senior citizens.',
+        'দশ দফা দাবি দেখুন': 'Explore 10 Demands',
+        'মূল লিফলেট (PDF)': 'Original Leaflet (PDF)',
+        'স্থাপিত: ২০২৬ · ৬৪ জেলায় সাংগঠনিক বিস্তার': 'Established 2026 · Nationwide 64-District Network',
+        'সর্বক্ষেত্রে Same Grade Same Pension ২০২৮': '<span class="has-sky-color">Same Grade Same Pension</span> Across All Services 2028',
+        'প্রতি বছর ২৭ জুন জাতীয় পেনশন দিবস পালন ও পেনশনারদের ন্যায্য অধিকার প্রতিষ্ঠায় সারা বাংলাদেশের অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের সম্মিলিত উদ্যোগ।': 'A collective initiative of retired officers and staff across Bangladesh to observe 27 June as National Pension Day and secure pensioners’ fair rights.',
+        'নিবন্ধন ফর্ম পূরণ করুন': 'Complete Registration Form',
+        'নির্বাহী কমিটি ২০২৭–২৮': 'Executive Committee 2027–28',
+        'পারিবারিক নিরাপত্তা ও প্রবীণ মর্যাদা': 'Family Security & Senior Citizens’ Dignity',
+        'সর্বনিম্ন পেনশন ২০,০০০/- ও চিকিৎসা ভাতা ১৫,০০০/-': 'Minimum Pension 20,000/- & <span class="has-sky-color">Medical Allowance 15,000/-</span>',
+        '২০ বছরের পারিবারিক পেনশন নিশ্চয়তা, ৬০+ বয়সে রেশন ও পরিবহন সুবিধা এবং বিশেষ চাহিদাসম্পন্ন সন্তানদের জন্য ৩ প্রজন্ম পর্যন্ত পেনশন দাবি।': '20-year family pension guarantee, ration and transport privileges at 60+, and 3-generation pension coverage for dependents with special needs.',
+        'কার্যক্রম ও সেবামূলক কাজ': 'Activities & Social Work',
+        'সদস্য নামের তালিকা': 'Member Directory',
+        'সদস্য নিবন্ধন ফর্ম': 'Member Registration Form',
+        'সিনিয়র-বান্ধব': 'Senior-Friendly',
+        'ফর্মের প্রথম ধাপ অনুযায়ী প্রাথমিক তথ্য দিয়ে পরবর্তী ধাপে পূর্ণাঙ্গ আবেদন সম্পন্ন করুন।': 'Enter your initial details following Step 1 of the official form to continue.',
+        '১. পেনশনভোগীর পূর্ণ নাম (বাংলা) *': '1. Full Name of Pensioner (Bangla) *',
+        '২. পেনশনভোগীর পূর্ণ নাম (ইংরেজি) *': '2. Full Name of Pensioner (English) *',
+        '৬. মোবাইল / হোয়াটসঅ্যাপ *': '6. Mobile / WhatsApp *',
+        '৭. ই-মেইল ঠিকানা *': '7. Email Address *',
+        '৮. বর্তমান ডাকযোগাযোগের ঠিকানা *': '8. Present Postal Address *',
+        'পরবর্তী ধাপ ও পূর্ণ ফর্ম →': 'Continue to Full Form →',
+        'অথবা সরাসরি দেখুন: সদস্য ফি ও সুবিধা (১,৫০০/-) · সদস্য নামের তালিকা': 'Or view directly: <a href="/member-benefits/">Member Benefits &amp; Fees (1,500/-)</a> · <a href="/members/">Member Name List</a>',
+
+        /* Appeal & 3 Strategic Pillars */
+        'লিফলেটের উদ্বোধনী আহ্বান · PENSIONERS WELFARE ASSOCIATION, BANGLADESH': 'Leaflet Opening Appeal · PENSIONERS WELFARE ASSOCIATION, BANGLADESH',
+        'সম্মানিত পেনশনার ভাই ও বোনেরা, আসসালামু আলাইকুম': 'Respected Pensioner Brothers and Sisters, Assalamu Alaikum',
+        'সারা জীবন শ্রম ও মেধা দিয়ে দেশ ও সমাজের সেবা করার পর শেষ বয়সে মর্যাদার সাথে বেঁচে থাকা প্রতিটি নাগরিকের মৌলিক অধিকার। কিন্তু বর্তমান পেনশন ব্যবস্থায় অমানবিক বৈষম্য, জটিলতা এবং বাজার দরের সাথে অসামঞ্জস্য ভাতার কারণে অবসরপ্রাপ্ত প্রবীণ নাগরিকগণ চরম মানবেতর জীবনযাপন করতেছেন। মানবিক বিবেচনায় অবিলম্বে আমাদের ন্যায্য অধিকার প্রতিষ্ঠা করার জন্য সদাশয় সরকারের প্রতি জোর দাবি জানাচ্ছি।': 'After dedicating a lifetime of labor and intellect to the nation and society, living with dignity in old age is a fundamental right of every citizen. Yet due to inhumane disparities, administrative hurdles, and allowances mismatched with market prices, retired senior citizens are enduring severe hardship. On humanitarian grounds, we strongly urge the Government to restore our rightful entitlements immediately.',
+        'স্বতন্ত্র মন্ত্রণালয়': 'Dedicated Ministry',
+        'পেনশনার ও প্রবীণ কল্যাণ মন্ত্রণালয় প্রতিষ্ঠা ও স্বচ্ছ হিসাব সংরক্ষণ': 'Establishment of a Ministry of Pensioners & Senior Welfare with transparent accounting',
+        '২৭ জুন': '27 June',
+        'প্রতি বছর ২৭ জুন “জাতীয় পেনশন দিবস” পালনের দাবি': 'Demand to observe 27 June every year as “National Pension Day”',
+        'জুলাই ২০২৮': 'July 2028',
+        'সর্বক্ষেত্রে (সামরিক/বেসামরিক) “Same Grade Same Pension” নীতি চালু': 'Implementation of “Same Grade Same Pension” across Military & Civil services',
+
+        /* 10 Demands Grid & Showcase */
+        'আমাদের ১০ দফা ন্যায্য দাবীসমূহ': 'Our 10-Point Charter of Fair Demands',
+        'সকল ১০ দফা ও বিস্তারিত': 'All 10 Demands & Details',
+        'স্লাইডার / সোয়াইপ': 'Slider / Swipe',
+        'সংক্ষিপ্ত তালিকা': 'Compact List',
+        'বক্স গ্রিড': 'Box Grid',
+        '← পূর্ববর্তী': '← Previous',
+        'পরবর্তী →': 'Next →',
+        'মোবাইল বা মাউসে বাম-ডানে সোয়াইপ করে অথবা নম্বর ট্যাপ করে সবগুলো দফা দেখুন': 'Swipe left/right or tap a demand number below to explore all 10 points',
+        'বিস্তারিত পড়ুন →': 'Read Details →',
+        '০১. পেনশনবিধিতে সংশোধন ও ন্যায্যতা প্রতিষ্ঠাকরণ': '01. Return of Deducted 50% Gratuity & 10-Year Reinstatement',
+        '০১. ৫০% কর্তনকৃত আনুতোষিক ফেরৎ ও ১০ বছরে পুনর্বহাল': '01. Return of Deducted 50% Gratuity & 10-Year Reinstatement',
+        'ক) ৫০% আনুতোষিক প্রাপ্তদের অর্থ ৫০% ফেরৎ বা ৫০% পেনশন বৃদ্ধি; খ) ১০০% উত্তোলনকারীদের ১০ বছরে পেনশন পুনর্বহাল; গ) ০১/০৭/২০১৭ থেকে ১০% কাটা বকেয়া ও দ্বিগুণ ভাতা।': '<strong>a)</strong> 50% gratuity refund or 50% pension increase; <strong>b)</strong> Reinstatement after 10 years for 100% commuters; <strong>c)</strong> 10% arrears since 01/07/2017 & double allowances.',
+        '০২. পেনশনবিধি-১৯৯৪ পুনরায় চালুকরণ': '02. Reinstatement of Pension Rules-1994',
+        'পেনশন কার্যক্রম সহজীকরণসহ ৫০% কিংবা ১০০% আনুতোষিক গ্রহণের স্বাধীন সিদ্ধান্ত চাকুরীরত অর্থের মালিকানা হিসাবে পেনশনারের উপর ছেড়ে দিতে হবে।': 'Simplify pension rules and restore retirees’ independent right to choose 50% or 100% commutation under Pension Rules-1994.',
+        '০৩. আনুতোষিকের হার বৃদ্ধিকরণ (৩৫০/- টাকা)': '03. Raising Gratuity Rate (350/- BDT per Unit)',
+        'বাজার মূল্যের সাথে সঙ্গতি রেখে আনুতোষিক নির্ধারণের হার প্রতি ১ টাকায় ২৩০/- টাকার পরিবর্তে কমপক্ষে ৩৫০/- টাকা হারে আনুতোষিক নির্ধারণ এবং মাসিক পেনশন নির্ধারণ পদ্ধতি পরিবর্তন করতে হবে।': 'Raise gratuity calculation from 230/- to at least 350/- BDT per unit to match living costs and update monthly pension formulas.',
+        '০৪. সর্বনিম্ন পেনশন ২০ হাজার টাকা নির্ধারণ': '04. Minimum Monthly Pension of 20,000/- BDT',
+        '৩০/০৬/২০১৭ তারিখের পূর্বের পেনশনারদের জমাকৃত আনুতোষিকের টাকার বর্তমান মূল্য অনুযায়ী ষাটোর্ধ (৬০) বছর বয়সী দুই সদস্যের পরিবার পরিচালনার জন্য বাড়ি ভাড়াসহ অন্যান্য খরচ মিটানোর প্রয়োজনে সর্বনিম্ন পেনশন ২০,০০০/- টাকা নির্ধারণ করতে হবে।': 'Fix minimum pension at 20,000/- BDT for 60+ two-member households based on pre-2017 gratuity value to cover housing and essentials.',
+        '০৫. সিনিয়র সিটিজেন সুবিধা (৬০+ রেশন/ভাতা)': '05. Senior Citizen Privileges (60+ Ration / Allowance)',
+        'ষাটোর্ধ (৬০) বছর বয়সী সকল পেনশনারদের মানবিক কারণে সিনিয়র সিটিজেন ঘোষণা করে দুই ইউনিট রেশন বা সমপরিমাণ ভাতা প্রদান করতে হবে।': 'Recognize all 60+ pensioners as Senior Citizens and provide two units of ration or equivalent allowance.',
+        '০৬. পারিবারিক পেনশন ও ২০ বছরের নিশ্চয়তা': '06. Family Pension & 20-Year Guarantee',
+        'পারিবারিক পেনশন কমপক্ষে ২০ বছর চালু রাখতে হবে, ২০ বছরের পূর্বে বিলুপ্ত করা যাবে না।': 'Family pension must remain guaranteed for at least 20 years and cannot be terminated earlier.',
+        '০৭. বিশেষ ক্ষেত্রে তিন প্রজন্ম পর্যন্ত পেনশন': '07. Three-Generation Pension in Special Cases',
+        'নেহায়েত মানবিক দিক বিবেচনা নিয়ে বিশেষ ক্ষেত্রে (বিশেষ চাহিদাসম্পন্ন সদস্যদের ক্ষেত্রে) তিন প্রজন্ম পর্যন্ত পেনশনের আওতায় আনতে হবে।': 'On humanitarian grounds, extend pension protection up to three generations for dependents with special needs.',
+        '০৮. মৃত্যুজনিত সহায়তা ও চিকিৎসা ভাতা (১৫,০০০/-)': '08. Funeral Support & Medical Allowance (15,000/- BDT)',
+        'মৃত্যুজনিত কারণে পেনশনারদের দাফন খরচ পরিশোধ এবং জটিল রোগের চিকিৎসার জন্য আর্থিক প্রিমিয়াম ভাতাসহ ৬৫ বছরের অধিক বয়সের পেনশনারদের চিকিৎসা ভাতা প্রতি মাসে সর্বনিম্ন ১৫,০০০/- টাকা করতে হবে।': 'Provide funeral support, chronic care coverage, and at least 15,000/- BDT monthly medical allowance for 65+ pensioners.',
+        '০৯. দ্বিতীয় স্ত্রী/স্বামীর পেনশন': '09. Pension Coverage for Second Spouse',
+        'পেনশনারদের স্ত্রী/স্বামীর মৃত্যুর পর দ্বিতীয় স্ত্রী/স্বামীকে রাষ্ট্রের স্বাধীন ও অসহায় নাগরিক হিসেবে পেনশনের আওতায় আনতে হবে।': 'Bring surviving second spouses into regular family pension protection as independent citizens.',
+        '১০. প্রবীণ নাগরিকের বিশেষ মর্যাদা (৬০+)': '10. Special Senior Citizen Status & Priority (60+)',
+        'ষাটোর্ধ (৬০) বছর বয়সী সকল পেনশনারদের “প্রবীণ নাগরিকের বিশেষ মর্যাদা” প্রদানপূর্বক ট্রেন, বাস ও চিকিৎসাকেন্দ্রসহ প্রয়োজনীয় ক্ষেত্রে বিশেষ সুবিধা প্রদান করতে হবে।': 'Grant Special Senior Citizen status at 60+ with priority access on trains, buses, and medical facilities.',
+
+        /* Member List Section & Roster */
+        'অনুমোদিত সদস্যদের নামের তালিকা': 'Directory of Approved Members',
+        'অনুমোদিত সদস্যদের নামের তালিকা (সাধারণ ও আজীবন)': 'Approved Members Directory (General & Life)',
+        'নির্বাহী কমিটির নামের তালিকা (২০২৭–২০২৮)': 'Executive Committee Directory (2027–2028)',
+        'কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৭–২০২৮)': 'Central Executive Committee (2027–2028)',
+        'কেন্দ্রীয় নির্বাহী পরিষদ · EXECUTIVE COMMITTEE': 'Central Executive Council · EXECUTIVE COMMITTEE',
+        'পূর্ণাঙ্গ তালিকা ও প্রোফাইল': 'Full Directory & Profiles',
+        'পূর্ণাঙ্গ ডিরেক্টরি': 'Full Directory',
+        'প্রতিটি নামের ওপর ক্লিক করে সদস্যের বিস্তারিত পাবলিক প্রোফাইল দেখুন। (ভর্তি ফি ৫০০/- ও বার্ষিক ফি ১,০০০/-সহ মোট ১,৫০০/- টাকা নির্ধারিত; পূর্ণ তথ্য অ্যাডমিন যাচাইয়ের মাধ্যমে সংরক্ষিত থাকে।)': 'Click any member name to view their public profile. (Admission fee 500/- and annual fee 1,000/- total 1,500/-; sensitive credentials remain protected in admin review.)',
+        'নিবন্ধিত ও যাচাইকৃত সদস্যবৃন্দ · VERIFIED DIRECTORY': 'Registered & Verified Members · VERIFIED DIRECTORY',
+        'সাধারণ সদস্য ডিরেক্টরি · GENERAL MEMBERS BY DISTRICT': 'General Members Directory · BY DISTRICT',
+        'নিবন্ধিত ও যাচাইকৃত সদস্যবৃন্দ': 'Registered & Verified Members',
+        'অনুমোদিত সদস্যদের তালিকা': 'Approved Members Directory',
+        'বিভাগ:': 'Division:',
+        'জেলা:': 'District:',
+        'জেলা (৬৪):': 'District (64):',
+        'জেলা সার্চ:': 'Search District:',
+        'চাকরি:': 'Service:',
+        'প্রতি পাতায়:': 'Per Page:',
+        'জেলা ফিল্টার:': 'Quick District Filter:',
+        '✕ ফিল্টার মুছুন': '✕ Reset Filters',
+        'সকল জেলা': 'All Districts',
+        'কার্ড ভিউ': 'Card View',
+        'কমপ্যাক্ট গ্রিড': 'Compact Grid',
+        'প্রোফাইল দেখার ডিজাইন:': 'Profile View Style:',
+        'ক্লাসিক কার্ড': 'Classic Card',
+        'স্মার্ট আইডি কার্ড': 'Smart ID Card',
+        'সারাংশ টেবিল ভিউ': 'Summary Table',
+        'তালিকা': 'List View',
+        'কোনো সদস্য খুঁজে পাওয়া যায়নি। অন্য নাম বা ফিল্টার চেষ্টা করুন।': 'No members found. Try a different name or filter.',
+        'আজীবন সদস্য (Life Member)': 'Life Member',
+        'সাধারণ সদস্য (General Member)': 'General Member',
+        'সাধারণ সদস্য': 'General Member',
+        'প্রোফাইল দেখুন →': 'View Profile →',
+        'অফিসিয়াল বিজ্ঞপ্তি · NOTICE BOARD': 'Official Circulars · NOTICE BOARD',
+        'অফিসিয়াল পরিপত্র ও বিজ্ঞপ্তি · NOTICE BOARD': 'Official Circulars · NOTICE BOARD',
+        'সকল নোটিশ দেখুন →': 'All Notices →',
+        'রেজিস্ট্রেশন ফর্ম পূরণ করুন': 'Fill Registration Form',
+        'ঢাকা': 'Dhaka',
+        'চট্টগ্রাম': 'Chattogram',
+        'সিলেট': 'Sylhet',
+        'রাজশাহী': 'Rajshahi',
+        'খুলনা': 'Khulna',
+        'রংপুর': 'Rangpur',
+        'বরিশাল': 'Barishal',
+        'মেম্বার বেনিফিট ও ফি': 'Member Benefits & Fees',
+
+        /* Gallery, Annual Plan, WhatsApp Banner */
+        'ফটো গ্যালারি, বাৎসরিক পরিকল্পনা ও কমিউনিটি': 'Photo Gallery, Annual Plan & Community',
+        'সম্পূর্ণ ফটো গ্যালারি দেখুন →': 'View Full Photo Gallery →',
+        'আরও ছবি ও সকল অ্যালবাম দেখুন →': 'See More Photos & All Albums →',
+        'সম্পূর্ণ ফটো গ্যালারি (সকল অ্যালবাম) →': 'View Full Photo Gallery (All Albums) →',
+        'সকল গ্যালারি দেখুন': 'View All Galleries',
+        'সকল বিষয় (৯)': 'All Topics (9)',
+        'মতবিনিময় ও দাবি (২)': 'Meetings & Demands (2)',
+        'স্বাস্থ্য, শিক্ষা ও সমাজসেবা (৩)': 'Health, Education & Social Work (3)',
+        'সাংস্কৃতিক, ক্রীড়া ও সম্মিলন (৪)': 'Cultural, Sports & Reunions (4)',
+        'সাংস্কৃতিক ও সম্মিলন': 'Cultural & Reunions',
+        'ক্রীড়া ও প্রবীণ ক্লাব': 'Sports & Senior Club',
+        'স্বাস্থ্য ও ডিজিটাল সেবা': 'Health & Digital Service',
+        'সমাজসেবা ও পাঠাগার': 'Social Work & Library',
+        'পারিবারিক পেনশন': 'Family Pension',
+        'আইনি সহায়তা ও নথি': 'Legal Aid & Docs',
+        'বড় করে দেখুন →': 'View Large →',
+        'বিস্তারিত পেজ →': 'Open Album Page →',
+        '🔍 বড় ছবি': '🔍 Zoom Photo',
+        '🔍 বড় করে দেখুন ও জুম করুন': '🔍 View Large & Zoom',
+        '← ফটো গ্যালারিতে ফিরুন': '← Back to Photo Gallery',
+        'মতবিনিময় সভা ও গ্যালারি': 'Seminars & Photo Gallery',
+        'ঢাকাসহ দেশের বিভিন্ন জেলায় আয়োজিত সেমিনার, মতবিনিময় ও সাংগঠনিক কার্যক্রমের স্থিরচিত্র ও ভিডিও।': 'Photos and videos from seminars, consultations, and organizational events across Dhaka and all districts.',
+        'বার্ষিক পরিকল্পনা ও রেজুলুশন': 'Annual Plan & Resolutions',
+        '২০২৬–২০২৮ সাংগঠনিক রোডম্যাপ, রেজুলুশন স্লট, সমঝোতা স্মারক (MOU) ও সামাজিক স্বাস্থ্যসেবা কর্মসূচি।': 'Organizational roadmap 2026–2028, resolution slots, MOU partnerships, and social healthcare programs.',
+        'বার্ষিক পরিকল্পনা': 'Annual Plan',
+        'হোয়াটসঅ্যাপ কমিউনিটি ও সেবা': 'WhatsApp Community & Services',
+        'সদস্যদের পারস্পরিক মতামত বিনিময় ও দ্রুত বার্তার জন্য অফিসিয়াল হোয়াটসঅ্যাপ কমিউনিটি ও স্বাস্থ্যসেবা।': 'Official WhatsApp Community and healthcare support for member coordination and instant announcements.',
+        'সদস্যদের মতামত ও সরাসরি যোগাযোগ: WhatsApp Community': 'Direct Member Coordination: WhatsApp Community',
+        'জটিল চ্যাট সিস্টেমের বদলে সহজে সবাই একসাথে মতামত শেয়ার ও জরুরি নোটিশ পেতে আমাদের হোয়াটসঅ্যাপ কমিউনিটিতে যুক্ত থাকুন।': 'Join our official WhatsApp Community for simple direct notices and collective discussion.',
+        'কমিউনিটি বিস্তারিত →': 'Community Details →',
+
+        /* FAQ & News/Notices */
+        'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)': 'Frequently Asked Questions (FAQ)',
+        'সদস্য নিবন্ধনের জন্য কী কী তথ্য ও ছবি প্রয়োজন এবং ফি কত?': 'What information, photos, and fees are required for membership registration?',
+        'অফিসিয়াল ৪-ধাপের ফর্মে বাংলা ও ইংরেজি নাম, জন্ম তারিখ, NID নম্বর, রক্তের গ্রুপ, মোবাইল/হোয়াটসঅ্যাপ, চাকরির ধরন (Military/Civilian), অবসরকালীন পদবি ও PPO/ePPO নম্বর, উত্তরাধিকারীর তথ্য এবং ভর্তি ফি ৫০০/- ও বার্ষিক ১,০০০/-সহ মোট ১,৫০০/- টাকা পেমেন্ট তথ্য, ছবি ও স্বাক্ষর দিতে হয়।': 'The official 4-step form collects personal details (Bangla/English name, DOB, NID, blood group, mobile/WhatsApp), service history (Military/Civilian, PPO/ePPO, heir info), 1,500/- BDT fee payment details (500/- admission + 1,000/- annual), passport photo, and signature.',
+        'ফর্মে দেওয়া আমার NID, PPO নম্বর ও মোবাইল নম্বর কি পাবলিকলি দেখাবে?': 'Will my NID, PPO/ePPO number, or personal phone be displayed publicly?',
+        'না। শুধুমাত্র অ্যাডমিন প্যানেলে যাচাই ও অনুমোদনের জন্য সেগুলো গোপনীয়ভাবে সংরক্ষিত থাকে। পাবলিক সদস্য তালিকায় কেবল অনুমোদিত নাম, সদস্য নম্বর, জেলা, পদবি/দপ্তর ও প্রোফাইল ছবি দেখানো হয়।': 'No. Sensitive details are securely restricted to admin review only. Public directory profiles show only your approved name, member ID, district, designation/office, and photo.',
+        '“Same Grade Same Pension” ও ২৭ জুন জাতীয় পেনশন দিবসের দাবিটি কী?': 'What are the “Same Grade Same Pension” & 27 June National Pension Day demands?',
+        'মূল লিফলেট অনুযায়ী ২০২৮ সালের জুলাই মাসের মধ্যে সামরিক ও বেসামরিক সর্বক্ষেত্রে “Same Grade Same Pension” নীতি চালু করা এবং প্রতি বছর ২৭ জুনকে “জাতীয় পেনশন দিবস” ঘোষণা করার দাবি জানানো হয়েছে।': 'As stated in the official leaflet, the Association demands “Same Grade Same Pension” across military and civil services by July 2028 and recognition of 27 June as “National Pension Day”.',
+        'গঠনতন্ত্র, রেজিস্ট্রেশন ডকুমেন্টস ও ফাউন্ডারদের তালিকা কোথায় পাওয়া যাবে?': 'Where can I find the Constitution, Registration Documents, and Founders List?',
+        'ওপরের “পরিচিতি ও নথি” এবং “কমিটি ও নেটওয়ার্ক” মেনু থেকে গঠনতন্ত্র, রেজিস্ট্রেশন ডকুমেন্টস, ফাউন্ডারস নামের তালিকা, নির্বাহী কমিটি ২০২৭–২০২৮ ও উপদেষ্টা কমিটি দেখতে পারবেন।': 'Visit the “About & Docs” and “Committees & Network” menus above for Constitution, Registration Documents, Founders List, Executive Committee (2027–2028), and Advisory Committee.',
+        /* News & Notice Board */
+        'সর্বশেষ সংবাদ ও মিডিয়া (News)': 'Latest News & Media',
+        'সব সংবাদ দেখুন →': 'View All News →',
+        'নোটিশ বোর্ড (Notice Board)': 'Official Notice Board',
+        'সর্বশেষ সংবাদ ও নোটিশ বোর্ড': 'Latest News & Notice Board',
+        'সব সংবাদ': 'All News',
+        'সাম্প্রতিক নোটিশসমূহ': 'Recent Notices',
+        'কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও পেনশনবিধি সংশোধনের দাবি': 'Demand for Return of Deducted 50% Gratuity & Pension Rules Reform',
+        '১০ দফা দাবির ১নং দফায় ৫০% আনুতোষিক ফেরৎ বা সমপরিমাণ বৃদ্ধি ও ১০ বছরে পেনশন পুনর্বহালের আহ্বান।': 'Point 1 of the 10 demands calls for 50% gratuity refund or pension increase and 10-year reinstatement.',
+        'জুলাই ২০২৮-এর মধ্যে “Same Grade Same Pension” চালুর দাবি': 'Demand to Introduce “Same Grade Same Pension” by July 2028',
+        'সামরিক ও বেসামরিক সর্বক্ষেত্রে সমগ্রেড সমপেনশন নীতি এবং স্বতন্ত্র মন্ত্রণালয় প্রতিষ্ঠার যৌক্তিকতা।': 'Uniform pension parity across military and civil services plus a dedicated Pensioners Ministry.',
+        '৬৫+ বয়সের পেনশনারদের চিকিৎসা ভাতা ১৫,০০০/- করার দাবি': 'Demand to Raise Medical Allowance to 15,000/- for 65+ Pensioners',
+        'জটিল রোগের প্রিমিয়াম ভাতা ও মৃত্যুজনিত দাফন সহায়তা পরিশোধে সমিতির অবস্থান।': 'Association position on chronic care allowances and funeral support for senior pensioners.',
+        'বিজ্ঞপ্তি: ৪-ধাপের অনলাইন সদস্য নিবন্ধন ফর্ম চালু': 'Notice: Official 4-Step Online Member Registration Launched',
+        'দেশের সকল জেলার অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের জন্য অনলাইন সদস্য ফর্ম ও ফি কাঠামো প্রকাশিত।': 'Online membership form and fee structure published for retired officers and staff across all districts.',
+        'বিজ্ঞপ্তি: প্রতি বছর ২৭ জুন “জাতীয় পেনশন দিবস” পালন': 'Notice: Annual Observance of “National Pension Day” on 27 June',
+        '৬৪ জেলা ও সিটি কর্পোরেশন কমিটির প্রস্তুতি ও আলোচনা সভার নির্দেশনা।': 'Guidance for all 64 district and city corporation committees to organize seminars and outreach.',
+        'বিজ্ঞপ্তি: ২০২৭–২০২৮ নির্বাহী কমিটি ও বার্ষিক পরিকল্পনা': 'Notice: 2027–2028 Executive Committee & Annual Plan',
+        'কেন্দ্রীয় ও উপদেষ্টা কমিটির সমন্বয় এবং বার্ষিক রেজুলুশন স্লট হালনাগাদ প্রসঙ্গে।': 'Coordination with central & advisory committees and updating annual resolution slots.',
+        'Read more': 'Read more',
+        'আরও পড়ুন': 'Read more',
+        'বিস্তারিত পড়ুন': 'Read more',
+        'বিস্তারিত দেখুন': 'View details',
+        'খুঁজুন': 'Search',
+
+        /* Membership Page & Wizard */
+        'রেজিস্ট্রেশন ফর্ম · MEMBER REGISTRATION': 'Registration Form · MEMBER REGISTRATION',
+        'সদস্য রেজিস্ট্রেশন ফর্ম (৪ ধাপ)': 'Member Registration Form (4 Steps)',
+        'পেনশনার কল্যাণ সমিতি, বাংলাদেশের অফিসিয়াল ৪-ধাপের অনলাইন সদস্য নিবন্ধন ফর্ম।': 'Official 4-step online member registration form of Pensioners Welfare Association, Bangladesh.',
+        'ধাপ ১': 'Step 1',
+        'ব্যক্তিগত তথ্য: বাংলা/ইংরেজি নাম, NID, রক্ত ও ঠিকানা': 'Personal Info: Bangla/English Name, NID, Blood & Address',
+        'ধাপ ২': 'Step 2',
+        'চাকরিসংক্রান্ত: Military/Civilian, PPO ও উত্তরাধিকারী': 'Service Info: Military/Civilian, PPO & Legal Heir',
+        'ধাপ ৩–৪': 'Steps 3–4',
+        'সম্মতি, ১,৫০০/- ফি, ছবি, স্বাক্ষর ও ঘোষণা': 'Consent, 1,500/- Fee, Photo, Signature & Declaration',
+        'অনলাইন সদস্য নিবন্ধন ফর্ম · OFFICIAL FORM': 'Online Member Registration Form · OFFICIAL FORM',
+        'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — সদস্য নিবন্ধন ফর্ম': 'Pensioners Welfare Association, Bangladesh — Registration Form',
+        '১. ব্যক্তিগত তথ্য': '1. Personal Info',
+        '২. চাকরিসংক্রান্ত তথ্য': '2. Service Info',
+        '৩. সমিতি সংক্রান্ত তথ্য': '3. Association Info',
+        '৪. তথ্য প্রদানের ঘোষণা': '4. Declaration & Submit',
+        '← পূর্ববর্তী ধাপ': '← Previous Step',
+        'পরবর্তী ধাপ →': 'Next Step →',
+        'আবেদন জমা দিন (Submit)': 'Submit Application',
+
+        /* Footer */
+        'গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সমাজসেবা অধিদপ্তর কর্তৃক নিবন্ধনপ্রাপ্ত': 'Registered by the Department of Social Services, Govt. of Bangladesh',
+        'সর্বশেষ তথ্য জানুন': 'Stay Informed',
+        '১০ দফা ন্যায্য দাবি, পেনশনবিধি-১৯৯৪, ২৭ জুন জাতীয় পেনশন দিবস ও ৬৪ জেলার সাংগঠনিক কার্যক্রমের নিয়মিত আপডেট অনুসরণ করুন।': 'Follow regular updates on our 10 demands, Pension Rules-1994, 27 June National Pension Day, and 64-district activities.',
+        'গুরুত্বপূর্ণ লিংক': 'Quick Links',
+        'যোগাযোগ ও দপ্তর': 'Contact & Secretariat',
+        'আমাদের ১০ দফা দাবি': 'Our 10 Demands',
+        'সদস্যদের নামের তালিকা ও প্রোফাইল': 'Members Name List & Profiles',
+        'গঠনতন্ত্র ও রেজিস্ট্রেশন নথি': 'Constitution & Registration Docs',
+        'বার্ষিক পরিকল্পনা ও রেজুলুশন': 'Annual Plan & Resolutions',
+        'ফটো ও ভিডিও গ্যালারি': 'Photo & Video Gallery',
+        'সেবামূলক কাজ ও হেলথ কেয়ার': 'Social Work & Healthcare',
+        'সভাপতি: লেঃ কমান্ডার এসএম মনিরুল ইসলাম (অব: বি এন)মোবাইল: 01316-XXXXXX (ডেমো)': '<strong>President:</strong> Lt. Cdr. SM Monirul Islam (Retd. BN)<br>Mobile: 01316-XXXXXX (Demo)',
+        'সাধারণ সম্পাদক: প্রকৌশলী এমএইচ রশিদমোবাইল: 01711-XXXXXX (ডেমো)': '<strong>General Secretary:</strong> Engr. MH Rashid<br>Mobile: 01711-XXXXXX (Demo)',
+        'সাংগঠনিক ও অর্থ: 01718-XXXXXX / 01711-XXXXXXওয়েব: pensionerkallyansamiti.org': '<strong>Organising & Finance:</strong> 01718-XXXXXX / 01711-XXXXXX<br><strong>Web:</strong> pensionerkallyansamiti.org',
+        'পরিচিতি': 'About',
+        'গঠনতন্ত্র': 'Constitution',
+        'গোপনীয়তা নীতি': 'Privacy Policy',
+        'শর্তাবলি': 'Terms',
+        'পূর্ণাঙ্গ তালিকা দেখুন →': 'View Full Directory →',
+        'হোয়াটসঅ্যাপ কমিউনিটিতে যোগ দিন': 'Join WhatsApp Community',
+        'সদস্য হোন': 'Become a Member'
     };
 
     const langButtons = Array.from(document.querySelectorAll('[data-pks-lang]'));
@@ -532,54 +988,239 @@
             '.primary-nav .wp-block-navigation-item__label',
             '.header-cta-pills a',
             '.pks-a11y-toggle [data-pks-t]',
+            '.hero-content .eyebrow',
             '.hero-content h1',
             '.hero-content h2',
             '.hero-content p:not(.eyebrow)',
             '.hero-content .wp-block-button__link',
-            '.pks-promo-inner h2',
-            '.pks-promo-inner p:not(.eyebrow)',
-            '.pks-promo-inner .wp-block-button__link',
-            '.section-heading h2',
+            '.subpage-cover-content .eyebrow',
+            '.subpage-cover-content h1',
+            '.subpage-cover-content p:not(.eyebrow)',
+            '.pks-hero-form-card h2',
+            '.pks-hero-form-badge',
+            '.pks-hero-form-sub',
+            '.pks-quick-form label',
+            '.pks-quick-submit',
+            '.pks-quick-note',
+            '.section-band .eyebrow',
+            '.section-band h2',
+            '.section-band h3',
+            '.section-band p',
+            '.section-band li',
             '.section-heading .wp-block-button__link',
-            '.cards .wp-block-post-excerpt__more-link',
+            '.section-band .wp-block-buttons .wp-block-button__link',
+            '.pks-stat-card p',
+            '.pks-demand-num',
+            '.pks-demand-card h3',
+            '.pks-demand-card p',
+            '.pks-demand-card a',
+            '.pks-gallery-page-btn',
+            '.pks-gallery-zoom-btn',
+            '.pks-filter-pill',
+            '.pks-gallery-title',
+            '.pks-gallery-desc',
+            '.pks-gallery-meta',
+            '.pks-gallery-tag',
+            '.pks-dmode-btn',
+            '.pks-dnav-btn',
+            '.pks-demands-swipe-hint',
+            '.pks-roster-kicker',
+            '.pks-roster-head h3',
+            '.pks-roster-filter',
+            '.pks-roster-view-btn',
+            '.pks-roster-select-wrap label',
+            '.pks-district-chips-label',
+            '.pks-roster-reset',
+            '.pks-profile-style-label',
+            '.pks-profile-style-btn',
+            '.pks-roster-count',
+            '.pks-roster-empty',
+            '.pks-tier-pill',
+            '.pks-meta-chip',
+            '.pks-table-profile-btn',
+            '.pks-notice-eyebrow',
+            '.pks-notice-board-head h3',
+            '.pks-notice-all-link',
+            '.resource-grid h3',
+            '.resource-grid p',
+            '.pks-whatsapp-banner h3',
+            '.pks-whatsapp-banner p',
+            '.pks-whatsapp-banner a',
             '.pks-faq-band h2',
             '.pks-faq-band summary',
-            '.resource-grid h3',
-            '.resource-grid .wp-block-button__link',
+            '.pks-faq-band p',
+            '.cards .wp-block-post-title a',
+            '.cards .wp-block-post-excerpt__excerpt',
+            '.cards .wp-block-post-excerpt__more-link',
+            '.agenda-list .wp-block-post-title a',
+            '.agenda-list .wp-block-post-excerpt__excerpt',
+            '.agenda-list .wp-block-post-excerpt__more-link',
+            '.pks-notice-grid .wp-block-post-title a',
+            '.pks-notice-grid .wp-block-post-excerpt__excerpt',
+            '.pks-notice-grid .wp-block-post-excerpt__more-link',
+            '.wp-block-search__button',
+            '.pks-membership-head .eyebrow',
+            '.pks-membership-head h2',
+            '.pks-step-label',
+            '.pks-actions button',
+            '.pks-actions a',
+            '.footer-bn-title',
             '.footer-main-cols h3',
+            '.footer-main-cols p',
             '.footer-main-cols a',
             '.footer-cta-row .wp-block-button__link',
-            '.subpage-cover-content h1',
-            '.pks-membership-head h2',
-            '.pks-steps .pks-step-label'
+            '.footer-legal-links a'
         ];
+        const seen = new Set();
         document.querySelectorAll(selectors.join(', ')).forEach((el) => {
-            if (!el.dataset.pksEnHtml) {
-                el.dataset.pksEnHtml = el.innerHTML;
-                el.dataset.pksEnText = el.textContent.replace(/\s+/g, ' ').trim();
+            if (seen.has(el)) return;
+            seen.add(el);
+            if (!el.dataset.pksBnHtml) {
+                el.dataset.pksBnHtml = el.innerHTML;
+                el.dataset.pksBnText = el.textContent.replace(/\s+/g, ' ').trim();
             }
             textTargets.push(el);
         });
     }
 
+    const bnDig = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    const toEnDigits = (s) => String(s).replace(/[০-৯]/g, (d) => String(bnDig.indexOf(d)));
+    const toBnDigits = (s) => String(s).replace(/\d/g, (d) => bnDig[Number(d)]);
+
+    function translateDynamicEn(key) {
+        if (EN_MAP[key]) return EN_MAP[key];
+        let m = key.match(/^দফা ([\d০-৯]+)$/);
+        if (m) return 'Point ' + toEnDigits(m[1]);
+        m = key.match(/^মোট ([\d০-৯]+) জন সদস্য তালিকাভুক্ত.*$/);
+        if (m) return 'Showing ' + toEnDigits(m[1]) + ' listed members';
+        m = key.match(/^([\d০-৯]+) জন তালিকাভুক্ত$/);
+        if (m) return toEnDigits(m[1]) + ' Listed';
+        m = key.match(/^সকল \(([\d০-৯]+)\)$/);
+        if (m) return 'All (' + toEnDigits(m[1]) + ')';
+        m = key.match(/^আজীবন \(([\d০-৯]+)\)$/);
+        if (m) return 'Life (' + toEnDigits(m[1]) + ')';
+        m = key.match(/^সাধারণ সদস্য \(([\d০-৯]+)\)$/) || key.match(/^সাধারণ \(([\d০-৯]+)\)$/);
+        if (m) return 'General (' + toEnDigits(m[1]) + ')';
+        return null;
+    }
+
+    function syncOverlayHeaderOffset() {
+        const cover = document.querySelector('.homepage-cover, .subpage-cover');
+        const header = document.querySelector('.wp-site-blocks > header');
+        if (!cover || !header) return;
+        if (window.innerWidth <= 960) {
+            cover.style.paddingTop = '';
+            delete cover.dataset.pksSyncedPad;
+            return;
+        }
+        const headerH = Math.ceil(header.getBoundingClientRect().height);
+        if (headerH > 80) {
+            const minTop = cover.classList.contains('subpage-cover') ? headerH + 34 : headerH + 40;
+            const curTop = parseFloat(window.getComputedStyle(cover).paddingTop) || 0;
+            if (minTop > curTop || cover.dataset.pksSyncedPad) {
+                cover.style.setProperty('padding-top', minTop + 'px', 'important');
+                cover.dataset.pksSyncedPad = '1';
+            }
+        }
+    }
+
+    function fitHeaderWordmark() {
+        const titleEl = document.querySelector('.site-header .wp-block-site-title a');
+        const subEl = document.querySelector('.site-header .brand-sub-name');
+        if (!titleEl || !subEl) return;
+        subEl.style.fontSize = '';
+        subEl.style.letterSpacing = '';
+        if (window.innerWidth <= 520) return;
+
+        const isBnSub = subEl.classList.contains('is-bn-sub') || /[\u0980-\u09FF]/.test(subEl.textContent);
+        if (isBnSub) {
+            /* Keep letter-spacing strictly zero for Bengali script so conjuncts never split apart */
+            subEl.style.letterSpacing = '0px';
+            return;
+        }
+
+        const targetW = titleEl.getBoundingClientRect().width;
+        if (!targetW || targetW < 80) return;
+
+        subEl.style.fontSize = '12px';
+        subEl.style.letterSpacing = '0px';
+        const baseW = subEl.getBoundingClientRect().width;
+        if (!baseW) return;
+
+        const nextPx = Math.max(7.5, Math.min(20, 12 * (targetW / baseW)));
+        subEl.style.fontSize = nextPx.toFixed(2) + 'px';
+
+        const adjustedW = subEl.getBoundingClientRect().width;
+        const charCount = Math.max(1, subEl.textContent.trim().length - 1);
+        const diff = targetW - adjustedW;
+        if (Math.abs(diff) > 0.35) {
+            subEl.style.letterSpacing = Math.max(-0.5, Math.min(1.5, diff / charCount)).toFixed(3) + 'px';
+        }
+    }
+
     function applyLanguage(lang) {
         if (!textTargets.length) collectTargets();
-        document.documentElement.lang = lang === 'bn' ? 'bn' : 'en-US';
+        document.documentElement.lang = lang === 'en' ? 'en-US' : 'bn';
 
         textTargets.forEach((el) => {
-            if (lang === 'en') {
-                el.innerHTML = el.dataset.pksEnHtml;
+            if (lang === 'bn') {
+                el.innerHTML = el.dataset.pksBnHtml;
                 return;
             }
-            const key = el.dataset.pksEnText;
-            if (BN_MAP[key]) {
-                el.textContent = BN_MAP[key];
+            const key = el.dataset.pksBnText;
+            const translated = translateDynamicEn(key);
+            if (translated) {
+                if (translated.includes('<')) {
+                    el.innerHTML = translated;
+                } else {
+                    el.textContent = translated;
+                }
             }
         });
 
+        document.querySelectorAll('.pks-quick-form input').forEach((input) => {
+            if (!input.dataset.pksBnPh && input.placeholder) input.dataset.pksBnPh = input.placeholder;
+            if (!input.dataset.pksBnPh) return;
+            const phMap = {
+                'যেমন: মোঃ মাহবুবুর রহমান': 'e.g. মোঃ মাহবুবুর রহমান',
+                'যেমন: মিরপুর-১০, ঢাকা': 'e.g. Mirpur-10, Dhaka'
+            };
+            input.placeholder = lang === 'en' ? (phMap[input.dataset.pksBnPh] || input.dataset.pksBnPh) : input.dataset.pksBnPh;
+        });
+
+        const siteTitleLinks = document.querySelectorAll('.site-header .wp-block-site-title a, .footer-brand .wp-block-site-title a');
+        siteTitleLinks.forEach((a) => {
+            a.textContent = lang === 'en' ? 'Pensioners Welfare Association, Bangladesh' : 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ';
+        });
+        const taglineEl = document.querySelector('.site-header .brand-tagline');
+        if (taglineEl) {
+            const subName = document.createElement('span');
+            subName.className = lang === 'en' ? 'brand-sub-name is-bn-sub' : 'brand-sub-name';
+            subName.textContent = lang === 'en' ? 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ' : 'Pensioners Welfare Association, Bangladesh';
+            const subEstd = document.createElement('span');
+            subEstd.className = 'brand-sub-estd';
+            subEstd.textContent = lang === 'en' ? 'Established 2026' : 'স্থাপিত ২০২৬';
+            taglineEl.replaceChildren(subName, subEstd);
+        }
+
+        const siteCfg = window.pksSiteConfig || {};
+        const logoBn = siteCfg.logoBnUrl || '/wp-content/themes/pensioner-kallyan/assets/logo-bn.png';
+        const logoEn = siteCfg.logoEnUrl || '/wp-content/themes/pensioner-kallyan/assets/logo.png';
+        document.querySelectorAll('.site-header .wp-block-site-logo img, .footer-brand .wp-block-site-logo img').forEach((img) => {
+            img.src = lang === 'en' ? logoEn : logoBn;
+            img.removeAttribute('srcset');
+        });
+
         document.querySelectorAll('.header-search-pill input[type="search"], .footer-search-pill input[type="search"]').forEach((input) => {
-            if (!input.dataset.pksEnPlaceholder) input.dataset.pksEnPlaceholder = input.placeholder;
-            input.placeholder = lang === 'bn' ? 'দাবি, নোটিশ বা সংবাদ খুঁজুন...' : input.dataset.pksEnPlaceholder;
+            if (!input.dataset.pksBnPlaceholder) input.dataset.pksBnPlaceholder = input.placeholder;
+            input.placeholder = lang === 'en' ? 'Search demands, notices, members...' : input.dataset.pksBnPlaceholder;
+        });
+
+        document.querySelectorAll('.pks-roster-search').forEach((input) => {
+            if (!input.dataset.pksBnPh && input.placeholder) input.dataset.pksBnPh = input.placeholder;
+            if (input.dataset.pksBnPh) {
+                input.placeholder = lang === 'en' ? 'Search name, office or ID...' : input.dataset.pksBnPh;
+            }
         });
 
         langButtons.forEach((btn) => {
@@ -591,12 +1232,988 @@
         try {
             localStorage.setItem('pks_ui_lang', lang);
         } catch (e) {}
+
+        document.dispatchEvent(new CustomEvent('pks:langchange', { detail: { lang } }));
+
+        requestAnimationFrame(() => {
+            fitHeaderWordmark();
+            syncOverlayHeaderOffset();
+        });
     }
 
-    if (langButtons.length) {
-        langButtons.forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.pksLang)));
-        try {
-            if (localStorage.getItem('pks_ui_lang') === 'bn') applyLanguage('bn');
-        } catch (e) {}
+    syncOverlayHeaderOffset();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            fitHeaderWordmark();
+            syncOverlayHeaderOffset();
+        });
     }
+    window.addEventListener('resize', () => {
+        fitHeaderWordmark();
+        syncOverlayHeaderOffset();
+    });
+
+    if (langButtons.length) {
+        const siteCfg = window.pksSiteConfig || {};
+        langButtons.forEach((btn) => btn.addEventListener('click', () => applyLanguage(btn.dataset.pksLang)));
+        let initLang = siteCfg.defaultLang || 'bn';
+        try {
+            const savedLang = localStorage.getItem('pks_ui_lang');
+            if (savedLang === 'bn' || savedLang === 'en') initLang = savedLang;
+        } catch (e) {}
+        applyLanguage(initLang);
+    }
+
+    document.querySelectorAll('[data-pks-quick-reg]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(form);
+            const payload = {
+                name_bn: (fd.get('name_bn') || '').toString().trim(),
+                name_en: (fd.get('name_en') || '').toString().trim(),
+                mobile: (fd.get('mobile') || '').toString().trim(),
+                email: (fd.get('email') || '').toString().trim(),
+                present_address: (fd.get('present_address') || '').toString().trim()
+            };
+            try {
+                sessionStorage.setItem('pks_prefill_reg', JSON.stringify(payload));
+            } catch (err) {}
+            window.location.href = '/membership/';
+        });
+    });
+
+    document.querySelectorAll('[data-pks-roster]').forEach((roster) => {
+        const filterBtns = Array.from(roster.querySelectorAll('[data-pks-roster-filter]'));
+        const viewBtns = Array.from(roster.querySelectorAll('[data-pks-roster-view]'));
+        const searchInput = roster.querySelector('[data-pks-roster-search]');
+        const distSearchInput = roster.querySelector('[data-pks-district-search]');
+        const divisionSelect = roster.querySelector('[data-pks-roster-division]');
+        const districtSelect = roster.querySelector('[data-pks-roster-district]');
+        const serviceSelect = roster.querySelector('[data-pks-roster-service]');
+        const perPageSelect = roster.querySelector('[data-pks-roster-perpage]');
+        const districtChips = Array.from(roster.querySelectorAll('[data-pks-district-chip]'));
+        const resetBtn = roster.querySelector('[data-pks-roster-reset]');
+        const pagerEl = roster.querySelector('[data-pks-roster-pager]');
+        const sliderBar = roster.querySelector('[data-pks-roster-slider-bar]');
+        const sliderPrev = roster.querySelector('[data-pks-roster-sprev]');
+        const sliderNext = roster.querySelector('[data-pks-roster-snext]');
+        const sliderPos = roster.querySelector('[data-pks-roster-spos]');
+        const rosterListEl = roster.querySelector('.pks-roster-list');
+        const rows = Array.from(roster.querySelectorAll('.pks-roster-row'));
+        const countEl = roster.querySelector('[data-pks-roster-count]');
+        const emptyEl = roster.querySelector('[data-pks-roster-empty]');
+
+        const groupKey = roster.dataset.group || 'member';
+        const defaultTier = roster.dataset.defaultTier || 'all';
+        const defaultView = roster.dataset.defaultView || 'cards';
+        const defaultPerPage = roster.dataset.defaultPerpage || '12';
+        let activeTier = defaultTier;
+        let activeDivision = 'all';
+        let activeDistrict = 'all';
+        let activeService = 'all';
+        let perPage = perPageSelect ? (perPageSelect.value === 'all' ? 0 : (parseInt(perPageSelect.value, 10) || 12)) : (parseInt(defaultPerPage, 10) || 12);
+        let currentPage = 1;
+        let sliderIndex = 0;
+        let lastMatched = [];
+        let activeView = defaultView;
+
+        try {
+            const savedView = localStorage.getItem('pks_roster_view_' + groupKey);
+            if (['cards', 'slider', 'compact', 'list'].includes(savedView)) activeView = savedView;
+        } catch (e) {}
+
+        function setView(view) {
+            activeView = view;
+            roster.classList.remove('is-view-cards', 'is-view-slider', 'is-view-compact', 'is-view-list');
+            roster.classList.add('is-view-' + view);
+            viewBtns.forEach((b) => {
+                const active = b.dataset.pksRosterView === view;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            try {
+                localStorage.setItem('pks_roster_view_' + groupKey, view);
+            } catch (e) {}
+            applyRosterFilters();
+        }
+
+        function syncDistrictControls(distQuery) {
+            const dq = (distQuery || '').trim().toLowerCase();
+            if (districtSelect) {
+                Array.from(districtSelect.options).forEach((opt) => {
+                    if (opt.value === 'all') {
+                        opt.hidden = false;
+                        return;
+                    }
+                    const divOk = activeDivision === 'all' || opt.dataset.div === activeDivision;
+                    const optHay = (opt.value + ' ' + (opt.dataset.en || '') + ' ' + opt.textContent).toLowerCase();
+                    const dqOk = !dq || optHay.includes(dq);
+                    const ok = divOk && dqOk;
+                    opt.hidden = !ok;
+                    opt.disabled = !ok;
+                });
+                if (districtSelect.value !== activeDistrict) {
+                    districtSelect.value = activeDistrict;
+                }
+            }
+            districtChips.forEach((chip) => {
+                const val = chip.dataset.pksDistrictChip || 'all';
+                const divOk = val === 'all' || activeDivision === 'all' || chip.dataset.div === activeDivision;
+                const dqOk = val === 'all' || !dq || chip.textContent.toLowerCase().includes(dq);
+                chip.hidden = !(divOk && dqOk);
+                const active = val === activeDistrict;
+                chip.classList.toggle('is-active', active);
+                chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+
+        function syncTierButtons() {
+            filterBtns.forEach((b) => {
+                const active = (b.dataset.pksRosterFilter || 'all') === activeTier;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+
+        function renderPagination(totalMatched, totalPages, startIdx, endIdx) {
+            if (!pagerEl) return;
+            if (activeView === 'slider' || totalMatched === 0 || perPage === 0 || totalPages <= 1) {
+                pagerEl.hidden = true;
+                pagerEl.innerHTML = '';
+                return;
+            }
+            pagerEl.hidden = false;
+            const isEn = document.documentElement.lang.startsWith('en');
+            const fmtNum = (n) => (isEn ? String(n) : toBnDigits(n));
+            let html = `<button type="button" class="pks-page-btn" data-pks-page="${currentPage - 1}" ${currentPage <= 1 ? 'disabled' : ''}>‹ ${isEn ? 'Prev' : 'পূর্ববর্তী'}</button>`;
+            html += '<div class="pks-page-nums">';
+            for (let p = 1; p <= totalPages; p += 1) {
+                if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - currentPage) > 1) {
+                    if (p === 3 || p === totalPages - 2) {
+                        html += '<span class="pks-page-ellipsis">…</span>';
+                    }
+                    continue;
+                }
+                html += `<button type="button" class="pks-page-btn ${p === currentPage ? 'is-active' : ''}" data-pks-page="${p}" aria-current="${p === currentPage ? 'page' : 'false'}">${fmtNum(p)}</button>`;
+            }
+            html += '</div>';
+            html += `<button type="button" class="pks-page-btn" data-pks-page="${currentPage + 1}" ${currentPage >= totalPages ? 'disabled' : ''}>${isEn ? 'Next' : 'পরবর্তী'} ›</button>`;
+            html += `<span class="pks-page-summary">${isEn ? `Showing ${startIdx + 1}–${endIdx} of ${totalMatched} (Page ${currentPage}/${totalPages})` : `দেখানো হচ্ছে ${fmtNum(startIdx + 1)}–${fmtNum(endIdx)} / মোট ${fmtNum(totalMatched)} জন (পৃষ্ঠা ${fmtNum(currentPage)}/${fmtNum(totalPages)})`}</span>`;
+            pagerEl.innerHTML = html;
+        }
+
+        function renderSliderState(matched) {
+            if (!sliderBar) return;
+            if (activeView !== 'slider' || matched.length === 0) {
+                sliderBar.hidden = true;
+                return;
+            }
+            sliderBar.hidden = false;
+            if (sliderIndex >= matched.length) sliderIndex = 0;
+            if (sliderIndex < 0) sliderIndex = matched.length - 1;
+            matched.forEach((row, idx) => {
+                row.hidden = idx !== sliderIndex;
+            });
+            const isEn = document.documentElement.lang.startsWith('en');
+            const fmtNum = (n) => (isEn ? String(n) : toBnDigits(n));
+            if (sliderPos) {
+                sliderPos.textContent = `${fmtNum(sliderIndex + 1)} / ${fmtNum(matched.length)}`;
+            }
+            if (sliderPrev) sliderPrev.disabled = matched.length <= 1;
+            if (sliderNext) sliderNext.disabled = matched.length <= 1;
+        }
+
+        function applyRosterFilters(scrollToTop) {
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const dq = distSearchInput ? distSearchInput.value.trim().toLowerCase() : '';
+            const matched = [];
+
+            rows.forEach((row) => {
+                const tierOk = groupKey === 'committee' || activeTier === 'all' || row.dataset.tier === activeTier;
+                const divOk = groupKey === 'committee' || activeDivision === 'all' || row.dataset.division === activeDivision;
+                const distOk = groupKey === 'committee' || activeDistrict === 'all' || row.dataset.district === activeDistrict;
+                const distSearchOk = groupKey === 'committee' || !dq || ((row.dataset.district || '') + ' ' + (row.dataset.distEn || '')).toLowerCase().includes(dq);
+                const srvOk = groupKey === 'committee' || activeService === 'all' || row.dataset.service === activeService;
+                const hay = (row.dataset.search || row.textContent || '').toLowerCase();
+                const qOk = !q || hay.includes(q);
+                const ok = tierOk && divOk && distOk && distSearchOk && srvOk && qOk;
+                if (ok) {
+                    matched.push(row);
+                } else {
+                    row.hidden = true;
+                }
+            });
+
+            lastMatched = matched;
+            const totalMatched = matched.length;
+            const totalPages = perPage > 0 ? Math.max(1, Math.ceil(totalMatched / perPage)) : 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIdx = activeView === 'slider' ? sliderIndex : (perPage > 0 ? (currentPage - 1) * perPage : 0);
+            const endIdx = activeView === 'slider' ? Math.min(totalMatched, sliderIndex + 1) : (perPage > 0 ? Math.min(totalMatched, startIdx + perPage) : totalMatched);
+
+            if (activeView === 'slider') {
+                renderSliderState(matched);
+            } else {
+                if (sliderBar) sliderBar.hidden = true;
+                matched.forEach((row, idx) => {
+                    row.hidden = idx < startIdx || idx >= endIdx;
+                });
+            }
+
+            if (emptyEl) emptyEl.hidden = totalMatched > 0;
+
+            const isEn = document.documentElement.lang.startsWith('en');
+            if (countEl) {
+                if (totalMatched === 0) {
+                    countEl.textContent = isEn ? '0 matching members found' : 'মোট ০ জন সদস্য পাওয়া গেছে';
+                } else if (groupKey === 'committee') {
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} Executive Committee members`
+                        : `মোট ${toBnDigits(totalMatched)} জন নির্বাহী কমিটির সদস্য তালিকাভুক্ত`;
+                } else {
+                    const contextParts = [];
+                    if (activeDivision !== 'all') contextParts.push(activeDivision + (isEn ? ' Division' : ' বিভাগ'));
+                    if (activeDistrict !== 'all') contextParts.push(activeDistrict + (isEn ? ' District' : ' জেলা'));
+                    else if (dq) contextParts.push((isEn ? 'District: ' : 'জেলা সার্চ: ') + dq);
+                    const ctxSuffix = contextParts.length ? ` · ${contextParts.join(' · ')}` : '';
+                    countEl.textContent = isEn
+                        ? `Showing ${startIdx + 1}–${endIdx} of ${totalMatched} members${ctxSuffix}`
+                        : `মোট ${toBnDigits(totalMatched)} জন সদস্য তালিকাভুক্ত${ctxSuffix}${activeView !== 'slider' && totalPages > 1 ? ` (পৃষ্ঠা ${toBnDigits(currentPage)}/${toBnDigits(totalPages)})` : ''}`;
+                }
+            }
+
+            if (resetBtn) {
+                const isDirty = activeTier !== defaultTier || activeDivision !== 'all' || activeDistrict !== 'all' || activeService !== 'all' || Boolean(q) || Boolean(dq);
+                resetBtn.hidden = !isDirty;
+            }
+
+            syncDistrictControls(dq);
+            renderPagination(totalMatched, totalPages, startIdx, endIdx);
+
+            if (scrollToTop) {
+                roster.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        filterBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeTier = btn.dataset.pksRosterFilter || 'all';
+                currentPage = 1;
+                sliderIndex = 0;
+                syncTierButtons();
+                applyRosterFilters();
+            });
+        });
+
+        if (divisionSelect) {
+            divisionSelect.addEventListener('change', () => {
+                activeDivision = divisionSelect.value || 'all';
+                if (activeDistrict !== 'all' && districtSelect) {
+                    const selectedOpt = Array.from(districtSelect.options).find((o) => o.value === activeDistrict);
+                    if (selectedOpt && activeDivision !== 'all' && selectedOpt.dataset.div !== activeDivision) {
+                        activeDistrict = 'all';
+                    }
+                }
+                currentPage = 1;
+                sliderIndex = 0;
+                applyRosterFilters();
+            });
+        }
+
+        if (districtSelect) {
+            districtSelect.addEventListener('change', () => {
+                activeDistrict = districtSelect.value || 'all';
+                if (distSearchInput && activeDistrict === 'all') distSearchInput.value = '';
+                currentPage = 1;
+                sliderIndex = 0;
+                applyRosterFilters();
+            });
+        }
+
+        if (distSearchInput) {
+            distSearchInput.addEventListener('input', () => {
+                const raw = distSearchInput.value.trim();
+                const lower = raw.toLowerCase();
+                if (!raw) {
+                    activeDistrict = 'all';
+                } else if (districtSelect) {
+                    const exactOpt = Array.from(districtSelect.options).find((o) => {
+                        if (o.value === 'all') return false;
+                        const aliases = (o.dataset.en || '').toLowerCase().split(/\s+/);
+                        return o.value.toLowerCase() === lower || aliases.includes(lower);
+                    });
+                    activeDistrict = exactOpt ? exactOpt.value : 'all';
+                }
+                currentPage = 1;
+                sliderIndex = 0;
+                applyRosterFilters();
+            });
+        }
+
+        districtChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                activeDistrict = chip.dataset.pksDistrictChip || 'all';
+                if (distSearchInput) distSearchInput.value = '';
+                currentPage = 1;
+                sliderIndex = 0;
+                applyRosterFilters();
+            });
+        });
+
+        if (serviceSelect) {
+            serviceSelect.addEventListener('change', () => {
+                activeService = serviceSelect.value || 'all';
+                currentPage = 1;
+                sliderIndex = 0;
+                applyRosterFilters();
+            });
+        }
+
+        if (perPageSelect) {
+            perPageSelect.addEventListener('change', () => {
+                const val = perPageSelect.value;
+                perPage = val === 'all' ? 0 : (parseInt(val, 10) || 12);
+                currentPage = 1;
+                applyRosterFilters();
+            });
+        }
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                activeTier = defaultTier;
+                activeDivision = 'all';
+                activeDistrict = 'all';
+                activeService = 'all';
+                if (searchInput) searchInput.value = '';
+                if (distSearchInput) distSearchInput.value = '';
+                if (divisionSelect) divisionSelect.value = 'all';
+                if (districtSelect) districtSelect.value = 'all';
+                if (serviceSelect) serviceSelect.value = 'all';
+                currentPage = 1;
+                sliderIndex = 0;
+                syncTierButtons();
+                applyRosterFilters();
+            });
+        }
+
+        if (pagerEl) {
+            pagerEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-pks-page]');
+                if (!btn || btn.disabled) return;
+                const nextP = parseInt(btn.dataset.pksPage, 10);
+                if (!Number.isNaN(nextP) && nextP >= 1) {
+                    currentPage = nextP;
+                    applyRosterFilters(true);
+                }
+            });
+        }
+
+        if (sliderPrev) {
+            sliderPrev.addEventListener('click', () => {
+                if (!lastMatched.length) return;
+                sliderIndex = (sliderIndex - 1 + lastMatched.length) % lastMatched.length;
+                renderSliderState(lastMatched);
+                applyRosterFilters();
+            });
+        }
+        if (sliderNext) {
+            sliderNext.addEventListener('click', () => {
+                if (!lastMatched.length) return;
+                sliderIndex = (sliderIndex + 1) % lastMatched.length;
+                renderSliderState(lastMatched);
+                applyRosterFilters();
+            });
+        }
+        if (rosterListEl) {
+            let rx0 = 0;
+            rosterListEl.addEventListener('touchstart', (e) => {
+                if (activeView === 'slider' && e.touches.length) rx0 = e.touches[0].clientX;
+            }, { passive: true });
+            rosterListEl.addEventListener('touchend', (e) => {
+                if (activeView !== 'slider' || !e.changedTouches.length || !lastMatched.length) return;
+                const dx = e.changedTouches[0].clientX - rx0;
+                if (Math.abs(dx) > 42) {
+                    sliderIndex = dx < 0 ? (sliderIndex + 1) % lastMatched.length : (sliderIndex - 1 + lastMatched.length) % lastMatched.length;
+                    applyRosterFilters();
+                }
+            }, { passive: true });
+        }
+
+        viewBtns.forEach((btn) => {
+            btn.addEventListener('click', () => setView(btn.dataset.pksRosterView || 'cards'));
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                currentPage = 1;
+                sliderIndex = 0;
+                applyRosterFilters();
+            });
+        }
+
+        document.addEventListener('pks:langchange', () => applyRosterFilters());
+        setView(activeView);
+        syncTierButtons();
+    });
+
+    /* Single Member / Committee Profile Viewing Design Switcher */
+    if (document.body.classList.contains('single-pks_profile')) {
+        const mainEl = document.querySelector('main.wp-block-group');
+        const shellEl = mainEl && mainEl.querySelector('.content-shell');
+        if (mainEl && shellEl && !mainEl.querySelector('.pks-profile-style-bar')) {
+            const bar = document.createElement('div');
+            bar.className = 'pks-profile-style-bar';
+            bar.innerHTML = [
+                '<span class="pks-profile-style-label">প্রোফাইল দেখার ডিজাইন:</span>',
+                '<div class="pks-profile-style-btns" role="group" aria-label="প্রোফাইল ডিজাইন নির্বাচন">',
+                '<button type="button" class="pks-profile-style-btn is-active" data-pstyle="classic" aria-pressed="true">ক্লাসিক কার্ড</button>',
+                '<button type="button" class="pks-profile-style-btn" data-pstyle="idcard" aria-pressed="false">স্মার্ট আইডি কার্ড</button>',
+                '<button type="button" class="pks-profile-style-btn" data-pstyle="ledger" aria-pressed="false">সারাংশ টেবিল ভিউ</button>',
+                '</div>',
+            ].join('');
+            shellEl.prepend(bar);
+
+            const applyProfileStyle = (mode) => {
+                mainEl.classList.remove('is-pstyle-classic', 'is-pstyle-idcard', 'is-pstyle-ledger');
+                mainEl.classList.add('is-pstyle-' + mode);
+                bar.querySelectorAll('.pks-profile-style-btn').forEach((btn) => {
+                    const active = btn.dataset.pstyle === mode;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                try {
+                    localStorage.setItem('pks_profile_design', mode);
+                } catch (e) {}
+            };
+
+            bar.addEventListener('click', (e) => {
+                const btn = e.target.closest('.pks-profile-style-btn');
+                if (!btn) return;
+                applyProfileStyle(btn.dataset.pstyle || 'classic');
+            });
+
+            let initProfileStyle = 'classic';
+            try {
+                const savedP = localStorage.getItem('pks_profile_design');
+                if (['classic', 'idcard', 'ledger'].includes(savedP)) initProfileStyle = savedP;
+            } catch (e) {}
+            applyProfileStyle(initProfileStyle);
+        }
+    }
+
+    /* ======================================================================
+       6. Interactive 10 Demands Showcase (Carousel Swipe, List & Box Grid)
+       ====================================================================== */
+    document.querySelectorAll('[data-pks-demands-showcase]').forEach((showcase) => {
+        const cards = Array.from(showcase.querySelectorAll('.pks-demand-card'));
+        const modeBtns = Array.from(showcase.querySelectorAll('[data-dmode]'));
+        const dots = Array.from(showcase.querySelectorAll('[data-ddot]'));
+        const prevBtn = showcase.querySelector('[data-pks-dprev]');
+        const nextBtn = showcase.querySelector('[data-pks-dnext]');
+        const countEl = showcase.querySelector('[data-pks-dcount]');
+        const stage = showcase.querySelector('.pks-demand-stage');
+        if (!cards.length) return;
+
+        const bnMap = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        const toBnNum = (n) => String(n).replace(/\d/g, (d) => bnMap[Number(d)]);
+        let currentIdx = Math.max(0, cards.findIndex((c) => c.classList.contains('is-current')));
+        let currentMode = 'carousel';
+
+        try {
+            const savedMode = localStorage.getItem('pks_demands_mode');
+            if (savedMode === 'carousel' || savedMode === 'list' || savedMode === 'grid') {
+                currentMode = savedMode;
+            }
+        } catch (e) {}
+
+        function syncLabels() {
+            const isEn = document.documentElement.lang.startsWith('en');
+            if (countEl) {
+                const curStr = isEn ? String(currentIdx + 1) : toBnNum(currentIdx + 1);
+                const totStr = isEn ? String(cards.length) : toBnNum(cards.length);
+                countEl.textContent = `${curStr} / ${totStr}`;
+            }
+            dots.forEach((dot, i) => {
+                const raw = String(i + 1).padStart(2, '0');
+                dot.textContent = isEn ? raw : toBnNum(raw);
+            });
+        }
+
+        function setIndex(nextIdx) {
+            currentIdx = (nextIdx + cards.length) % cards.length;
+            cards.forEach((c, i) => c.classList.toggle('is-current', i === currentIdx));
+            dots.forEach((d, i) => {
+                const active = i === currentIdx;
+                d.classList.toggle('is-active', active);
+                d.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            syncLabels();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            showcase.classList.remove('is-mode-carousel', 'is-mode-list', 'is-mode-grid');
+            showcase.classList.add('is-mode-' + mode);
+            modeBtns.forEach((b) => {
+                const active = b.dataset.dmode === mode;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            try {
+                localStorage.setItem('pks_demands_mode', mode);
+            } catch (e) {}
+        }
+
+        modeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => setMode(btn.dataset.dmode || 'carousel'));
+        });
+
+        if (prevBtn) prevBtn.addEventListener('click', () => setIndex(currentIdx - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => setIndex(currentIdx + 1));
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => setIndex(Number(dot.dataset.ddot || 0)));
+        });
+
+        /* List mode row click-to-expand accordion with smooth height/opacity animation */
+        cards.forEach((card) => {
+            let anim = null;
+            card.addEventListener('click', (e) => {
+                if (currentMode !== 'list') return;
+                if (e.target.closest('a')) return;
+
+                const isOpening = !card.classList.contains('is-list-open');
+                if (anim) {
+                    anim.cancel();
+                    anim = null;
+                }
+
+                const startH = card.offsetHeight;
+                if (isOpening) {
+                    card.classList.add('is-list-open');
+                    const endH = card.scrollHeight;
+                    const bodyEls = Array.from(card.querySelectorAll('p, a'));
+                    bodyEls.forEach((el) => {
+                        el.animate(
+                            [{ opacity: 0 }, { opacity: 1 }],
+                            { duration: 280, delay: 40, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+                        );
+                    });
+                    if (endH > startH) {
+                        card.style.overflow = 'hidden';
+                        anim = card.animate(
+                            [{ height: startH + 'px' }, { height: endH + 'px' }],
+                            { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                        );
+                        anim.onfinish = anim.oncancel = () => {
+                            card.style.height = '';
+                            card.style.overflow = '';
+                            anim = null;
+                        };
+                    }
+                } else {
+                    const bodyEls = Array.from(card.querySelectorAll('p, a'));
+                    bodyEls.forEach((el) => {
+                        el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out' });
+                    });
+                    card.classList.remove('is-list-open');
+                    const endH = card.scrollHeight;
+                    card.classList.add('is-list-open');
+                    card.style.overflow = 'hidden';
+                    anim = card.animate(
+                        [{ height: startH + 'px' }, { height: endH + 'px' }],
+                        { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                    anim.onfinish = () => {
+                        card.classList.remove('is-list-open');
+                        card.style.height = '';
+                        card.style.overflow = '';
+                        anim = null;
+                    };
+                    anim.oncancel = () => {
+                        card.style.height = '';
+                        card.style.overflow = '';
+                        anim = null;
+                    };
+                }
+            });
+        });
+
+        /* Touch & pointer horizontal swipe on card deck in Carousel mode */
+        if (stage) {
+            let startX = 0;
+            let startY = 0;
+            let tracking = false;
+            const onStart = (x, y, target) => {
+                if (currentMode !== 'carousel') return;
+                if (target && target.closest && target.closest('a, button')) return;
+                startX = x;
+                startY = y;
+                tracking = true;
+            };
+            const onEnd = (x, y) => {
+                if (!tracking || currentMode !== 'carousel') return;
+                tracking = false;
+                const dx = x - startX;
+                const dy = y - startY;
+                if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+                    setIndex(dx < 0 ? currentIdx + 1 : currentIdx - 1);
+                }
+            };
+            stage.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'touch') return;
+                onStart(e.clientX, e.clientY, e.target);
+            });
+            stage.addEventListener('pointerup', (e) => {
+                if (e.pointerType === 'touch') return;
+                onEnd(e.clientX, e.clientY);
+            });
+            stage.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+            }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                if (e.changedTouches && e.changedTouches[0]) onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            }, { passive: true });
+        }
+
+        showcase.addEventListener('keydown', (e) => {
+            if (currentMode !== 'carousel') return;
+            if (e.key === 'ArrowLeft') setIndex(currentIdx - 1);
+            if (e.key === 'ArrowRight') setIndex(currentIdx + 1);
+        });
+
+        document.addEventListener('pks:langchange', syncLabels);
+        setMode(currentMode);
+        setIndex(currentIdx);
+    });
+
+    /* Modern Multi-Photo Album Gallery, Mixed-Ratio Guard & Accessible Lightbox */
+    const galleryFilters = document.querySelector('[data-pks-gallery-filters]');
+    const galleryGrids = Array.from(document.querySelectorAll('[data-pks-lightbox-grid]'));
+    if (galleryGrids.length) {
+        const bnDigAlbum = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        const toBnAlbum = (n) => String(n).replace(/\d/g, (d) => bnDigAlbum[Number(d)]);
+
+        const lb = document.createElement('div');
+        lb.className = 'pks-lightbox';
+        lb.hidden = true;
+        lb.setAttribute('role', 'dialog');
+        lb.setAttribute('aria-modal', 'true');
+        lb.setAttribute('aria-label', 'Photo gallery viewer');
+        lb.innerHTML = `
+          <div class="pks-lightbox-dialog">
+            <div class="pks-lightbox-img-wrap" data-lb-wrap>
+              <img src="" alt="">
+              <button type="button" class="pks-lightbox-zoom-pill" data-lb-zoom>🔍 জুম ২x</button>
+            </div>
+            <div class="pks-lightbox-side">
+              <button type="button" class="pks-lightbox-close" aria-label="Close">✕</button>
+              <span class="pks-gallery-meta" data-lb-meta></span>
+              <h3 class="pks-gallery-title" data-lb-title></h3>
+              <p class="pks-gallery-desc" data-lb-desc></p>
+              <div class="pks-lb-thumbs" data-lb-thumbs hidden></div>
+              <div class="pks-lightbox-nav">
+                <button type="button" data-lb-prev>← পূর্ববর্তী</button>
+                <span data-lb-counter style="font-size:0.84rem;font-weight:700;color:#4B5851;"></span>
+                <button type="button" data-lb-next>পরবর্তী →</button>
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(lb);
+
+        const lbWrap = lb.querySelector('[data-lb-wrap]');
+        const lbImg = lb.querySelector('.pks-lightbox-img-wrap img');
+        const lbZoomBtn = lb.querySelector('[data-lb-zoom]');
+        const lbMeta = lb.querySelector('[data-lb-meta]');
+        const lbTitle = lb.querySelector('[data-lb-title]');
+        const lbDesc = lb.querySelector('[data-lb-desc]');
+        const lbThumbs = lb.querySelector('[data-lb-thumbs]');
+        const lbCounter = lb.querySelector('[data-lb-counter]');
+        let lbItems = [];
+        let lbIdx = 0;
+
+        function setLbZoom(zoomed) {
+            if (!lbWrap || !lbZoomBtn) return;
+            lbWrap.classList.toggle('is-zoomed', zoomed);
+            const isEn = document.documentElement.lang.startsWith('en');
+            lbZoomBtn.textContent = zoomed
+                ? (isEn ? '🔍 Reset 1x' : '🔍 স্বাভাবিক ১x')
+                : (isEn ? '🔍 Zoom 2x' : '🔍 জুম ২x');
+        }
+
+        if (lbZoomBtn) {
+            lbZoomBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setLbZoom(!lbWrap.classList.contains('is-zoomed'));
+            });
+        }
+        if (lbImg) {
+            lbImg.addEventListener('click', () => setLbZoom(!lbWrap.classList.contains('is-zoomed')));
+        }
+        if (lbWrap) {
+            let lbTouchX = 0;
+            let lbTouchY = 0;
+            lbWrap.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches.length === 1) {
+                    lbTouchX = e.touches[0].clientX;
+                    lbTouchY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+            lbWrap.addEventListener('touchend', (e) => {
+                if (lbWrap.classList.contains('is-zoomed')) return;
+                if (e.changedTouches && e.changedTouches[0]) {
+                    const dx = e.changedTouches[0].clientX - lbTouchX;
+                    const dy = e.changedTouches[0].clientY - lbTouchY;
+                    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                        renderLightbox(dx < 0 ? lbIdx + 1 : lbIdx - 1);
+                    }
+                }
+            }, { passive: true });
+        }
+
+        function renderLightbox(index) {
+            if (!lbItems.length) return;
+            setLbZoom(false);
+            lbIdx = (index + lbItems.length) % lbItems.length;
+            const item = lbItems[lbIdx];
+            lbImg.src = item.src;
+            lbImg.alt = item.alt;
+            lbMeta.textContent = item.meta;
+            lbTitle.textContent = item.title;
+            lbDesc.textContent = item.desc;
+            const isEn = document.documentElement.lang.startsWith('en');
+            lbCounter.textContent = isEn
+                ? `${lbIdx + 1} / ${lbItems.length}`
+                : `${toBnAlbum(lbIdx + 1)} / ${toBnAlbum(lbItems.length)}`;
+            if (lbThumbs) {
+                Array.from(lbThumbs.querySelectorAll('.pks-album-thumb')).forEach((b, i) => {
+                    b.classList.toggle('is-active', i === lbIdx);
+                });
+            }
+        }
+
+        function openLightbox(items, startIdx) {
+            lbItems = items;
+            if (lbThumbs) {
+                if (items.length > 1) {
+                    lbThumbs.innerHTML = items.map((it, i) =>
+                        `<button type="button" class="pks-album-thumb${i === startIdx ? ' is-active' : ''}" data-lb-t="${i}" aria-label="Photo ${i + 1}"><img src="${it.src}" alt=""></button>`
+                    ).join('');
+                    Array.from(lbThumbs.querySelectorAll('[data-lb-t]')).forEach((b) => {
+                        b.addEventListener('click', () => renderLightbox(Number(b.dataset.lbT || 0)));
+                    });
+                    lbThumbs.hidden = false;
+                } else {
+                    lbThumbs.innerHTML = '';
+                    lbThumbs.hidden = true;
+                }
+            }
+            renderLightbox(startIdx || 0);
+            lb.hidden = false;
+        }
+
+        function markMixedAspect(imgEl) {
+            if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+            const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+            /* Preserve portrait (tall) & ultra-wide photos completely inside fixed 4:3 frame */
+            imgEl.classList.toggle('is-portrait-safe', ratio < 0.94 || ratio > 2.15);
+        }
+
+        galleryGrids.forEach((galleryGrid) => {
+            const cards = Array.from(galleryGrid.querySelectorAll('.pks-gallery-card'));
+            if (galleryFilters && galleryGrid === galleryGrids[0]) {
+                const filterBtns = Array.from(galleryFilters.querySelectorAll('[data-gfilter]'));
+                filterBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const cat = btn.dataset.gfilter || 'all';
+                        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+                        cards.forEach((c) => {
+                            c.hidden = cat !== 'all' && c.dataset.gcat !== cat;
+                        });
+                    });
+                });
+            }
+
+            cards.forEach((card) => {
+                const stage = card.querySelector('.pks-album-stage');
+                const imgs = Array.from(stage ? stage.querySelectorAll('img') : card.querySelectorAll('.pks-gallery-media img'));
+                const thumbs = Array.from(card.querySelectorAll('.pks-album-thumb'));
+                const prevA = card.querySelector('[data-album-prev]');
+                const nextA = card.querySelector('[data-album-next]');
+                const badgeEl = card.querySelector('[data-album-badge]');
+                let slideIdx = 0;
+
+                imgs.forEach((imgEl) => {
+                    if (imgEl.complete) markMixedAspect(imgEl);
+                    else imgEl.addEventListener('load', () => markMixedAspect(imgEl));
+                });
+
+                function setAlbumSlide(idx) {
+                    if (!imgs.length) return;
+                    slideIdx = (idx + imgs.length) % imgs.length;
+                    imgs.forEach((im, i) => im.classList.toggle('is-slide-active', i === slideIdx));
+                    thumbs.forEach((tb, i) => tb.classList.toggle('is-active', i === slideIdx));
+                    if (badgeEl) {
+                        const isEn = document.documentElement.lang.startsWith('en');
+                        badgeEl.textContent = isEn
+                            ? `${slideIdx + 1} / ${imgs.length} Photos`
+                            : `${toBnAlbum(slideIdx + 1)} / ${toBnAlbum(imgs.length)} ছবি`;
+                    }
+                }
+
+                if (prevA) prevA.addEventListener('click', (e) => { e.stopPropagation(); setAlbumSlide(slideIdx - 1); });
+                if (nextA) nextA.addEventListener('click', (e) => { e.stopPropagation(); setAlbumSlide(slideIdx + 1); });
+                thumbs.forEach((tb) => {
+                    tb.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        setAlbumSlide(Number(tb.dataset.albumThumb || 0));
+                    });
+                });
+
+                if (stage && imgs.length > 1) {
+                    let sx = 0;
+                    let sy = 0;
+                    stage.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') { sx = e.clientX; sy = e.clientY; } });
+                    stage.addEventListener('pointerup', (e) => {
+                        if (e.pointerType === 'touch') return;
+                        const dx = e.clientX - sx;
+                        const dy = e.clientY - sy;
+                        if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                            e.stopPropagation();
+                            setAlbumSlide(dx < 0 ? slideIdx + 1 : slideIdx - 1);
+                        }
+                    });
+                    stage.addEventListener('touchstart', (e) => {
+                        if (e.touches && e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+                    }, { passive: true });
+                    stage.addEventListener('touchend', (e) => {
+                        if (e.changedTouches && e.changedTouches[0]) {
+                            const dx = e.changedTouches[0].clientX - sx;
+                            const dy = e.changedTouches[0].clientY - sy;
+                            if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                                e.stopPropagation();
+                                setAlbumSlide(dx < 0 ? slideIdx + 1 : slideIdx - 1);
+                            }
+                        }
+                    }, { passive: true });
+                }
+
+                card.querySelectorAll('.pks-album-stage, [data-pks-zoom]').forEach((trigger) => {
+                    trigger.addEventListener('click', () => {
+                        const meta = (card.querySelector('.pks-gallery-meta') || {}).textContent || '';
+                        const title = (card.querySelector('.pks-gallery-title') || {}).textContent || '';
+                        const desc = (card.querySelector('.pks-gallery-desc') || {}).textContent || '';
+                        if (imgs.length > 1) {
+                            const items = imgs.map((im) => ({ src: im.src, alt: im.alt, meta, title, desc }));
+                            openLightbox(items, slideIdx);
+                        } else {
+                            const visibleCards = cards.filter((c) => !c.hidden);
+                            const items = visibleCards.map((vc) => {
+                                const vim = vc.querySelector('.pks-album-stage img, .pks-gallery-media img');
+                                return {
+                                    src: vim ? vim.src : '',
+                                    alt: vim ? vim.alt : '',
+                                    meta: (vc.querySelector('.pks-gallery-meta') || {}).textContent || '',
+                                    title: (vc.querySelector('.pks-gallery-title') || {}).textContent || '',
+                                    desc: (vc.querySelector('.pks-gallery-desc') || {}).textContent || ''
+                                };
+                            });
+                            openLightbox(items, Math.max(0, visibleCards.indexOf(card)));
+                        }
+                    });
+                });
+            });
+        });
+
+        lb.querySelector('.pks-lightbox-close').addEventListener('click', () => { lb.hidden = true; });
+        lb.querySelector('[data-lb-prev]').addEventListener('click', () => renderLightbox(lbIdx - 1));
+        lb.querySelector('[data-lb-next]').addEventListener('click', () => renderLightbox(lbIdx + 1));
+        lb.addEventListener('click', (e) => {
+            if (e.target === lb) lb.hidden = true;
+        });
+        document.addEventListener('keydown', (e) => {
+            if (lb.hidden) return;
+            if (e.key === 'Escape') lb.hidden = true;
+            if (e.key === 'ArrowLeft') renderLightbox(lbIdx - 1);
+            if (e.key === 'ArrowRight') renderLightbox(lbIdx + 1);
+        });
+    }
+
+    /* ======================================================================
+       7. Smooth FAQ Accordion Animation + Scroll-to-Top Floating Button
+       ====================================================================== */
+    document.querySelectorAll('.wp-block-details').forEach((details) => {
+        const summary = details.querySelector('summary');
+        if (!summary) return;
+        let activeAnim = null;
+
+        summary.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (activeAnim) {
+                activeAnim.cancel();
+                activeAnim = null;
+            }
+            const styles = window.getComputedStyle(details);
+            const padBottom = parseFloat(styles.paddingBottom) || 0;
+            const startH = details.offsetHeight;
+
+            if (details.open) {
+                const endH = summary.offsetHeight + parseFloat(styles.paddingTop || 0) + padBottom;
+                details.style.overflow = 'hidden';
+                activeAnim = details.animate(
+                    [{ height: startH + 'px' }, { height: endH + 'px' }],
+                    { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                );
+                activeAnim.onfinish = () => {
+                    details.open = false;
+                    details.style.height = '';
+                    details.style.overflow = '';
+                    activeAnim = null;
+                };
+            } else {
+                details.style.overflow = 'hidden';
+                details.style.height = startH + 'px';
+                details.open = true;
+                window.requestAnimationFrame(() => {
+                    const endH = details.scrollHeight;
+                    activeAnim = details.animate(
+                        [{ height: startH + 'px' }, { height: endH + 'px' }],
+                        { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                    );
+                    activeAnim.onfinish = () => {
+                        details.style.height = '';
+                        details.style.overflow = '';
+                        activeAnim = null;
+                    };
+                });
+            }
+        });
+    });
+
+    const scrollBtn = document.createElement('button');
+    scrollBtn.type = 'button';
+    scrollBtn.className = 'pks-scroll-top';
+    scrollBtn.setAttribute('aria-label', 'উপরে যান');
+    scrollBtn.innerHTML = '↑ <span data-pks-scroll-label>উপরে</span>';
+    document.body.appendChild(scrollBtn);
+
+    function syncScrollBtnLang() {
+        const lbl = scrollBtn.querySelector('[data-pks-scroll-label]');
+        const isEn = document.documentElement.lang.startsWith('en');
+        if (lbl) lbl.textContent = isEn ? 'Top' : 'উপরে';
+        scrollBtn.setAttribute('aria-label', isEn ? 'Scroll to top' : 'উপরে যান');
+    }
+    syncScrollBtnLang();
+    document.addEventListener('pks:langchange', syncScrollBtnLang);
+
+    function toggleScrollBtn() {
+        scrollBtn.classList.toggle('is-visible', window.scrollY > 340);
+    }
+    window.addEventListener('scroll', toggleScrollBtn, { passive: true });
+    toggleScrollBtn();
+
+    scrollBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 })();

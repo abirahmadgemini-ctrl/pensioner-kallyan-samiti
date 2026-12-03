@@ -1,344 +1,608 @@
 [
   {
-    "title": "01. Return of deducted 50% gratuity & pension parity",
-    "summary": "Return the remaining 50% of deducted gratuity or grant a proportional 50% pension increment, and restore 100% surrendered pensioners after 10 years.",
-    "type": "10-Point Demand",
+    "title": "০১. পেনশনবিধিতে সংশোধন ও ন্যায্যতা প্রতিষ্ঠাকরণ",
+    "summary": "৫০% আনুতোষিক প্রাপ্তদের জমাকৃত অর্থ ৫০% ফেরৎ অথবা পেনশন ৫০% বৃদ্ধি, ১০০% উত্তোলনকারীদের ১০ বছরে পেনশন পুনর্বহাল ও ০১/০৭/২০১৭ থেকে বকেয়া পরিশোধ।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/gratuity-restoration/"
   },
   {
-    "title": "02. Reinstatement of Pension Rules 1994",
-    "summary": "Restore Pension Rules 1994 for civil government employees and return voluntary choice between 50% and 100% commutation.",
-    "type": "10-Point Demand",
+    "title": "০২. পেনশনবিধি-১৯৯৪ পুনরায় চালুকরণ",
+    "summary": "অবসরপ্রাপ্ত সরকারি কর্মকর্তা-কর্মচারীদের জন্য প্রণীত পেনশন বিধি-১৯৯৪ পুনরায় চালু করে ৫০% কিংবা ১০০% আনুতোষিক গ্রহণের স্বাধীন সিদ্ধান্ত ফিরিয়ে দেওয়া।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/pension-rules/"
   },
   {
-    "title": "03. Commutation rate raised to Tk 350 per Taka",
-    "summary": "Increase the pension commutation rate from Tk 230 to at least Tk 350 per Taka to reflect current living costs.",
-    "type": "10-Point Demand",
+    "title": "০৩. আনুতোষিকের হার বৃদ্ধিকরণ (৩৫০/- টাকা)",
+    "summary": "বাজার মূল্যের সাথে সঙ্গতি রেখে আনুতোষিক নির্ধারণের হার প্রতি ১ টাকায় ২৩০/- টাকার পরিবর্তে কমপক্ষে ৩৫০/- টাকা হারে নির্ধারণ।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/allowances/"
   },
   {
-    "title": "04. Minimum monthly pension of Tk 20,000",
-    "summary": "Set a floor minimum pension of Tk 20,000 per month for pre-30/06/2017 pensioners and two-member senior households.",
-    "type": "10-Point Demand",
+    "title": "০৪. সর্বনিম্ন পেনশন ২০ হাজার টাকা নির্ধারণ",
+    "summary": "৩০/০৬/২০১৭ পূর্বের পেনশনারদের জমাকৃত আনুতোষিকের বর্তমান মূল্য অনুযায়ী ৬০+ বছর বয়সী দুই সদস্যের পরিবারের জন্য সর্বনিম্ন পেনশন ২০,০০০/- টাকা।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/minimum-pension/"
   },
   {
-    "title": "05. Senior citizen ration & benefits (Age 60+)",
-    "summary": "Declare all pensioners aged 60 and above as Senior Citizens with two-unit ration support or equivalent cash allowance.",
-    "type": "10-Point Demand",
+    "title": "০৫. সিনিয়র সিটিজেন সুবিধা (৬০+ রেশন/ভাতা)",
+    "summary": "ষাটোর্ধ (৬০) বছর বয়সী সকল পেনশনারদের মানবিক কারণে সিনিয়র সিটিজেন ঘোষণা করে দুই ইউনিট রেশন বা সমপরিমাণ ভাতা প্রদান।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/senior-services/"
   },
   {
-    "title": "06. Family pension & 20-year continuity guarantee",
-    "summary": "Guarantee family pension continuity for at least 20 years, or return 50% of unpaid gratuity to heirs if discontinued earlier.",
-    "type": "10-Point Demand",
+    "title": "০৬. পারিবারিক পেনশন ও ২০ বছরের নিশ্চয়তা",
+    "summary": "পারিবারিক পেনশন কমপক্ষে ২০ বছর চালু রাখা, পূর্বে বিলুপ্ত হলে জমাকৃত আনুতোষিকের ৫০% ফেরৎ এবং ১০০% উত্তোলনকারীর স্ত্রী ও প্রতিবন্ধী সন্তানের নিয়মিত পেনশন।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/family-pension-security/"
   },
   {
-    "title": "07. Three-generation pension in special cases",
-    "summary": "Extend family pension protection up to three generations for dependents with special needs or disabilities.",
-    "type": "10-Point Demand",
+    "title": "০৭. বিশেষ ক্ষেত্রে তিন প্রজন্ম পর্যন্ত পেনশন",
+    "summary": "নেহায়েত মানবিক দিক বিবেচনা করে বিশেষ চাহিদাসম্পন্ন সদস্যদের ক্ষেত্রে তিন প্রজন্ম পর্যন্ত পেনশনের আওতায় আনয়ন।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/exceptional-cases/"
   },
   {
-    "title": "08. Burial support & Tk 15,000 monthly medical allowance",
-    "summary": "Provide burial/funeral assistance, critical-illness support, and at least Tk 15,000/month medical allowance for pensioners aged 65+.",
-    "type": "10-Point Demand",
+    "title": "০৮. মৃত্যুজনিত সহায়তা ও চিকিৎসা ভাতা (১৫,০০০/-)",
+    "summary": "দাফন খরচ পরিশোধ, জটিল রোগের আর্থিক প্রিমিয়াম ভাতা এবং ৬৫+ বয়সের পেনশনারদের চিকিৎসা ভাতা প্রতি মাসে সর্বনিম্ন ১৫,০০০/- টাকা নির্ধারণ।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/medical-allowance/"
   },
   {
-    "title": "09. Pension protection for surviving second spouses",
-    "summary": "Bring surviving second spouses under lawful pension coverage as independent and vulnerable senior citizens.",
-    "type": "10-Point Demand",
+    "title": "০৯. দ্বিতীয় স্ত্রী/স্বামীর পেনশন",
+    "summary": "পেনশনারদের স্ত্রী/স্বামীর মৃত্যুর পর দ্বিতীয় স্ত্রী/স্বামীকে রাষ্ট্রের স্বাধীন ও অসহায় নাগরিক হিসেবে পেনশনের আওতায় আনয়ন।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/spouse-pension/"
   },
   {
-    "title": "10. Special dignity, travel & medical privileges (Age 60+)",
-    "summary": "Grant Senior Citizen Special Honour status with rail, bus, and priority healthcare concessions across Bangladesh.",
-    "type": "10-Point Demand",
+    "title": "১০. প্রবীণ নাগরিকের বিশেষ মর্যাদা (৬০+)",
+    "summary": "ষাটোর্ধ (৬০) সকল পেনশনারদের “প্রবীণ নাগরিকের বিশেষ মর্যাদা” প্রদানপূর্বক ট্রেন, বাস ও চিকিৎসাকেন্দ্রসহ প্রয়োজনীয় ক্ষেত্রে বিশেষ সুবিধা।",
+    "type": "১০ দফা দাবি",
     "url": "/demand/senior-dignity/"
   },
   {
-    "title": "Home",
-    "summary": "Pensioners Welfare Association, Bangladesh",
-    "type": "Page",
+    "title": "মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ",
+    "type": "পাতা (Page)",
     "url": "/"
   },
   {
-    "title": "About the association",
-    "summary": "A collective voice for fair pensions, family protection, and dignity in retirement across Bangladesh.",
-    "type": "Page",
+    "title": "অর্গানাইজেশন সম্পর্কে",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশ (স্থাপিত: ২০২৬) — গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সমাজসেবা অধিদপ্তর কর্তৃক নিবন্ধনপ্রাপ্ত।",
+    "type": "পাতা (Page)",
     "url": "/about/"
   },
   {
-    "title": "Our ten demands",
-    "summary": "The complete 10-point pension reform, gratuity restoration, and senior welfare agenda.",
-    "type": "Page",
-    "url": "/our-advocacy/"
+    "title": "রেজিস্ট্রেশন রিলেটেড পেপার ও ডকুমেন্টস",
+    "summary": "সমাজসেবা অধিদপ্তর নিবন্ধন ও সরকারি-দাপ্তরিক কাগজপত্রের সংরক্ষণাগার।",
+    "type": "পাতা (Page)",
+    "url": "/registration-documents/"
   },
   {
-    "title": "Dedicated Ministry for Pensioners & Senior Citizens",
-    "summary": "Institutionalising retiree welfare, transparent gratuity management, and National Pension Day on 27 June.",
-    "type": "Page",
-    "url": "/ministry-proposal/"
+    "title": "সমিতির গঠনতন্ত্র (Constitution)",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশের সাংগঠনিক গঠনতন্ত্র ও ধারা-উপধারা সমূহ।",
+    "type": "পাতা (Page)",
+    "url": "/constitution/"
   },
   {
-    "title": "Become a member",
-    "summary": "Join retired colleagues and family pension recipients strengthening our collective voice.",
-    "type": "Page",
-    "url": "/membership/"
+    "title": "লক্ষ্য (Aims & Vision)",
+    "summary": "বৈষম্যহীন পেনশন নীতি ও স্বতন্ত্র পেনশনার মন্ত্রণালয় প্রতিষ্ঠাই আমাদের মূল লক্ষ্য।",
+    "type": "পাতা (Page)",
+    "url": "/aims/"
   },
   {
-    "title": "Membership guide & eligibility",
-    "summary": "Everything you need to know about General Membership, Life Membership, and branch verification.",
-    "type": "Page",
-    "url": "/membership-guide/"
+    "title": "উদ্দেশ্য (Objectives)",
+    "summary": "১০ দফা ন্যায্য দাবি আদায়, চিকিৎসা ভাতা ও পারিবারিক পেনশন সুরক্ষা নিশ্চিত করা।",
+    "type": "পাতা (Page)",
+    "url": "/objectives/"
   },
   {
-    "title": "Member benefits & welfare support",
-    "summary": "Advisory guidance, policy circulars, community solidarity, and senior citizen privilege advocacy.",
-    "type": "Page",
-    "url": "/member-benefits/"
+    "title": "ভবিষ্যৎ কর্মপরিকল্পনা (Future Action Plan)",
+    "summary": "৬৪ জেলায় শাখা বিস্তার, ডিজিটাল সদস্য সেবা, ২৭ জুন জাতীয় পেনশন দিবস ও বার্ষিক সম্মেলন।",
+    "type": "পাতা (Page)",
+    "url": "/future-plan/"
   },
   {
-    "title": "Volunteer & organise",
-    "summary": "Help coordinate district chapters, member outreach, and retiree welfare seminars.",
-    "type": "Page",
-    "url": "/volunteer/"
+    "title": "সমঝোতা স্মারক (MOU Partnerships)",
+    "summary": "হাসপাতাল, ডায়াগনস্টিক সেন্টার, ওষুধ সরবরাহ ও প্রবীণ কল্যাণ প্রতিষ্ঠানের সাথে সমঝোতা স্মারক।",
+    "type": "পাতা (Page)",
+    "url": "/mou/"
   },
   {
-    "title": "Community & member network",
-    "summary": "Connecting pensioners across Bangladesh through leadership, district chapters, and shared advocacy.",
-    "type": "Page",
-    "url": "/community/"
-  },
-  {
-    "title": "Executive committee",
-    "summary": "Elected office bearers leading the Pensioners Welfare Association, Bangladesh.",
-    "type": "Page",
-    "url": "/committee/"
-  },
-  {
-    "title": "Member profiles",
-    "summary": "Directory of approved general, life, and family pensioner members across Bangladesh.",
-    "type": "Page",
-    "url": "/members/"
-  },
-  {
-    "title": "District & divisional branches",
-    "summary": "Regional coordination chapters serving pensioners across all 8 divisions of Bangladesh.",
-    "type": "Page",
-    "url": "/branches/"
-  },
-  {
-    "title": "National Pension Day — 27 June",
-    "summary": "Calling for official recognition of 27 June as National Pension Day to honour Bangladesh’s senior citizens.",
-    "type": "Page",
-    "url": "/national-pension-day/"
-  },
-  {
-    "title": "Featured news & campaigns",
-    "summary": "Latest briefings, policy discussions, and community updates from across the association.",
-    "type": "Page",
-    "url": "/news/"
-  },
-  {
-    "title": "Official notices & circulars",
-    "summary": "Announcements, meeting calls, publication notes, and member advisories.",
-    "type": "Page",
-    "url": "/notices/"
-  },
-  {
-    "title": "Seminars & general meetings",
-    "summary": "Upcoming consultative workshops, divisional assemblies, and annual conventions.",
-    "type": "Page",
-    "url": "/events/"
-  },
-  {
-    "title": "Documents & publications",
-    "summary": "Access the original Bengali leaflet, pension rules summaries, circulars, and membership guides.",
-    "type": "Page",
-    "url": "/resources/"
-  },
-  {
-    "title": "The ten demands leaflet",
-    "summary": "Original Bengali source document published by Pensioners Welfare Association, Bangladesh.",
-    "type": "Page",
+    "title": "মূল বাংলা লিফলেট (অফিসিয়াল PDF)",
+    "summary": "“কর্তনকৃত ৫০% আনুতোষিক ফেরৎ চাই” ও আমাদের ১০ দফা ন্যায্য দাবির ২-পাতার মূল বাংলা লিফলেট।",
+    "type": "পাতা (Page)",
     "url": "/leaflet/"
   },
   {
-    "title": "Policy briefs & pension circulars",
-    "summary": "Key dates, rates, and statutory references cited in our 10-point reform charter.",
-    "type": "Page",
-    "url": "/circulars/"
+    "title": "ফাউন্ডারস নামের তালিকা",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশের প্রতিষ্ঠাতা ও উদ্যোগী সদস্যবৃন্দ।",
+    "type": "পাতা (Page)",
+    "url": "/founders/"
   },
   {
-    "title": "Frequently asked questions",
-    "summary": "Clear answers on our 10-point charter, membership eligibility, and association contacts.",
-    "type": "Page",
+    "title": "নির্বাহী কমিটির নামের তালিকা (২০২৭–২০২৮)",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশের কেন্দ্রীয় কার্যনির্বাহী পরিষদ (২০২৭–২০২৮)।",
+    "type": "পাতা (Page)",
+    "url": "/committee/"
+  },
+  {
+    "title": "উপদেষ্টা কমিটি (Advisory Committee)",
+    "summary": "জ্যেষ্ঠ প্রাক্তন বিচারপতি, সচিব, সামরিক কর্মকর্তা ও শিক্ষাবিদদের সমন্বয়ে গঠিত উপদেষ্টা পরিষদ।",
+    "type": "পাতা (Page)",
+    "url": "/advisory-committee/"
+  },
+  {
+    "title": "আওয়ার নেটওয়ার্ক: বিভাগীয় কমিটি",
+    "summary": "বাংলাদেশের ৮টি প্রশাসনিক বিভাগে পেনশনার কল্যাণ সমিতির বিভাগীয় কমিটি ও সমন্বয় নেটওয়ার্ক।",
+    "type": "পাতা (Page)",
+    "url": "/divisional-committees/"
+  },
+  {
+    "title": "জেলা কমিটিসমূহ (৬৪ জেলা)",
+    "summary": "সারা বাংলাদেশের ৬৪ জেলা পর্যায়ের শাখা ও স্বেচ্ছাসেবক সমন্বয় নেটওয়ার্ক।",
+    "type": "পাতা (Page)",
+    "url": "/branches/"
+  },
+  {
+    "title": "সিটি কর্পোরেশন কমিটিসমূহ",
+    "summary": "ঢাকা উত্তর/দক্ষিণ, চট্টগ্রাম, রাজশাহী, খুলনা, সিলেট, বরিশাল ও অন্যান্য সিটি কর্পোরেশন অঞ্চল।",
+    "type": "পাতা (Page)",
+    "url": "/city-corporation-committees/"
+  },
+  {
+    "title": "আমাদের ১০ দফা ন্যায্য দাবীসমূহ",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশের মূল লিফলেটের সম্পূর্ণ ১০ দফা ও উপ-দফাসমূহ।",
+    "type": "পাতা (Page)",
+    "url": "/our-advocacy/"
+  },
+  {
+    "title": "সমিতির কার্যক্রমসমূহ",
+    "summary": "মতবিনিময় সভা, সাংস্কৃতিক সন্ধ্যা, প্রবীণ ক্রীড়া উৎসব, স্মারকলিপি ও অধিকার সচেতনতা।",
+    "type": "পাতা (Page)",
+    "url": "/activities/"
+  },
+  {
+    "title": "বার্ষিক পরিকল্পনা ও রেজুলুশন স্লট",
+    "summary": "বছরভিত্তিক সাংগঠনিক কর্মপরিকল্পনা, সাধারণ সভার সিদ্ধান্ত ও রেজুলুশন আর্কাইভ।",
+    "type": "পাতা (Page)",
+    "url": "/annual-plan/"
+  },
+  {
+    "title": "সেবামূলক কাজ / সোশ্যাল ওয়ার্ক / হেলথ কেয়ার প্রোগ্রাম",
+    "summary": "প্রবীণ স্বাস্থ্যসেবা ক্যাম্প, বৃক্ষরোপণ, প্রবীণ পাঠাগার ও ডিজিটাল সাক্ষরতা কার্যক্রম।",
+    "type": "পাতা (Page)",
+    "url": "/social-work/"
+  },
+  {
+    "title": "স্বতন্ত্র মন্ত্রণালয়, ২৭ জুন ও Same Grade Same Pension",
+    "summary": "“পেনশনার ও প্রবীণ কল্যাণ মন্ত্রণালয়”, ২৭ জুন জাতীয় পেনশন দিবস ও ২০২৮ সালের জুলাইয়ের মধ্যে নতুন নীতি।",
+    "type": "পাতা (Page)",
+    "url": "/ministry-proposal/"
+  },
+  {
+    "title": "২৭ জুন: জাতীয় পেনশন দিবস",
+    "summary": "প্রতি বছর ২৭ জুন রাষ্ট্রীয়ভাবে “জাতীয় পেনশন দিবস” পালনের দাবি।",
+    "type": "পাতা (Page)",
+    "url": "/national-pension-day/"
+  },
+  {
+    "title": "মেম্বারদের নামের তালিকা ও প্রোফাইল",
+    "summary": "সাধারণ ও আজীবন সকল অনুমোদিত সদস্যের বিভাগ, জেলা ও ধরনভিত্তিক পূর্ণ তালিকা — যেকোনো নামে ক্লিক করলে প্রোফাইল দেখা যাবে।",
+    "type": "পাতা (Page)",
+    "url": "/members/"
+  },
+  {
+    "title": "সাধারণ সদস্যদের তালিকা (জেলাভিত্তিক)",
+    "summary": "অনলাইন ফর্ম পূরণ করে অনুমোদিত সাধারণ সদস্যদের বিভাগ ও জেলাভিত্তিক পূর্ণ ডিরেক্টরি।",
+    "type": "পাতা (Page)",
+    "url": "/general-members/"
+  },
+  {
+    "title": "মেম্বার বেনিফিট ও ফি (Membership Benefits & Fee)",
+    "summary": "ভর্তি ফি ৫০০/- ও বার্ষিক ফি ১,০০০/- (মোট ১,৫০০/- টাকা) এবং সদস্যদের প্রাপ্য সুবিধাসমূহ।",
+    "type": "পাতা (Page)",
+    "url": "/member-benefits/"
+  },
+  {
+    "title": "সদস্য রেজিস্ট্রেশন ফর্ম (৪ ধাপ)",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশের অফিসিয়াল ৪-ধাপের অনলাইন সদস্য নিবন্ধন ফর্ম।",
+    "type": "পাতা (Page)",
+    "url": "/membership/"
+  },
+  {
+    "title": "সদস্যপদ নির্দেশিকা ও নিয়মাবলি",
+    "summary": "নতুন সদস্য ফর্ম পূরণের পূর্বে প্রয়োজনীয় কাগজপত্র, ফি ও পেমেন্ট নির্দেশনা।",
+    "type": "পাতা (Page)",
+    "url": "/membership-guide/"
+  },
+  {
+    "title": "নিউজ ও গণমাধ্যম প্রতিবেদন (৩টি আলাদা বিভাগ)",
+    "summary": "টিভি নিউজ, নিউজপেপার এবং অনলাইন পোর্টালে প্রকাশিত পেনশনার কল্যাণ সমিতির সংবাদসমূহ।",
+    "type": "পাতা (Page)",
+    "url": "/news/"
+  },
+  {
+    "title": "টিভি নিউজ (TV News)",
+    "summary": "টেলিভিশন চ্যানেলে সম্প্রচারিত পেনশনার কল্যাণ সমিতির সংবাদ প্রতিবেদন, টক-শো ও ভিডিও কভারেজ।",
+    "type": "পাতা (Page)",
+    "url": "/tv-news/"
+  },
+  {
+    "title": "নিউজপেপার (Newspaper)",
+    "summary": "জাতীয় দৈনিক ও আঞ্চলিক প্রিন্ট পত্রিকায় প্রকাশিত পেনশনার কল্যাণ সমিতির প্রতিবেদন ও প্রেস বিজ্ঞপ্তি।",
+    "type": "পাতা (Page)",
+    "url": "/newspaper/"
+  },
+  {
+    "title": "অনলাইন পোর্টাল (Online Portal)",
+    "summary": "দেশের শীর্ষ অনলাইন নিউজ পোর্টাল ও ডিজিটাল গণমাধ্যমে প্রকাশিত পেনশনার কল্যাণ সমিতির প্রতিবেদনসমূহ।",
+    "type": "পাতা (Page)",
+    "url": "/online-portal/"
+  },
+  {
+    "title": "নোটিশ বোর্ড (Notice Board)",
+    "summary": "কেন্দ্রীয় ও জেলা শাখার সব আনুষ্ঠানিক বিজ্ঞপ্তি, সাধারণ সভার নোটিশ ও পরিপত্র।",
+    "type": "পাতা (Page)",
+    "url": "/notices/"
+  },
+  {
+    "title": "ফটো গ্যালারি (Photo Gallery)",
+    "summary": "মতবিনিময় সভা, ফ্রি স্বাস্থ্য ক্যাম্প, পিঠা উৎসব ও প্রবীণ সম্মিলন — প্রতিটি এন্ট্রির জন্য আলাদা পেজ, একাধিক ছবি ও স্বয়ংক্রিয় সাইজ সামঞ্জস্য।",
+    "type": "পাতা (Page)",
+    "url": "/photo-gallery/"
+  },
+  {
+    "title": "কেন্দ্রীয় অডিটোরিয়ামে ১০ দফা দাবি, সংবর্ধনা ও জাতীয় মতবিনিময় সভা",
+    "summary": "অবসরপ্রাপ্ত সামরিক ও বেসামরিক পেনশনারদের মহাসমাবেশ, ফুলেল সংবর্ধনা, মূল মুদ্রিত লিফলেট (লম্বা পোর্ট্রেট ফরম্যাট) এবং আলোচনা সভার মুহূর্তসমূহ।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-auditorium-summit/"
+  },
+  {
+    "title": "সংগীত সন্ধ্যা, স্মৃতিচারণ, পিঠা উৎসব ও প্রীতি সম্মিলন",
+    "summary": "হারমোনিয়াম-গানের আসর, পুরনো ফটো অ্যালবাম দেখে স্মৃতিচারণ, পৌষ পিঠা আপ্যায়ন ও বাগানের আনন্দঘন আড্ডা।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-cultural-pitha-memory/"
+  },
+  {
+    "title": "প্রবীণ ব্যাডমিন্টন, ক্যারম প্রতিযোগিতা ও প্রাতঃভ্রমণ ক্লাব",
+    "summary": "শীতকালীন সকালে ব্যাডমিন্টন খেলা, ইনডোর ক্যারম প্রতিযোগিতা এবং নদীর পাড়ে দলগত প্রাতঃভ্রমণের চমৎকার মুহূর্ত।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-sports-badminton-carrom/"
+  },
+  {
+    "title": "৬৫+ প্রবীণ স্বাস্থ্য ক্যাম্প, ওষুধ ও ডিজিটাল মোবাইল প্রশিক্ষণ",
+    "summary": "বিনামূল্যে রক্তচাপ-ডায়াবেটিস পরীক্ষা, ওষুধ বিতরণ, পিপিও সহায়তা ও স্মার্টফোন-অনলাইন পেনশন কর্মশালা।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-health-digital-camp/"
+  },
+  {
+    "title": "বৃক্ষরোপণ কর্মসূচি, প্রবীণ পাঠাগার ও বই বিনিময় উৎসব",
+    "summary": "সবুজায়নে যৌথ বৃক্ষরোপণ এবং প্রবীণ সদস্যদের পাঠাগারে বই বিনিময় ও নিয়মিত পাঠচক্রের স্থিরচিত্র।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-tree-library-welfare/"
+  },
+  {
+    "title": "প্রবীণ প্রতিনিধিদের গোলটেবিল ও নির্বাহী পরিষদ বৈঠক",
+    "summary": "স্বতন্ত্র “পেনশনার ও প্রবীণ কল্যাণ মন্ত্রণালয়” প্রতিষ্ঠা, ২৭ জুন পেনশন দিবস প্রস্তুতি ও ২০২৭–২০২৮ নির্বাহী পরিকল্পনা।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-secretariat-roundtable/"
+  },
+  {
+    "title": "বার্ষিক পুনর্মিলনী ও বিভাগীয়-জেলা সমন্বয় সম্মেলন",
+    "summary": "ষাটোর্ধ (৬০+) প্রবীণ নাগরিকদের বিশেষ মর্যাদা, প্রতিষ্ঠাতা সম্মাননা ও ৬৪ জেলা প্রতিনিধিদের একত্র সম্মেলন।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-annual-reunion-districts/"
+  },
+  {
+    "title": "২০ বছরের পারিবারিক পেনশন ও দ্বিতীয় জীবনসঙ্গী সুরক্ষা সভা",
+    "summary": "পরিবারের আর্থিক নিরাপত্তা নিশ্চিতে ২০ বছরের পারিবারিক পেনশন ও প্রবীণ দম্পতি কল্যাণ কর্মসূচি।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-family-pension-security/"
+  },
+  {
+    "title": "৩ প্রজন্ম পর্যন্ত পেনশন ও দাপ্তরিক নথিপত্র (পাতা ২)",
+    "summary": "বিশেষ চাহিদাসম্পন্ন নির্ভরশীল সন্তানদের অধিকার ও মূল লিফলেট-পাতা ২ (ভিন্ন অনুপাতের ছবি না কেটে প্রদর্শিত)।",
+    "type": "পাতা (Page)",
+    "url": "/gallery-three-gen-legal-aid/"
+  },
+  {
+    "title": "ভিডিও গ্যালারি (Video Gallery)",
+    "summary": "মতবিনিময় সভা, প্রেস ব্রিফিং ও পেনশন সচেতনতা বিষয়ক ভিডিও সংগ্রহ।",
+    "type": "পাতা (Page)",
+    "url": "/video-gallery/"
+  },
+  {
+    "title": "হোয়াটসঅ্যাপ কমিউনিটি (WhatsApp Community)",
+    "summary": "সদস্যদের পারস্পরিক মতামত বিনিময়, ডিজিটাল সাক্ষরতা ও দ্রুত অফিসিয়াল নোটিশ প্রাপ্তির অফিসিয়াল কমিউনিটি চ্যানেল।",
+    "type": "পাতা (Page)",
+    "url": "/whatsapp-community/"
+  },
+  {
+    "title": "সাধারণ জিজ্ঞাসা (FAQ)",
+    "summary": "সদস্য নিবন্ধন ফর্ম, ফি (১,৫০০/-), ১০ দফা দাবি ও সাংগঠনিক কাঠামো নিয়ে সচরাচর জিজ্ঞাসিত প্রশ্ন।",
+    "type": "পাতা (Page)",
     "url": "/faq/"
   },
   {
-    "title": "Governance & registration",
-    "summary": "Registered non-profit advocacy structure accountable to retired members nationwide.",
-    "type": "Page",
-    "url": "/governance/"
-  },
-  {
-    "title": "Contact & office bearers",
-    "summary": "Reach our central leadership and secretariat for membership, branch coordination, and policy enquiries.",
-    "type": "Page",
+    "title": "যোগাযোগ (Contact)",
+    "summary": "পেনশনার কল্যাণ সমিতি, বাংলাদেশের কেন্দ্রীয় দপ্তর ও দায়িত্বশীলদের যোগাযোগ।",
+    "type": "পাতা (Page)",
     "url": "/contact/"
   },
   {
-    "title": "Privacy policy & data protection notice",
-    "summary": "Member data protection commitments aligned with the laws of Bangladesh and transparent association governance.",
-    "type": "Page",
+    "title": "গোপনীয়তা নীতি (Privacy Policy · বাংলাদেশ আইন অনুযায়ী)",
+    "summary": "ব্যক্তিগত তথ্য, NID, PPO/ePPO ও পেমেন্ট নথি সুরক্ষায় বাংলাদেশের আইন অনুযায়ী আমাদের অঙ্গীকার।",
+    "type": "পাতা (Page)",
     "url": "/privacy/"
   },
   {
-    "title": "Terms & conditions of use",
-    "summary": "Governing rules for using pensionerkallyansamiti.org, membership requests, and association publications under Bangladesh law.",
-    "type": "Page",
+    "title": "শর্তাবলি (Terms & Conditions · বাংলাদেশ আইন অনুযায়ী)",
+    "summary": "pensionerkallyansamiti.org ওয়েবসাইট, সদস্য নিবন্ধন ফর্ম ও প্রকাশনা ব্যবহারের শর্তাবলি।",
+    "type": "পাতা (Page)",
     "url": "/terms/"
   },
   {
-    "title": "Campaign briefing: Returning the deducted 50% gratuity",
-    "summary": "Why Point 01 of our 10-point charter calls for returning the withheld 50% gratuity or adding an equivalent pension increment.",
-    "type": "News & Notice",
+    "title": "বৃক্ষরোপণ, প্রবীণ পাঠাগার ও ডিজিটাল সাক্ষরতা কর্মসূচি সম্পন্ন",
+    "summary": "সবুজায়নে বৃক্ষরোপণ, পাঠাগার বই বিনিময় এবং প্রবীণদের স্মার্টফোন প্রশিক্ষণ অনুষ্ঠিত।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/tree-planting-library-social-drive/"
+  },
+  {
+    "title": "সাংস্কৃতিক সংগীত সন্ধ্যা, ব্যাডমিন্টন ও ক্যারম ক্লাবের আনন্দ আয়োজন",
+    "summary": "প্রবীণ সদস্যদের মানসিক প্রশান্তিতে গান, স্মৃতিচারণ, পিঠা উৎসব ও প্রীতি ক্রীড়া প্রতিযোগিতা।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/cultural-sports-fellowship-2026/"
+  },
+  {
+    "title": "৬৫+ প্রবীণদের ফ্রি স্বাস্থ্য পরীক্ষা ও ডিজিটাল পেনশন সহায়তা ক্যাম্প",
+    "summary": "বিনামূল্যে রক্তচাপ-ডায়াবেটিস পরীক্ষা, ওষুধ বিতরণ ও ePPO কাগজপত্র যাচাই সেবা।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/digital-pension-health-camp-2026/"
+  },
+  {
+    "title": "টিভি প্রতিবেদন: কেন্দ্রীয় অডিটোরিয়ামে ১০ দফা দাবি ও সংবর্ধনা অনুষ্ঠান",
+    "summary": "জাতীয় টেলিভিশন চ্যানেলে সম্প্রচারিত প্রবীণ মহাসমাবেশ ও ৫০% আনুতোষিক দাবির বিশেষ প্রতিবেদন।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/tv-report-national-auditorium/"
+  },
+  {
+    "title": "টেলিভিশন টক-শো: জুলাই ২০২৮ “Same Grade Same Pension” ও স্বতন্ত্র মন্ত্রণালয়",
+    "summary": "সামরিক ও বেসামরিক পেনশনারদের সমগ্রেড পেনশন নীতি নিয়ে বিশেষ সম্প্রচার আলোচনা।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/tv-talkshow-pension-parity-2028/"
+  },
+  {
+    "title": "টেলিভিশন সংবাদ: ৬৫+ প্রবীণদের ১৫,০০০/- চিকিৎসা ভাতা ও রেশন সুবিধা দাবি",
+    "summary": "বয়োজ্যেষ্ঠ পেনশনারদের মানবিক মর্যাদা ও স্বাস্থ্য সুরক্ষা নিয়ে সম্প্রচারিত সংবাদ প্রতিবেদন।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/tv-briefing-medical-allowance-65/"
+  },
+  {
+    "title": "দৈনিক পত্রিকার প্রতিবেদন: পেনশনবিধি-১৯৯৪ পুনরায় চালু ও ৩৫০/- আনুতোষিক",
+    "summary": "জাতীয় দৈনিকে প্রকাশিত অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের ন্যায্য আনুতোষিক হার সংক্রান্ত প্রতিবেদন।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/newspaper-editorial-pension-1994/"
+  },
+  {
+    "title": "প্রেস বিজ্ঞপ্তি: সর্বনিম্ন মাসিক পেনশন ২০,০০০/- ও ২০ বছর পারিবারিক পেনশন",
+    "summary": "মুদ্রিত পত্রিকায় প্রকাশিত কেন্দ্রীয় কমিটির আনুষ্ঠানিক দাবি ও জীবনযাত্রার ব্যয় সমীক্ষা।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/newspaper-press-release-min-20000/"
+  },
+  {
+    "title": "কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও পেনশনবিধি সংশোধনের দাবি",
+    "summary": "১০ দফা দাবির ১নং দফায় ৫০% আনুতোষিক ফেরৎ বা সমপরিমাণ বৃদ্ধি ও ১০ বছরে পেনশন পুনর্বহালের আহ্বান।",
+    "type": "সংবাদ ও নোটিশ",
     "url": "/updates/gratuity-return-briefing/"
   },
   {
-    "title": "Why Tk 350 commutation and Tk 20,000 minimum pension are essential",
-    "summary": "Economic rationale behind updating the Tk 230 commutation multiplier and setting a humane Tk 20,000 pension floor.",
-    "type": "News & Notice",
-    "url": "/updates/commutation-and-minimum-pension/"
+    "title": "জুলাই ২০২৮-এর মধ্যে “Same Grade Same Pension” চালুর দাবি",
+    "summary": "সামরিক ও বেসামরিক সর্বক্ষেত্রে সমগ্রেড সমপেনশন নীতি এবং স্বতন্ত্র মন্ত্রণালয় প্রতিষ্ঠার যৌক্তিকতা।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/same-grade-same-pension-2028/"
   },
   {
-    "title": "Expanding medical allowance to Tk 15,000 for seniors aged 65+",
-    "summary": "Highlighting healthcare vulnerability in later life and our call for comprehensive medical and burial assistance.",
-    "type": "News & Notice",
+    "title": "৬৫+ বয়সের পেনশনারদের চিকিৎসা ভাতা ১৫,০০০/- করার দাবি",
+    "summary": "জটিল রোগের প্রিমিয়াম ভাতা ও মৃত্যুজনিত দাফন সহায়তা পরিশোধে সমিতির অবস্থান।",
+    "type": "সংবাদ ও নোটিশ",
     "url": "/updates/senior-medical-support-drive/"
   },
   {
-    "title": "Protecting families with a 20-year pension guarantee",
-    "summary": "How Point 06, Point 07, and Point 09 safeguard surviving spouses and differently-abled dependents.",
-    "type": "News & Notice",
-    "url": "/updates/family-pension-20-year-security/"
+    "title": "বিজ্ঞপ্তি: ৪-ধাপের অনলাইন সদস্য নিবন্ধন ফর্ম চালু",
+    "summary": "দেশের সকল জেলার অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের জন্য অনলাইন সদস্য ফর্ম ও ফি কাঠামো প্রকাশিত।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/notice-registration-open/"
   },
   {
-    "title": "Preparing for 27 June: Our call for National Pension Day",
-    "summary": "Mobilising divisional branches around 27 June observance and a Dedicated Ministry for Pensioners & Senior Citizens.",
-    "type": "News & Notice",
-    "url": "/updates/national-pension-day-june-27/"
+    "title": "বিজ্ঞপ্তি: প্রতি বছর ২৭ জুন “জাতীয় পেনশন দিবস” পালন",
+    "summary": "৬৪ জেলা ও সিটি কর্পোরেশন কমিটির প্রস্তুতি ও আলোচনা সভার নির্দেশনা।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/notice-june-27-pension-day/"
   },
   {
-    "title": "Consultative forum on reinstating Pension Rules 1994",
-    "summary": "Retired administrators and legal advisors examine steps to restore voluntary 50% or 100% commutation choice.",
-    "type": "News & Notice",
-    "url": "/updates/pension-rules-1994-forum/"
+    "title": "বিজ্ঞপ্তি: ২০২৭–২০২৮ নির্বাহী কমিটি ও বার্ষিক পরিকল্পনা",
+    "summary": "কেন্দ্রীয় ও উপদেষ্টা কমিটির সমন্বয় এবং বার্ষিক রেজুলুশন স্লট হালনাগাদ প্রসঙ্গে।",
+    "type": "সংবাদ ও নোটিশ",
+    "url": "/updates/notice-annual-resolutions/"
   },
   {
-    "title": "Official release: 10-point charter & Bengali leaflet archive",
-    "summary": "The full translated 10-point charter and high-resolution original Bengali leaflet are now published for member review.",
-    "type": "News & Notice",
-    "url": "/updates/notice-ten-point-charter/"
-  },
-  {
-    "title": "Notice: Online 3-step membership expression of interest preview",
-    "summary": "Prospective members across all 64 districts can test the interactive membership workflow while rules are finalised.",
-    "type": "News & Notice",
-    "url": "/updates/notice-membership-demo/"
-  },
-  {
-    "title": "Updated central secretariat contact numbers published",
-    "summary": "Direct mobile contacts for the President, General Secretary, Organising, Finance, and Publicity Secretaries.",
-    "type": "News & Notice",
-    "url": "/updates/notice-office-bearers/"
-  },
-  {
-    "title": "Call for divisional & district volunteer coordinators",
-    "summary": "Inviting retired colleagues in all eight divisions to help establish local member support desks.",
-    "type": "News & Notice",
-    "url": "/updates/notice-divisional-coordinators/"
-  },
-  {
-    "title": "Draft memorandum on Senior Citizen Special Honour (Age 60+)",
-    "summary": "Preparing submissions for rail, bus, and priority hospital privileges for pensioners aged 60 and above.",
-    "type": "News & Notice",
-    "url": "/updates/notice-senior-privilege-memorandum/"
-  },
-  {
-    "title": "President — Lt. Cdr. S.M. Monirul Islam (Retd., BN)",
-    "summary": "Leads national policy dialogue, presides over executive assemblies, and represents the association across Bangladesh.",
-    "type": "Profile",
+    "title": "সভাপতি — লেঃ কমান্ডার এসএম মনিরুল ইসলাম (অব: বি এন)",
+    "summary": "কেন্দ্রীয় নীতিনির্ধারণ, নির্বাহী পরিষদের সভাপতিত্ব ও জাতীয় প্রতিনিধিত্ব। মোবাইল: 01316-XXXXXX",
+    "type": "প্রোফাইল",
     "url": "/profile/president/"
   },
   {
-    "title": "General Secretary — Engr. M.H. Rashid",
-    "summary": "Coordinates secretariat operations, official circulars, inter-agency correspondence, and national member communication.",
-    "type": "Profile",
+    "title": "সাধারণ সম্পাদক — প্রকৌশলী এমএইচ রশিদ",
+    "summary": "কেন্দ্রীয় দপ্তর পরিচালনা, পরিপত্র ও সদস্য যোগাযোগ সমন্বয়। মোবাইল: 01711-XXXXXX",
+    "type": "প্রোফাইল",
     "url": "/profile/general-secretary/"
   },
   {
-    "title": "Organising Secretary",
-    "summary": "Builds and coordinates district and divisional chapters across all 64 districts and leads volunteer outreach.",
-    "type": "Profile",
+    "title": "সাংগঠনিক সম্পাদক",
+    "summary": "৬৪ জেলা, বিভাগীয় ও সিটি কর্পোরেশন কমিটি সমন্বয় ও সদস্য সংগ্রহ। মোবাইল: 01718-XXXXXX",
+    "type": "প্রোফাইল",
     "url": "/profile/organising-secretary/"
   },
   {
-    "title": "Finance Secretary",
-    "summary": "Oversees membership accounts, transparent budgeting, and welfare fund stewardship for association activities.",
-    "type": "Profile",
+    "title": "অর্থ সম্পাদক",
+    "summary": "সদস্য ফি হিসাব, বাজেট স্বচ্ছতা ও কল্যাণ তহবিল তত্ত্বাবধান। মোবাইল: 01711-XXXXXX",
+    "type": "প্রোফাইল",
     "url": "/profile/finance-secretary/"
   },
   {
-    "title": "Publicity & Publication Secretary",
-    "summary": "Manages official leaflets, website notices, policy briefings, and press outreach for the 10-point charter.",
-    "type": "Profile",
+    "title": "প্রচার ও প্রকাশনা সম্পাদক",
+    "summary": "লিফলেট, ওয়েবসাইট বিজ্ঞপ্তি ও গণমাধ্যম যোগাযোগ। মোবাইল: 01307-XXXXXX",
+    "type": "প্রোফাইল",
     "url": "/profile/publicity-secretary/"
   },
   {
-    "title": "Senior & Family Welfare Coordinator",
-    "summary": "Supports senior members aged 65+ and family pension households with advisory clinics and community care.",
-    "type": "Profile",
+    "title": "প্রবীণ ও পারিবারিক কল্যাণ সমন্বয়ক",
+    "summary": "৬৫+ প্রবীণ সদস্যদের স্বাস্থ্যসেবা ও পারিবারিক পেনশন পরামর্শ ডেস্ক।",
+    "type": "প্রোফাইল",
     "url": "/profile/senior-welfare-coordinator/"
   },
   {
     "title": "Engr. Md. Mahbubur Rahman",
-    "summary": "Life Member (আজীবন সদস্য) · Dhaka · Retired Chief Engineer, LGED (2018)",
-    "type": "Profile",
+    "summary": "আজীবন সদস্য · মিরপুর-১০, ঢাকা · স্থানীয় সরকার প্রকৌশল অধিদপ্তর (LGED)",
+    "type": "প্রোফাইল",
     "url": "/profile/member-mahbubur-rahman/"
   },
   {
     "title": "Mrs. Shamsun Nahar Begum",
-    "summary": "Life Member (আজীবন সদস্য) · Chattogram · Retired Principal, Govt. High School (2020)",
-    "type": "Profile",
+    "summary": "আজীবন সদস্য · খুলশী, চট্টগ্রাম · মাধ্যমিক ও উচ্চশিক্ষা অধিদপ্তর",
+    "type": "প্রোফাইল",
     "url": "/profile/member-shamsun-nahar/"
   },
   {
     "title": "Dr. A.K.M. Anwar Hossain",
-    "summary": "General Member (সাধারণ সদস্য) · Rajshahi · Retired Senior Medical Officer (2017)",
-    "type": "Profile",
+    "summary": "সাধারণ সদস্য · উপশহর, রাজশাহী · স্বাস্থ্য অধিদপ্তর",
+    "type": "প্রোফাইল",
     "url": "/profile/member-dr-anwar-hossain/"
   },
   {
     "title": "Mrs. Firoza Khatun",
-    "summary": "General Member (সাধারণ সদস্য) · Khulna · Family Pension Recipient (2019)",
-    "type": "Profile",
+    "summary": "সাধারণ সদস্য · খালিশপুর, খুলনা · বাংলাদেশ রেলওয়ে",
+    "type": "প্রোফাইল",
     "url": "/profile/member-firoza-khatun/"
   },
   {
     "title": "Md. Nurul Islam Chowdhury",
-    "summary": "Life Member (আজীবন সদস্য) · Sylhet · Retired Deputy Controller of Accounts (2016)",
-    "type": "Profile",
+    "summary": "আজীবন সদস্য · জিন্দাবাজার, সিলেট · মহাহিসাব নিরীক্ষক ও নিয়ন্ত্রক কার্যালয়",
+    "type": "প্রোফাইল",
     "url": "/profile/member-nurul-islam/"
   },
   {
     "title": "Mrs. Rehana Akter Banu",
-    "summary": "Life Member (আজীবন সদস্য) · Barishal · Retired Senior Agriculture Officer (2021)",
-    "type": "Profile",
-    "url": "/profile/member-habibur-rahman/"
+    "summary": "আজীবন সদস্য · বাংলাবাজার, বরিশাল · কৃষি সম্প্রসারণ অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-rehana-akter/"
+  },
+  {
+    "title": "Md. Abdul Majid Talukder",
+    "summary": "সাধারণ সদস্য · উত্তরা সেক্টর-১১, ঢাকা · বাংলাদেশ ডাক বিভাগ",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-abdul-majid-dhaka/"
+  },
+  {
+    "title": "Mrs. Salma Begum",
+    "summary": "সাধারণ সদস্য · জয়দেবপুর, গাজীপুর · প্রাথমিক শিক্ষা অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-salma-begum-gazipur/"
+  },
+  {
+    "title": "Sgt. (Retd.) Md. Rafiqul Islam",
+    "summary": "সাধারণ সদস্য · আকুরটাকুর পাড়া, টাঙ্গাইল · বাংলাদেশ বিমান বাহিনী (অব.)",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-rafiqul-islam-tangail/"
+  },
+  {
+    "title": "Md. Mosharraf Hossain",
+    "summary": "সাধারণ সদস্য · চাষাঢ়া, নারায়ণগঞ্জ · সড়ক ও জনপথ অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-mosharraf-narayanganj/"
+  },
+  {
+    "title": "Mrs. Hosne Ara Begum",
+    "summary": "সাধারণ সদস্য · কান্দিরপাড়, কুমিল্লা · সরকারি কলেজ শিক্ষা ক্যাডার",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-hosne-ara-cumilla/"
+  },
+  {
+    "title": "WO (Retd.) Md. Zakir Hossain Bhuiyan",
+    "summary": "সাধারণ সদস্য · রেসকোর্স, কুমিল্লা · বাংলাদেশ সেনাবাহিনী (অব.)",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-zakir-cumilla/"
+  },
+  {
+    "title": "Md. Delwar Hossain Patwary",
+    "summary": "সাধারণ সদস্য · মাইজদী কোর্ট, নোয়াখালী · বাংলাদেশ পানি উন্নয়ন বোর্ড",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-delwar-noakhali/"
+  },
+  {
+    "title": "Mrs. Nasreen Sultana",
+    "summary": "সাধারণ সদস্য · আগ্রাবাদ, চট্টগ্রাম · হিসাবরক্ষণ ও কোষাগার অফিস",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-nasreen-chattogram/"
+  },
+  {
+    "title": "Md. Lutfor Rahman",
+    "summary": "সাধারণ সদস্য · সাতমাথা, বগুড়া · সমাজসেবা অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-lutfor-bogura/"
+  },
+  {
+    "title": "Md. Shafiqul Alam",
+    "summary": "সাধারণ সদস্য · কাচারীপাড়া, পাবনা · ভূমি প্রশাসন ও জরিপ বিভাগ",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-shafiqul-pabna/"
+  },
+  {
+    "title": "CPO (Retd.) Md. Harun-or-Rashid",
+    "summary": "সাধারণ সদস্য · আরএন রোড, যশোর · বাংলাদেশ নৌবাহিনী (অব.)",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-harun-jashore/"
+  },
+  {
+    "title": "Md. Aminul Haque",
+    "summary": "সাধারণ সদস্য · ধাপ এলাকা, রংপুর · সমবায় অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-aminul-rangpur/"
+  },
+  {
+    "title": "Md. Khairul Anam",
+    "summary": "সাধারণ সদস্য · বালুবাড়ি, দিনাজপুর · খাদ্য অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-khairul-dinajpur/"
+  },
+  {
+    "title": "Mrs. Monowara Begum",
+    "summary": "সাধারণ সদস্য · চরপাড়া, ময়মনসিংহ · নার্সিং ও মিডওয়াইফারি অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-monowara-mymensingh/"
+  },
+  {
+    "title": "Begum Tahmina Akhter",
+    "summary": "আজীবন সদস্য · ধানমন্ডি-৭, ঢাকা · জাতীয় রাজস্ব বোর্ড (অব.)",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-tahmina-dhaka/"
+  },
+  {
+    "title": "Lt. Col. (Retd.) A.S.M. Mustafiz",
+    "summary": "আজীবন সদস্য · কলাতলী রোড, কক্সবাজার · বাংলাদেশ সেনাবাহিনী (অব.)",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-mustafiz-coxsbazar/"
+  },
+  {
+    "title": "Md. Azizul Islam",
+    "summary": "আজীবন সদস্য · মজমপুর, কুষ্টিয়া · গণপূর্ত অধিদপ্তর",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-azizul-kushtia/"
+  },
+  {
+    "title": "Sqn. Ldr. (Retd.) Kazi Shamim",
+    "summary": "আজীবন সদস্য · উপশহর বি-ব্লক, সিলেট · বাংলাদেশ বিমান বাহিনী (অব.)",
+    "type": "প্রোফাইল",
+    "url": "/profile/member-shamim-sylhet/"
   }
 ]

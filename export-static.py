@@ -27,6 +27,9 @@ routes = [
     '/',
     '/updates/category/news/',
     '/updates/category/notices/',
+    '/updates/category/tv-news/',
+    '/updates/category/newspaper/',
+    '/updates/category/online-portal/',
     '/member-group/committee/',
     '/member-group/member/',
 ]
@@ -159,7 +162,7 @@ while queue:
 theme_assets_src = ROOT / 'theme/pensioner-kallyan/assets'
 theme_assets_dst = DIST / 'wp-content/themes/pensioner-kallyan/assets'
 theme_assets_dst.mkdir(parents=True, exist_ok=True)
-for fname in ['og-logo.jpg', 'favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'digital-kutum-logo.png']:
+for fname in ['og-logo.jpg', 'favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'digital-kutum-logo.png', 'leaflet-official.pdf', 'search-index.json']:
     fsrc = theme_assets_src / fname
     if fsrc.is_file():
         shutil.copyfile(fsrc, theme_assets_dst / fname)

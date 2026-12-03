@@ -5,8 +5,8 @@
  * Categories: pks-sections, banner
  */
 ?>
-<!-- wp:cover {"dimRatio":100,"customGradient":"linear-gradient(90deg, rgba(0,37,58,0.95) 0%, rgba(0,37,58,0.82) 48%, rgba(0,37,58,0.34) 100%)","align":"full","className":"subpage-cover","layout":{"type":"constrained"}} -->
-<div class="wp-block-cover alignfull subpage-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(90deg, rgba(0,37,58,0.95) 0%, rgba(0,37,58,0.82) 48%, rgba(0,37,58,0.34) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"align":"wide","className":"subpage-cover-content","layout":{"type":"constrained"}} -->
+<!-- wp:cover {"dimRatio":100,"customGradient":"linear-gradient(102deg, rgba(6,50,34,0.88) 0%, rgba(11,72,48,0.68) 44%, rgba(14,92,60,0.28) 76%, rgba(6,40,26,0.16) 100%)","align":"full","className":"subpage-cover","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover alignfull subpage-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(102deg, rgba(6,50,34,0.88) 0%, rgba(11,72,48,0.68) 44%, rgba(14,92,60,0.28) 76%, rgba(6,40,26,0.16) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"align":"wide","className":"subpage-cover-content","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignwide subpage-cover-content"><!-- wp:paragraph {"className":"eyebrow"} -->
 <p class="eyebrow">SECTION LABEL</p>
 <!-- /wp:paragraph -->

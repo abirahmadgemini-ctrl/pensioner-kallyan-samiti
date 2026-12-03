@@ -10,16 +10,16 @@
     },
     "color": {
       "palette": [
-        { "name": "Deep Navy", "slug": "deep", "color": "#00253A" },
-        { "name": "Mid Navy", "slug": "navy", "color": "#0B3B59" },
-        { "name": "Sky Blue", "slug": "sky", "color": "#96D8EB" },
-        { "name": "Ice Blue", "slug": "ice", "color": "#D2E5EB" },
-        { "name": "Mist Gray", "slug": "mist", "color": "#E5E9EA" },
-        { "name": "Soft Surface", "slug": "cream", "color": "#F4F7F9" },
-        { "name": "Mint Alias", "slug": "mint", "color": "#D2E5EB" },
-        { "name": "Ink", "slug": "ink", "color": "#1E2730" },
-        { "name": "Muted Slate", "slug": "muted", "color": "#4F5D6B" },
-        { "name": "Border Line", "slug": "line", "color": "#CBD8E0" },
+        { "name": "Deep Green", "slug": "deep", "color": "#0B4229" },
+        { "name": "Primary Green", "slug": "navy", "color": "#126E4B" },
+        { "name": "Sage Mint", "slug": "sky", "color": "#DDF0E6" },
+        { "name": "Soft Ice Mint", "slug": "ice", "color": "#EDF7F1" },
+        { "name": "Mist Gray", "slug": "mist", "color": "#E6ECE9" },
+        { "name": "Warm Cream", "slug": "cream", "color": "#FAF7F2" },
+        { "name": "Mint Alias", "slug": "mint", "color": "#DDF0E6" },
+        { "name": "Ink", "slug": "ink", "color": "#18221D" },
+        { "name": "Muted Slate", "slug": "muted", "color": "#4B5851" },
+        { "name": "Border Line", "slug": "line", "color": "#C7D6CE" },
         { "name": "White", "slug": "white", "color": "#FFFFFF" },
         { "name": "Association Green", "slug": "green", "color": "#126E4B" },
         { "name": "Association Red", "slug": "accent", "color": "#C8283C" }
@@ -31,7 +31,7 @@
         {
           "name": "Geometric Sans",
           "slug": "sans",
-          "fontFamily": "'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif"
+          "fontFamily": "'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif"
         },
         {
           "name": "Editorial Serif",

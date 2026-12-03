@@ -47,7 +47,7 @@ for entry in data:
     path = '/' if entry['slug'] == 'home' else '/' + prefixes[entry['kind']] + entry['slug'] + '/'
     document = read(path).decode('utf-8')
     assert 'There has been a critical error' not in document, path
-    expected = 'dignity' if path == '/' else entry['title'].replace('&', '&amp;')
+    expected = 'আনুতোষিক' if path == '/' else entry['title'].replace('&', '&amp;')
     assert expected in document, f'Missing expected text on {path}'
     if entry['kind'] == 'page' and entry['slug'] != 'home':
         assert 'subpage-cover' in document, f'Missing subpage-cover on {path}'
@@ -56,9 +56,11 @@ for entry in data:
     if entry['slug'] == 'our-advocacy':
         assert len(re.findall(r'class="[^"]*type-pks_demand', document)) == 10, path
     if entry['slug'] == 'committee':
-        assert 'Lt. Cdr. S.M. Monirul Islam' in document, path
+        assert 'এসএম মনিরুল ইসলাম' in document, path
     if entry['slug'] == 'members':
-        assert 'Engr. Md. Mahbubur Rahman' in document, path
+        assert 'pks-member-table' in document and 'Engr. Md. Mahbubur Rahman' in document, path
+    if entry['slug'] == 'general-members':
+        assert 'pks-member-table' in document and 'সকল জেলা (৬৪ জেলা)' in document and 'data-pks-district-search' in document, path
     checked += 1
 
 print(f'{checked} published pages, demands, posts, committee & member profiles verified (HTTP 200 & subpage covers).')
@@ -66,15 +68,19 @@ print(f'{checked} published pages, demands, posts, committee & member profiles v
 homepage = read('/').decode('utf-8')
 for marker in [
     'pks-hero-slider',
-    'Return the deducted 50% of gratuity',
-    'Featured news',
-    'Frequently asked questions',
-    'Our 10-point charter',
-    'Latest official notices',
+    'pks-hero-form-card',
+    'আমাদের ১০ দফা ন্যায্য দাবীসমূহ',
+    'নির্বাহী কমিটির নামের তালিকা',
+    'সচরাচর জিজ্ঞাসিত প্রশ্ন',
+    'সর্বশেষ সংবাদ ও মিডিয়া (News)',
+    'নোটিশ বোর্ড (Notice Board)',
+    'আরও ছবি ও সকল অ্যালবাম দেখুন',
     'Primary menu',
     'footer-bottom',
 ]:
     assert marker in homepage, marker
+assert 'সাধারণ সদস্যদের জেলাভিত্তিক তালিকা (পৃষ্ঠা' not in homepage
+assert 'সর্বশেষ সংবাদ ও নোটিশ বোর্ড' not in homepage, 'Combined News/Notice heading should be split'
 print('All homepage sections, hero slider, navigation, and two-tier footer rendered.')
 
 images = set(re.findall(r'src="(' + re.escape(base.rstrip('/')) + r'/wp-content/uploads/[^"]+\.jpg)"', homepage))
@@ -84,7 +90,7 @@ for url in images:
 
 for admin in [
     '/wp-admin/site-editor.php',
-    '/wp-admin/options-general.php?page=pks-membership',
+    '/wp-admin/tools.php?page=pks-demo',
     '/wp-admin/edit.php?post_type=pks_profile&page=pks-membership-requests',
 ]:
     contents = read(admin).decode('utf-8')

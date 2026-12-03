@@ -3,82 +3,202 @@ defined( 'ABSPATH' ) || exit;
 
 function pks_membership_text() {
     $default = array(
-        'eyebrow'    => 'ONLINE MEMBERSHIP APPLICATION',
-        'heading'    => 'Become a member of Pensioners Welfare Association',
-        'demo'       => 'Submit your application for committee review. Once approved in the WordPress backend, your public member profile appears automatically in the Member Profiles directory. Mobile number & email stay private for verification.',
-        'contact'    => '1. Personal & Contact Details',
-        'name_en'    => 'Full name (English)',
-        'name_bn'    => 'Full name in Bengali (বাংলা নাম - ঐচ্ছিক)',
-        'mobile'     => 'Mobile number (Bangladesh)',
-        'email'      => 'Email address (optional)',
-        'district'   => 'District of residence',
-        'photo'      => 'Profile photo (optional, JPG/PNG up to 2 MB)',
-        'pension'    => '2. Pension & Public Profile Details',
-        'applicant'  => 'Pensioner / applicant category',
-        'applicants' => "Retired government / autonomous employee\nFamily pension recipient (spouse / heir)\nRetired corporate / private sector pensioner\nProspective retiree / guidance seeker",
-        'employer'   => 'Former ministry, department, or organisation',
-        'year'       => 'Year of retirement (optional)',
-        'category'   => 'Membership tier',
-        'categories' => "General Member (সাধারণ সদস্য)\nLife Member (আজীবন সদস্য)\nRequest Guidance First (পরামর্শ চাই)",
-        'bio'        => 'Brief public introduction (optional)',
-        'choice'     => 'Select an option...',
-        'review'     => '3. Review & Submit',
-        'consent'    => 'I confirm these details are accurate and consent to displaying my public profile (name, district, former department, tier, and photo) in the Member Directory upon admin approval. My phone and email remain private.',
-        'previous'   => '← Back',
-        'continue'   => 'Continue →',
-        'submit'     => 'Submit Membership Application',
-        'complete'   => 'Application received! Your membership request is now pending admin review.',
+        'eyebrow'      => 'অনলাইন সদস্য নিবন্ধন ফর্ম · OFFICIAL FORM',
+        'heading'      => 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — সদস্য নিবন্ধন ফর্ম',
+        'demo'         => 'ধৈর্যসহকারে প্রতিটি ধাপ সঠিক ও পূর্ণাঙ্গ তথ্যের মাধ্যমে পূরণ করুন। জমাকৃত আবেদন অ্যাডমিন যাচাই ও অনুমোদনের পর আপনার সদস্য নম্বরসহ পাবলিক প্রোফাইল প্রকাশিত হবে। NID, PPO/ePPO, মোবাইল ও পেমেন্ট তথ্য শুধুমাত্র অভ্যন্তরীণ অ্যাডমিন যাচাইয়ের জন্য সংরক্ষিত থাকবে।',
+        'step1'        => '১. ব্যক্তিগত তথ্য',
+        'step2'        => '২. চাকরিসংক্রান্ত তথ্য',
+        'step3'        => '৩. সমিতি সংক্রান্ত তথ্য',
+        'step4'        => '৪. তথ্য প্রদানের ঘোষণা',
+        'previous'     => '← পূর্ববর্তী ধাপ',
+        'continue'     => 'পরবর্তী ধাপ →',
+        'submit'       => 'আবেদন জমা দিন (Submit)',
+        'complete'     => 'আপনার সদস্য আবেদন সফলভাবে গৃহীত হয়েছে! অ্যাডমিন পর্যালোচনার পর সদস্য তালিকা ও প্রোফাইলে যুক্ত হবে।',
     );
     return array_merge( $default, (array) get_option( 'pks_membership_text', array() ) );
 }
 
-add_action( 'admin_init', function () {
-    register_setting( 'pks_membership', 'pks_membership_text', array(
-        'type'              => 'array',
-        'sanitize_callback' => function ( $values ) {
-            $saved = array();
-            foreach ( array_keys( pks_membership_text() ) as $key ) {
-                if ( isset( $values[ $key ] ) && is_string( $values[ $key ] ) && trim( $values[ $key ] ) !== '' ) {
-                    $saved[ $key ] = sanitize_textarea_field( $values[ $key ] );
-                }
+function pks_build_public_profile_blocks( $info ) {
+    $rows = array();
+    if ( ! empty( $info['member_no'] ) ) {
+        $rows[] = '<li><strong>সদস্যপদ নম্বর (Member ID):</strong> ' . esc_html( $info['member_no'] ) . '</li>';
+    }
+    if ( ! empty( $info['name_bn'] ) ) {
+        $rows[] = '<li><strong>সদস্যের নাম (বাংলা):</strong> ' . esc_html( $info['name_bn'] ) . '</li>';
+    }
+    if ( ! empty( $info['name_en'] ) ) {
+        $rows[] = '<li><strong>Full Name (English):</strong> ' . esc_html( $info['name_en'] ) . '</li>';
+    }
+    if ( ! empty( $info['dob'] ) ) {
+        $rows[] = '<li><strong>জন্মতারিখ (Date of Birth):</strong> ' . esc_html( $info['dob'] ) . '</li>';
+    }
+    if ( ! empty( $info['present_addr'] ) ) {
+        $rows[] = '<li><strong>বর্তমান ঠিকানা (Present Address):</strong> ' . esc_html( $info['present_addr'] ) . '</li>';
+    }
+    if ( ! empty( $info['service_type'] ) ) {
+        $rows[] = '<li><strong>চাকরির ধরন (Type of Service):</strong> ' . esc_html( $info['service_type'] ) . '</li>';
+    }
+    if ( ! empty( $info['employer'] ) ) {
+        $rows[] = '<li><strong>অবসরকালীন দপ্তর (Office at Retirement):</strong> ' . esc_html( $info['employer'] ) . '</li>';
+    }
+    if ( ! empty( $info['tier'] ) ) {
+        $rows[] = '<li><strong>সংগঠনে সদস্যপদ (Membership / Role):</strong> ' . esc_html( $info['tier'] ) . '</li>';
+    }
+
+    $bio_text = ! empty( $info['bio'] )
+        ? $info['bio']
+        : sprintf(
+            '%s — পেনশনার কল্যাণ সমিতি, বাংলাদেশ-এর অনুমোদিত সদস্য (%s)।',
+            ! empty( $info['name_bn'] ) ? $info['name_bn'] : ( ! empty( $info['name_en'] ) ? $info['name_en'] : 'সদস্য' ),
+            ! empty( $info['tier'] ) ? $info['tier'] : 'সাধারণ সদস্য'
+        );
+
+    $html  = "<!-- wp:paragraph {\"className\":\"eyebrow\"} -->\n<p class=\"eyebrow\">অনুমোদিত সদস্য প্রোফাইল · VERIFIED MEMBER PROFILE</p>\n<!-- /wp:paragraph -->\n";
+    $html .= "<!-- wp:paragraph -->\n<p>" . esc_html( $bio_text ) . "</p>\n<!-- /wp:paragraph -->\n";
+    $html .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">সদস্য পরিচিতি ও পাবলিক তথ্য</h2>\n<!-- /wp:heading -->\n";
+    $html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', $rows ) . "</ul>\n<!-- /wp:list -->\n";
+    $html .= "<!-- wp:paragraph -->\n<p><em>নোট: ব্যক্তিগত NID, PPO/ePPO নম্বর, মোবাইল, ইমেইল, রক্তের গ্রুপ, স্থায়ী ঠিকানা, উত্তরাধিকারী, পেমেন্ট তথ্য ও স্বাক্ষর প্রাইভেসি নীতিমালা অনুযায়ী গোপন রাখা হয়েছে।</em></p>\n<!-- /wp:paragraph -->\n";
+    $html .= "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/members/\">← সদস্য তালিকায় ফিরুন</a></div><!-- /wp:button --></div>\n<!-- /wp:buttons -->";
+    return $html;
+}
+
+function pks_generate_next_member_no() {
+    global $wpdb;
+    $year   = '2026';
+    $prefix = 'PKS-' . $year . '-';
+    $max    = (int) get_option( 'pks_member_seq', 0 );
+
+    $existing_nos = $wpdb->get_col(
+        $wpdb->prepare(
+            "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value LIKE %s",
+            '_pks_member_no',
+            $wpdb->esc_like( $prefix ) . '%'
+        )
+    );
+    foreach ( (array) $existing_nos as $val ) {
+        if ( preg_match( '/^PKS-\d{4}-(\d+)$/', (string) $val, $m ) ) {
+            $num = (int) $m[1];
+            if ( $num > $max ) {
+                $max = $num;
             }
-            return $saved;
-        },
+        }
+    }
+
+    $next = $max + 1;
+    update_option( 'pks_member_seq', $next, false );
+    return $prefix . str_pad( (string) $next, 3, '0', STR_PAD_LEFT );
+}
+
+function pks_publish_approved_member( $profile_id, $custom_no = '' ) {
+    global $wpdb;
+    $post = get_post( $profile_id );
+    if ( ! $post || 'pks_profile' !== $post->post_type ) {
+        return '';
+    }
+
+    $existing_no = get_post_meta( $profile_id, '_pks_member_no', true );
+    if ( '' !== $custom_no ) {
+        $member_no = sanitize_text_field( $custom_no );
+    } elseif ( ! empty( $existing_no ) ) {
+        $member_no = $existing_no;
+    } else {
+        $member_no = pks_generate_next_member_no();
+    }
+    update_post_meta( $profile_id, '_pks_member_no', $member_no );
+
+    $tier = get_post_meta( $profile_id, '_pks_member_tier', true ) ?: 'সাধারণ সদস্য';
+    if ( ! get_post_meta( $profile_id, '_pks_member_tier', true ) ) {
+        update_post_meta( $profile_id, '_pks_member_tier', $tier );
+    }
+
+    if ( ! has_term( array( 'member', 'committee', 'advisory', 'founder' ), 'pks_member_group', $profile_id ) ) {
+        wp_set_object_terms( $profile_id, array( 'member' ), 'pks_member_group', false );
+    }
+
+    $name_bn      = get_post_meta( $profile_id, '_pks_member_name_bn', true );
+    $dob          = get_post_meta( $profile_id, '_pks_member_dob', true );
+    $present_addr = get_post_meta( $profile_id, '_pks_member_present_addr', true ) ?: get_post_meta( $profile_id, '_pks_member_district', true );
+    $district     = get_post_meta( $profile_id, '_pks_member_district', true );
+    if ( '' === $district && function_exists( 'pks_extract_district' ) ) {
+        $district = pks_extract_district( '', $present_addr );
+        if ( $district ) {
+            update_post_meta( $profile_id, '_pks_member_district', $district );
+        }
+    }
+    if ( $district && ! get_post_meta( $profile_id, '_pks_member_division', true ) && function_exists( 'pks_district_to_division' ) ) {
+        update_post_meta( $profile_id, '_pks_member_division', pks_district_to_division( $district, $present_addr ) );
+    }
+    $service_type = get_post_meta( $profile_id, '_pks_member_service_type', true );
+    $employer     = get_post_meta( $profile_id, '_pks_member_employer', true );
+
+    $content = pks_build_public_profile_blocks( array(
+        'member_no'    => $member_no,
+        'name_bn'      => $name_bn,
+        'name_en'      => $post->post_title,
+        'dob'          => $dob,
+        'present_addr' => $present_addr,
+        'service_type' => $service_type,
+        'employer'     => $employer,
+        'tier'         => $tier,
     ) );
-} );
+    $excerpt = sprintf(
+        '%s · %s · %s',
+        $member_no,
+        $tier,
+        $employer ?: ( $present_addr ?: 'বাংলাদেশ' )
+    );
+
+    $post_name = $post->post_name;
+    if ( '' === $post_name ) {
+        $post_name = wp_unique_post_slug(
+            sanitize_title( $post->post_title ?: $member_no ),
+            $profile_id,
+            'publish',
+            $post->post_type,
+            $post->post_parent
+        );
+    }
+
+    $wpdb->update(
+        $wpdb->posts,
+        array(
+            'post_status'  => 'publish',
+            'post_name'    => $post_name,
+            'post_content' => $content,
+            'post_excerpt' => $excerpt,
+        ),
+        array( 'ID' => $profile_id )
+    );
+    clean_post_cache( $profile_id );
+
+    return $member_no;
+}
+
+add_action( 'transition_post_status', function ( $new_status, $old_status, $post ) {
+    static $running = false;
+    if ( $running || 'publish' !== $new_status || 'publish' === $old_status ) {
+        return;
+    }
+    if ( ! $post || 'pks_profile' !== $post->post_type ) {
+        return;
+    }
+    $is_applicant = ! empty( get_post_meta( $post->ID, '_pks_member_nid', true ) )
+        || ! empty( get_post_meta( $post->ID, '_pks_member_ref', true ) )
+        || has_term( 'member', 'pks_member_group', $post->ID );
+    if ( ! $is_applicant ) {
+        return;
+    }
+    if ( empty( get_post_meta( $post->ID, '_pks_member_no', true ) ) ) {
+        $running = true;
+        pks_publish_approved_member( $post->ID );
+        $running = false;
+    }
+}, 20, 3 );
 
 add_action( 'admin_menu', function () {
     add_submenu_page(
-        'options-general.php',
-        'Membership form (সদস্য ফরম)',
-        'Membership form',
-        'manage_options',
-        'pks-membership',
-        function () {
-            ?>
-            <div class="wrap">
-                <h1>Membership form settings (সদস্যপদ ফরমের লেখা ও অপশন)</h1>
-                <p>Edit field labels, choices, step titles and submission messages shown on the Membership page. Put each choice on its own line.</p>
-                <form method="post" action="options.php">
-                    <?php settings_fields( 'pks_membership' ); ?>
-                    <table class="form-table"><tbody>
-                    <?php foreach ( pks_membership_text() as $key => $text ) : ?>
-                        <tr>
-                            <th scope="row"><label for="pks-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( ucfirst( str_replace( '_', ' ', $key ) ) ); ?></label></th>
-                            <td><textarea class="large-text" rows="<?php echo in_array( $key, array( 'applicants', 'categories', 'demo', 'complete', 'consent' ), true ) ? '3' : '1'; ?>" id="pks-<?php echo esc_attr( $key ); ?>" name="pks_membership_text[<?php echo esc_attr( $key ); ?>]"><?php echo esc_textarea( $text ); ?></textarea></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody></table>
-                    <?php submit_button(); ?>
-                </form>
-            </div>
-            <?php
-        }
-    );
-
-    add_submenu_page(
         'edit.php?post_type=pks_profile',
-        'Membership Requests (সদস্য আবেদন যাচাই)',
+        'সদস্য আবেদন যাচাই ও অনুমোদন',
         'Pending Requests',
         'edit_posts',
         'pks-membership-requests',
@@ -86,43 +206,57 @@ add_action( 'admin_menu', function () {
     );
 } );
 
-function pks_build_public_profile_blocks( $info ) {
-    $rows = array();
-    if ( ! empty( $info['name_bn'] ) ) {
-        $rows[] = '<li><strong>Bengali Name:</strong> ' . esc_html( $info['name_bn'] ) . '</li>';
+add_action( 'admin_post_pks_export_csv', function () {
+    if ( ! current_user_can( 'edit_posts' ) ) {
+        wp_die( 'Unauthorized' );
     }
-    if ( ! empty( $info['tier'] ) ) {
-        $rows[] = '<li><strong>Membership Tier:</strong> ' . esc_html( $info['tier'] ) . '</li>';
+    check_admin_referer( 'pks_export_csv' );
+    $items = get_posts( array(
+        'post_type'      => 'pks_profile',
+        'post_status'    => array( 'pending', 'publish' ),
+        'posts_per_page' => 500,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    ) );
+    header( 'Content-Type: text/csv; charset=utf-8' );
+    header( 'Content-Disposition: attachment; filename="pks-members-' . gmdate( 'Ymd-His' ) . '.csv"' );
+    $out = fopen( 'php://output', 'w' );
+    fwrite( $out, "\xEF\xBB\xBF" );
+    fputcsv( $out, array( 'Status', 'Ref Code', 'Member No', 'Name BN', 'Name EN', 'DOB', 'NID', 'Blood Group', 'Mobile/WhatsApp', 'Email', 'Present Address', 'Permanent Address', 'Service Type', 'Organization', 'Designation', 'Joining Date', 'Retirement Date', 'PPO/ePPO', 'Legal Heir', 'Heir Relation', 'Heir Mobile', 'Enrollment Date', 'Paid Amount', 'Payment Method', 'Sender/TxID', 'Voluntary Donation' ) );
+    foreach ( $items as $item ) {
+        $id = $item->ID;
+        fputcsv( $out, array(
+            $item->post_status,
+            get_post_meta( $id, '_pks_member_ref', true ),
+            get_post_meta( $id, '_pks_member_no', true ),
+            get_post_meta( $id, '_pks_member_name_bn', true ),
+            $item->post_title,
+            get_post_meta( $id, '_pks_member_dob', true ),
+            get_post_meta( $id, '_pks_member_nid', true ),
+            get_post_meta( $id, '_pks_member_blood', true ),
+            get_post_meta( $id, '_pks_member_mobile', true ),
+            get_post_meta( $id, '_pks_member_email', true ),
+            get_post_meta( $id, '_pks_member_present_addr', true ),
+            get_post_meta( $id, '_pks_member_perm_addr', true ),
+            get_post_meta( $id, '_pks_member_service_type', true ),
+            get_post_meta( $id, '_pks_member_employer', true ),
+            get_post_meta( $id, '_pks_member_desig', true ),
+            get_post_meta( $id, '_pks_member_join_date', true ),
+            get_post_meta( $id, '_pks_member_retire_date', true ),
+            get_post_meta( $id, '_pks_member_ppo', true ),
+            get_post_meta( $id, '_pks_member_heir_name', true ),
+            get_post_meta( $id, '_pks_member_heir_rel', true ),
+            get_post_meta( $id, '_pks_member_heir_mobile', true ),
+            get_post_meta( $id, '_pks_member_enroll_date', true ),
+            get_post_meta( $id, '_pks_member_paid', true ),
+            get_post_meta( $id, '_pks_member_pay_method', true ),
+            get_post_meta( $id, '_pks_member_pay_sender', true ),
+            get_post_meta( $id, '_pks_member_donation_amt', true ),
+        ) );
     }
-    if ( ! empty( $info['applicant'] ) ) {
-        $rows[] = '<li><strong>Category:</strong> ' . esc_html( $info['applicant'] ) . '</li>';
-    }
-    if ( ! empty( $info['district'] ) ) {
-        $rows[] = '<li><strong>District:</strong> ' . esc_html( $info['district'] ) . '</li>';
-    }
-    if ( ! empty( $info['employer'] ) ) {
-        $rows[] = '<li><strong>Former Department / Organisation:</strong> ' . esc_html( $info['employer'] ) . '</li>';
-    }
-    if ( ! empty( $info['year'] ) ) {
-        $rows[] = '<li><strong>Retirement Year:</strong> ' . esc_html( $info['year'] ) . '</li>';
-    }
-
-    $bio_text = ! empty( $info['bio'] )
-        ? $info['bio']
-        : sprintf(
-            '%s from %s district (%s).',
-            ! empty( $info['name_en'] ) ? $info['name_en'] : 'Member',
-            ! empty( $info['district'] ) ? $info['district'] : 'Bangladesh',
-            ! empty( $info['tier'] ) ? $info['tier'] : 'Member'
-        );
-
-    $html  = "<!-- wp:paragraph {\"className\":\"eyebrow\"} -->\n<p class=\"eyebrow\">APPROVED MEMBER PROFILE</p>\n<!-- /wp:paragraph -->\n";
-    $html .= "<!-- wp:paragraph -->\n<p>" . esc_html( $bio_text ) . "</p>\n<!-- /wp:paragraph -->\n";
-    $html .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">Member Directory Details</h2>\n<!-- /wp:heading -->\n";
-    $html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', $rows ) . "</ul>\n<!-- /wp:list -->\n";
-    $html .= "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button -->\n<div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/members/\">Back to Member Profiles</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->";
-    return $html;
-}
+    fclose( $out );
+    exit;
+} );
 
 function pks_render_admin_requests_page() {
     if ( ! current_user_can( 'edit_posts' ) ) {
@@ -136,15 +270,12 @@ function pks_render_admin_requests_page() {
         $post = get_post( $profile_id );
         if ( $post && 'pks_profile' === $post->post_type ) {
             if ( 'approve' === $_POST['pks_action'] ) {
-                wp_update_post( array(
-                    'ID'          => $profile_id,
-                    'post_status' => 'publish',
-                ) );
-                wp_set_object_terms( $profile_id, array( 'member' ), 'pks_member_group', false );
-                $notice = 'Approved & published "' . esc_html( $post->post_title ) . '" to the public Member Profiles directory.';
+                $custom_no = ! empty( $_POST['member_no'] ) ? wp_unslash( $_POST['member_no'] ) : '';
+                $member_no = pks_publish_approved_member( $profile_id, $custom_no );
+                $notice    = 'অনুমোদিত ও প্রকাশিত: "' . esc_html( $post->post_title ) . '" (সদস্যপদ নম্বর: <strong>' . esc_html( $member_no ) . '</strong>)';
             } elseif ( 'trash' === $_POST['pks_action'] ) {
                 wp_trash_post( $profile_id );
-                $notice = 'Moved application "' . esc_html( $post->post_title ) . '" to Trash.';
+                $notice = 'আবেদনটি বাতিল/ট্র্যাশে পাঠানো হয়েছে: "' . esc_html( $post->post_title ) . '"';
             }
         }
     }
@@ -156,86 +287,78 @@ function pks_render_admin_requests_page() {
         'orderby'        => 'date',
         'order'          => 'DESC',
     ) );
-
     $published = get_posts( array(
         'post_type'      => 'pks_profile',
         'post_status'    => 'publish',
-        'posts_per_page' => 20,
+        'posts_per_page' => 30,
         'orderby'        => 'date',
         'order'          => 'DESC',
         'tax_query'      => array(
-            array(
-                'taxonomy' => 'pks_member_group',
-                'field'    => 'slug',
-                'terms'    => 'member',
-            ),
+            array( 'taxonomy' => 'pks_member_group', 'field' => 'slug', 'terms' => 'member' ),
         ),
     ) );
+    $csv_url = wp_nonce_url( admin_url( 'admin-post.php?action=pks_export_csv' ), 'pks_export_csv' );
     ?>
     <div class="wrap">
-        <h1>Membership Requests &amp; Profile Approval (সদস্য আবেদন যাচাই ও অনুমোদন)</h1>
-        <p>Applications submitted from the frontend Membership Form appear below as <strong>Pending</strong>. Clicking <strong>Approve &amp; Publish</strong> automatically adds the member to the public <a href="<?php echo esc_url( home_url( '/members/' ) ); ?>" target="_blank">Member Profiles</a> page (without exposing private phone/email).</p>
+        <h1>সদস্য আবেদন যাচাই ও অনুমোদন (Pending Requests &amp; Centralized Data)</h1>
+        <p>সদস্য নিবন্ধন ফর্ম থেকে জমা হওয়া সব তথ্য এখানে একটি স্থানে সংরক্ষিত হয়। অনুমোদনের আগে NID, PPO/ePPO ও পেমেন্ট যাচাই করে <strong>Approve &amp; Publish</strong> চাপলে স্বয়ংক্রিয়ভাবে পাবলিক <a href="<?php echo esc_url( home_url( '/members/' ) ); ?>" target="_blank">সদস্য তালিকায়</a> যুক্ত হবে।</p>
+        <p><a href="<?php echo esc_url( $csv_url ); ?>" class="button button-secondary">⬇ সব আবেদনের CSV ডাউনলোড করুন</a></p>
 
         <?php if ( $notice ) : ?>
             <div class="notice notice-success is-dismissible"><p><?php echo $notice; ?></p></div>
         <?php endif; ?>
 
-        <h2>Pending Review (<?php echo count( $pending ); ?>)</h2>
+        <h2>যাচাইয়ের অপেক্ষায় (Pending: <?php echo count( $pending ); ?>)</h2>
         <?php if ( empty( $pending ) ) : ?>
-            <p>No pending membership applications right now.</p>
+            <p>কোনো পেন্ডিং আবেদন নেই।</p>
         <?php else : ?>
             <table class="widefat fixed striped">
                 <thead>
                     <tr>
-                        <th style="width:64px">Photo</th>
-                        <th>Applicant</th>
-                        <th>Private Verification (Admin Only)</th>
-                        <th>District &amp; Former Service</th>
-                        <th>Tier &amp; Date</th>
-                        <th style="width:230px">Action</th>
+                        <th style="width:64px">ছবি</th>
+                        <th>আবেদনকারী ও রেফারেন্স</th>
+                        <th>ব্যক্তিগত যাচাই (NID, মোবাইল, ঠিকানা)</th>
+                        <th>চাকরি ও PPO/উত্তরাধিকারী</th>
+                        <th>ফি ও পেমেন্ট তথ্য</th>
+                        <th style="width:240px">পদক্ষেপ</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php foreach ( $pending as $item ) :
-                    $pid      = $item->ID;
-                    $name_bn  = get_post_meta( $pid, '_pks_member_name_bn', true );
-                    $mobile   = get_post_meta( $pid, '_pks_member_mobile', true );
-                    $email    = get_post_meta( $pid, '_pks_member_email', true );
-                    $district = get_post_meta( $pid, '_pks_member_district', true );
-                    $employer = get_post_meta( $pid, '_pks_member_employer', true );
-                    $year     = get_post_meta( $pid, '_pks_member_year', true );
-                    $tier     = get_post_meta( $pid, '_pks_member_tier', true );
-                    $ref      = get_post_meta( $pid, '_pks_member_ref', true );
-                    $thumb    = get_the_post_thumbnail( $pid, array( 52, 52 ) );
+                    $pid     = $item->ID;
+                    $name_bn = get_post_meta( $pid, '_pks_member_name_bn', true );
+                    $ref     = get_post_meta( $pid, '_pks_member_ref', true );
+                    $nid     = get_post_meta( $pid, '_pks_member_nid', true );
+                    $blood   = get_post_meta( $pid, '_pks_member_blood', true );
+                    $mobile  = get_post_meta( $pid, '_pks_member_mobile', true );
+                    $email   = get_post_meta( $pid, '_pks_member_email', true );
+                    $paddr   = get_post_meta( $pid, '_pks_member_present_addr', true );
+                    $srv     = get_post_meta( $pid, '_pks_member_service_type', true );
+                    $emp     = get_post_meta( $pid, '_pks_member_employer', true );
+                    $desig   = get_post_meta( $pid, '_pks_member_desig', true );
+                    $ppo     = get_post_meta( $pid, '_pks_member_ppo', true );
+                    $heir    = get_post_meta( $pid, '_pks_member_heir_name', true );
+                    $paid    = get_post_meta( $pid, '_pks_member_paid', true );
+                    $pmeth   = get_post_meta( $pid, '_pks_member_pay_method', true );
+                    $psend   = get_post_meta( $pid, '_pks_member_pay_sender', true );
+                    $sig_id  = (int) get_post_meta( $pid, '_pks_member_signature_id', true );
+                    $thumb   = get_the_post_thumbnail( $pid, array( 52, 52 ) );
                 ?>
                     <tr>
-                        <td><?php echo $thumb ? $thumb : '—'; ?></td>
+                        <td><?php echo $thumb ? $thumb : '—'; ?><?php if ( $sig_id ) : ?><br><small>স্বাক্ষর ✓</small><?php endif; ?></td>
+                        <td><strong><?php echo esc_html( $item->post_title ); ?></strong><br><?php echo esc_html( $name_bn ); ?><br><code><?php echo esc_html( $ref ); ?></code></td>
+                        <td><strong>NID:</strong> <?php echo esc_html( $nid ?: '—' ); ?> · <strong>রক্ত:</strong> <?php echo esc_html( $blood ?: '—' ); ?><br><strong>Tel/WA:</strong> <?php echo esc_html( $mobile ?: '—' ); ?><br><strong>Email:</strong> <?php echo esc_html( $email ?: '—' ); ?><br><small><?php echo esc_html( $paddr ); ?></small></td>
+                        <td><strong><?php echo esc_html( $srv ); ?></strong> · <?php echo esc_html( $desig ); ?><br><?php echo esc_html( $emp ); ?><br><strong>PPO:</strong> <?php echo esc_html( $ppo ?: '—' ); ?><br><small>উত্তরাধিকারী: <?php echo esc_html( $heir ?: '—' ); ?></small></td>
+                        <td><strong>ফি:</strong> <?php echo esc_html( $paid ); ?> টাকা<br><strong>মাধ্যম:</strong> <?php echo esc_html( $pmeth ); ?><br><strong>প্রেরক/TxID:</strong> <?php echo esc_html( $psend ); ?></td>
                         <td>
-                            <strong><?php echo esc_html( $item->post_title ); ?></strong>
-                            <?php if ( $name_bn ) : ?><br><span><?php echo esc_html( $name_bn ); ?></span><?php endif; ?>
-                            <?php if ( $ref ) : ?><br><code><?php echo esc_html( $ref ); ?></code><?php endif; ?>
-                        </td>
-                        <td>
-                            <strong>Tel:</strong> <?php echo esc_html( $mobile ?: '—' ); ?><br>
-                            <strong>Email:</strong> <?php echo esc_html( $email ?: '—' ); ?>
-                        </td>
-                        <td>
-                            <strong><?php echo esc_html( $district ?: '—' ); ?></strong><br>
-                            <?php echo esc_html( $employer ?: 'Not specified' ); ?><?php echo $year ? ' (' . esc_html( $year ) . ')' : ''; ?>
-                        </td>
-                        <td>
-                            <?php echo esc_html( $tier ?: 'Member' ); ?><br>
-                            <small><?php echo esc_html( get_the_date( 'Y-m-d H:i', $pid ) ); ?></small>
-                        </td>
-                        <td>
-                            <form method="post" style="display:inline-block;margin-right:6px;">
+                            <form method="post" style="margin-bottom:6px;">
                                 <?php wp_nonce_field( 'pks_review_' . $pid ); ?>
                                 <input type="hidden" name="profile_id" value="<?php echo (int) $pid; ?>">
                                 <input type="hidden" name="pks_action" value="approve">
-                                <?php submit_button( 'Approve & Publish', 'primary small', 'submit', false ); ?>
+                                <input type="text" name="member_no" placeholder="খালি রাখলে অটো নম্বর" style="width:150px;margin-bottom:4px;">
+                                <?php submit_button( 'Approve & Auto-ID', 'primary small', 'submit', false ); ?>
                             </form>
-                            <a class="button button-small" href="<?php echo esc_url( get_edit_post_link( $pid ) ); ?>">Edit</a>
-                            <form method="post" style="display:inline-block;margin-left:4px;">
+                            <form method="post" style="display:inline-block;">
                                 <?php wp_nonce_field( 'pks_review_' . $pid ); ?>
                                 <input type="hidden" name="profile_id" value="<?php echo (int) $pid; ?>">
                                 <input type="hidden" name="pks_action" value="trash">
@@ -248,26 +371,18 @@ function pks_render_admin_requests_page() {
             </table>
         <?php endif; ?>
 
-        <h2 style="margin-top:2rem;">Recently Published Member Profiles (<?php echo count( $published ); ?>)</h2>
+        <h2 style="margin-top:2rem;">অনুমোদিত সদস্য তালিকা (<?php echo count( $published ); ?>)</h2>
         <?php if ( $published ) : ?>
             <table class="widefat fixed striped">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>District</th>
-                        <th>Former Service</th>
-                        <th>Tier</th>
-                        <th>Public Profile</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>সদস্য নং</th><th>নাম</th><th>জেলা</th><th>দপ্তর ও পদবি</th><th>প্রোফাইল</th></tr></thead>
                 <tbody>
                 <?php foreach ( $published as $pub ) : ?>
                     <tr>
-                        <td><strong><?php echo esc_html( $pub->post_title ); ?></strong></td>
+                        <td><code><?php echo esc_html( get_post_meta( $pub->ID, '_pks_member_no', true ) ?: '—' ); ?></code></td>
+                        <td><strong><?php echo esc_html( $pub->post_title ); ?></strong><br><?php echo esc_html( get_post_meta( $pub->ID, '_pks_member_name_bn', true ) ); ?></td>
                         <td><?php echo esc_html( get_post_meta( $pub->ID, '_pks_member_district', true ) ?: '—' ); ?></td>
                         <td><?php echo esc_html( get_post_meta( $pub->ID, '_pks_member_employer', true ) ?: '—' ); ?></td>
-                        <td><?php echo esc_html( get_post_meta( $pub->ID, '_pks_member_tier', true ) ?: 'Member' ); ?></td>
-                        <td><a href="<?php echo esc_url( get_permalink( $pub->ID ) ); ?>" target="_blank">View Profile</a> · <a href="<?php echo esc_url( get_edit_post_link( $pub->ID ) ); ?>">Edit</a></td>
+                        <td><a href="<?php echo esc_url( get_permalink( $pub->ID ) ); ?>" target="_blank">View Profile</a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -279,41 +394,65 @@ function pks_render_admin_requests_page() {
 
 function pks_handle_membership_submission() {
     if ( ! check_ajax_referer( 'pks_membership_submit', 'nonce', false ) ) {
-        wp_send_json_error( array( 'message' => 'Security check failed. Please reload the page and try again.' ), 403 );
+        wp_send_json_error( array( 'message' => 'সিকিউরিটি যাচাই ব্যর্থ হয়েছে। পেজটি রিলোড করে আবার চেষ্টা করুন।' ), 403 );
     }
 
-    $name_en   = isset( $_POST['name_en'] ) ? sanitize_text_field( wp_unslash( $_POST['name_en'] ) ) : '';
-    $name_bn   = isset( $_POST['name_bn'] ) ? sanitize_text_field( wp_unslash( $_POST['name_bn'] ) ) : '';
-    $mobile    = isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '';
-    $email     = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
-    $district  = isset( $_POST['district'] ) ? sanitize_text_field( wp_unslash( $_POST['district'] ) ) : '';
-    $applicant = isset( $_POST['applicant'] ) ? sanitize_text_field( wp_unslash( $_POST['applicant'] ) ) : '';
-    $tier      = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '';
-    $employer  = isset( $_POST['employer'] ) ? sanitize_text_field( wp_unslash( $_POST['employer'] ) ) : '';
-    $year      = isset( $_POST['year'] ) ? sanitize_text_field( wp_unslash( $_POST['year'] ) ) : '';
-    $bio       = isset( $_POST['bio'] ) ? sanitize_textarea_field( wp_unslash( $_POST['bio'] ) ) : '';
+    $g = function ( $k, $is_email = false, $is_area = false ) {
+        if ( ! isset( $_POST[ $k ] ) ) {
+            return '';
+        }
+        $raw = wp_unslash( $_POST[ $k ] );
+        if ( $is_email ) {
+            return sanitize_email( $raw );
+        }
+        return $is_area ? sanitize_textarea_field( $raw ) : sanitize_text_field( $raw );
+    };
 
-    if ( '' === $name_en || '' === $mobile || '' === $district || '' === $applicant || '' === $tier ) {
-        wp_send_json_error( array( 'message' => 'Please complete all required fields before submitting.' ), 400 );
+    $email_top     = $g( 'email_top', true );
+    $name_bn       = $g( 'name_bn' );
+    $name_en       = $g( 'name_en' );
+    $dob           = $g( 'dob' );
+    $nid           = $g( 'nid' );
+    $blood         = $g( 'blood' );
+    $mobile        = $g( 'mobile' );
+    $email         = $g( 'email', true ) ?: $email_top;
+    $present_addr  = $g( 'present_address', false, true );
+    $perm_addr     = $g( 'permanent_address', false, true );
+    $district      = $g( 'district' ) ?: 'ঢাকা';
+    $service_type  = $g( 'service_type' );
+    $employer      = $g( 'employer' );
+    $desig         = $g( 'designation' );
+    $join_date     = $g( 'joining_date' );
+    $retire_date   = $g( 'retirement_date' );
+    $ppo           = $g( 'ppo_number' );
+    $heir_name     = $g( 'heir_name' );
+    $heir_rel      = $g( 'heir_relation' );
+    $heir_mobile   = $g( 'heir_mobile' );
+    $enroll_date   = $g( 'enrollment_date' );
+    $agree_const   = $g( 'agree_constitution' );
+    $agree_disc    = $g( 'agree_discipline' );
+    $agree_fee     = $g( 'agree_fee' );
+    $paid_amount   = $g( 'paid_amount' );
+    $pay_method    = $g( 'payment_method' );
+    $pay_sender    = $g( 'payment_sender' );
+    $vol_donate    = $g( 'voluntary_donate' );
+    $donate_amt    = $g( 'donation_amount' );
+    $tier          = $g( 'category' ) ?: 'সাধারণ সদস্য';
+
+    if ( '' === $name_bn || '' === $name_en || '' === $nid || '' === $mobile || '' === $employer || '' === $ppo ) {
+        wp_send_json_error( array( 'message' => 'অনুগ্রহ করে সকল তারকাচিহ্নিত (*) বাধ্যতামূলক ঘর পূরণ করুন।' ), 400 );
     }
-
-    $summary = sprintf(
-        '%s · %s%s',
-        $tier,
-        $district,
-        $employer ? ' · ' . $employer : ''
-    );
 
     $ref_code = 'PKS-' . gmdate( 'ymd' ) . '-' . wp_rand( 1000, 9999 );
+    $summary  = sprintf( '%s · %s · %s', $tier, $district, $desig ?: $employer );
     $content  = pks_build_public_profile_blocks( array(
-        'name_en'   => $name_en,
-        'name_bn'   => $name_bn,
-        'district'  => $district,
-        'applicant' => $applicant,
-        'tier'      => $tier,
-        'employer'  => $employer,
-        'year'      => $year,
-        'bio'       => $bio,
+        'name_bn'      => $name_bn,
+        'name_en'      => $name_en,
+        'dob'          => $dob,
+        'present_addr' => $present_addr,
+        'service_type' => $service_type,
+        'employer'     => $employer,
+        'tier'         => $tier,
     ) );
 
     $profile_id = wp_insert_post( wp_slash( array(
@@ -323,14 +462,35 @@ function pks_handle_membership_submission() {
         'post_excerpt' => $summary,
         'post_content' => $content,
         'meta_input'   => array(
-            '_pks_member_ref'      => $ref_code,
-            '_pks_member_name_bn'  => $name_bn,
-            '_pks_member_mobile'   => $mobile,
-            '_pks_member_email'    => $email,
-            '_pks_member_district' => $district,
-            '_pks_member_employer' => $employer,
-            '_pks_member_year'     => $year,
-            '_pks_member_tier'     => $tier,
+            '_pks_member_ref'          => $ref_code,
+            '_pks_member_name_bn'      => $name_bn,
+            '_pks_member_dob'          => $dob,
+            '_pks_member_nid'          => $nid,
+            '_pks_member_blood'        => $blood,
+            '_pks_member_mobile'       => $mobile,
+            '_pks_member_email'        => $email,
+            '_pks_member_present_addr' => $present_addr,
+            '_pks_member_perm_addr'    => $perm_addr,
+            '_pks_member_district'     => $district,
+            '_pks_member_service_type' => $service_type,
+            '_pks_member_employer'     => $employer,
+            '_pks_member_desig'        => $desig,
+            '_pks_member_join_date'    => $join_date,
+            '_pks_member_retire_date'  => $retire_date,
+            '_pks_member_ppo'          => $ppo,
+            '_pks_member_heir_name'    => $heir_name,
+            '_pks_member_heir_rel'     => $heir_rel,
+            '_pks_member_heir_mobile'  => $heir_mobile,
+            '_pks_member_enroll_date'  => $enroll_date,
+            '_pks_member_agree_const'  => $agree_const,
+            '_pks_member_agree_disc'   => $agree_disc,
+            '_pks_member_agree_fee'    => $agree_fee,
+            '_pks_member_paid'         => $paid_amount,
+            '_pks_member_pay_method'   => $pay_method,
+            '_pks_member_pay_sender'   => $pay_sender,
+            '_pks_member_vol_donate'   => $vol_donate,
+            '_pks_member_donation_amt' => $donate_amt,
+            '_pks_member_tier'         => $tier,
         ),
     ) ), true );
 
@@ -340,24 +500,42 @@ function pks_handle_membership_submission() {
 
     wp_set_object_terms( $profile_id, array( 'member' ), 'pks_member_group', false );
 
-    if ( ! empty( $_FILES['photo']['name'] ) && empty( $_FILES['photo']['error'] ) ) {
-        $max_bytes = 2 * 1024 * 1024;
-        if ( (int) $_FILES['photo']['size'] <= $max_bytes ) {
-            $check = wp_check_filetype_and_ext( $_FILES['photo']['tmp_name'], $_FILES['photo']['name'], array(
-                'jpg|jpeg|jpe' => 'image/jpeg',
-                'png'          => 'image/png',
-                'webp'         => 'image/webp',
-            ) );
-            if ( ! empty( $check['ext'] ) && ! empty( $check['type'] ) ) {
-                require_once ABSPATH . 'wp-admin/includes/file.php';
-                require_once ABSPATH . 'wp-admin/includes/media.php';
-                require_once ABSPATH . 'wp-admin/includes/image.php';
-                $att_id = media_handle_upload( 'photo', $profile_id );
-                if ( ! is_wp_error( $att_id ) ) {
+    $handle_img = function ( $field_name, $is_thumb = false ) use ( $profile_id ) {
+        if ( empty( $_FILES[ $field_name ]['name'] ) || ! empty( $_FILES[ $field_name ]['error'] ) ) {
+            return;
+        }
+        if ( (int) $_FILES[ $field_name ]['size'] > 10 * 1024 * 1024 ) {
+            return;
+        }
+        $check = wp_check_filetype_and_ext( $_FILES[ $field_name ]['tmp_name'], $_FILES[ $field_name ]['name'], array(
+            'jpg|jpeg|jpe' => 'image/jpeg',
+            'png'          => 'image/png',
+            'webp'         => 'image/webp',
+        ) );
+        if ( ! empty( $check['ext'] ) && ! empty( $check['type'] ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+            $att_id = media_handle_upload( $field_name, $profile_id );
+            if ( ! is_wp_error( $att_id ) ) {
+                if ( $is_thumb ) {
                     set_post_thumbnail( $profile_id, $att_id );
+                } else {
+                    update_post_meta( $profile_id, '_pks_member_signature_id', $att_id );
                 }
             }
         }
+    };
+    $handle_img( 'photo', true );
+    $handle_img( 'signature', false );
+
+    $admin_email = get_option( 'admin_email' );
+    if ( is_email( $admin_email ) ) {
+        @wp_mail(
+            $admin_email,
+            sprintf( '[সদস্য আবেদন %s] %s (%s)', $ref_code, $name_bn, $name_en ),
+            sprintf( "নতুন সদস্য নিবন্ধন আবেদন জমা হয়েছে।\nরেফারেন্স: %s\nনাম: %s (%s)\nমোবাইল: %s\nদপ্তর: %s\nপেমেন্ট: %s টাকা (%s)\n\nঅ্যাডমিন প্যানেল থেকে যাচাই করে অনুমোদন করুন:\n%s", $ref_code, $name_bn, $name_en, $mobile, $employer, $paid_amount, $pay_method, admin_url( 'edit.php?post_type=pks_profile&page=pks-membership-requests' ) )
+        );
     }
 
     $labels = pks_membership_text();
@@ -369,44 +547,14 @@ function pks_handle_membership_submission() {
 add_action( 'wp_ajax_pks_submit_membership', 'pks_handle_membership_submission' );
 add_action( 'wp_ajax_nopriv_pks_submit_membership', 'pks_handle_membership_submission' );
 
-function pks_membership_input( $id, $key, $labels, $attributes, $hint = '', $required = false ) {
-    $field_id = $id . '-' . $key;
-    $req_mark = $required ? ' <span class="pks-req" aria-hidden="true">*</span>' : '';
-    printf(
-        '<div class="pks-field"><label for="%s">%s%s</label><input id="%s" name="%s" data-review-label="%s" %s>%s</div>',
-        esc_attr( $field_id ),
-        esc_html( $labels[ $key ] ),
-        $req_mark,
-        esc_attr( $field_id ),
-        esc_attr( $key ),
-        esc_attr( $labels[ $key ] ),
-        $attributes,
-        $hint ? '<small class="pks-hint">' . esc_html( $hint ) . '</small>' : ''
-    );
-}
-
-function pks_membership_select( $id, $key, $labels, $choices, $required = true ) {
-    $field_id = $id . '-' . $key;
-    $req_mark = $required ? ' <span class="pks-req" aria-hidden="true">*</span>' : '';
-    ?>
-    <div class="pks-field">
-        <label for="<?php echo esc_attr( $field_id ); ?>"><?php echo esc_html( $labels[ $key ] ); ?><?php echo $req_mark; ?></label>
-        <select <?php echo $required ? 'required' : ''; ?> id="<?php echo esc_attr( $field_id ); ?>" name="<?php echo esc_attr( $key ); ?>" data-review-label="<?php echo esc_attr( $labels[ $key ] ); ?>">
-            <option value=""><?php echo esc_html( $labels['choice'] ); ?></option>
-            <?php foreach ( $choices as $choice ) : ?>
-                <option value="<?php echo esc_attr( $choice ); ?>"><?php echo esc_html( $choice ); ?></option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <?php
-}
-
 function pks_render_membership() {
-    wp_enqueue_script( 'pks-membership', plugins_url( 'membership.js', __FILE__ ), array(), '2.1.0', true );
-    wp_enqueue_style( 'pks-membership', plugins_url( 'membership.css', __FILE__ ), array(), '2.1.0' );
+    wp_enqueue_script( 'pks-membership', plugins_url( 'membership.js', __FILE__ ), array(), '3.0.0', true );
+    wp_enqueue_style( 'pks-membership', plugins_url( 'membership.css', __FILE__ ), array(), '3.0.0' );
     $id        = wp_unique_id( 'pks-membership-' );
     $labels    = pks_membership_text();
-    $districts = explode( '|', 'Bagerhat|Bandarban|Barguna|Barishal|Bhola|Bogura|Brahmanbaria|Chandpur|Chapainawabganj|Chattogram|Chuadanga|Cox’s Bazar|Cumilla|Dhaka|Dinajpur|Faridpur|Feni|Gaibandha|Gazipur|Gopalganj|Habiganj|Jamalpur|Jashore|Jhalokati|Jhenaidah|Joypurhat|Khagrachhari|Khulna|Kishoreganj|Kurigram|Kushtia|Lakshmipur|Lalmonirhat|Madaripur|Magura|Manikganj|Meherpur|Moulvibazar|Munshiganj|Mymensingh|Naogaon|Narail|Narayanganj|Narsingdi|Natore|Netrokona|Nilphamari|Noakhali|Pabna|Panchagarh|Patuakhali|Pirojpur|Rajbari|Rajshahi|Rangamati|Rangpur|Satkhira|Shariatpur|Sherpur|Sirajganj|Sunamganj|Sylhet|Tangail|Thakurgaon|Outside Bangladesh' );
+    $districts = function_exists( 'pks_all_districts_flat' ) ? pks_all_districts_flat() : explode( '|', 'ঢাকা|চট্টগ্রাম|রাজশাহী|খুলনা|সিলেট|বরিশাল|রংপুর|ময়মনসিংহ|কুমিল্লা|গাজীপুর|নারায়ণগঞ্জ|টাঙ্গাইল|ফরিদপুর|যশোর|বগুড়া|দিনাজপুর|কক্সবাজার|নোয়াখালী|পাবনা|কুষ্টিয়া|পিরোজপুর|বাংলাদেশের বাইরে' );
+    $bloods    = array( 'A+', 'A−', 'B+', 'B−', 'AB+', 'AB−', 'O+', 'O−' );
+    $pay_opts  = array( 'বিকাশ (bKash)', 'রকেট (Rocket)', 'ব্যাংক ট্রান্সফার (Bank Transfer)', 'নগদ অর্থ (Cash)' );
     ob_start();
     ?>
     <section class="pks-membership" aria-labelledby="<?php echo esc_attr( $id ); ?>" data-pks-membership data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'pks_membership_submit' ) ); ?>">
@@ -416,60 +564,247 @@ function pks_render_membership() {
             <p class="pks-demo-message"><?php echo esc_html( $labels['demo'] ); ?></p>
         </div>
 
-        <noscript><p>Please enable JavaScript to submit the three-step membership application.</p></noscript>
+        <noscript><p>ফর্মটি পূরণ করতে দয়া করে ব্রাউজারে JavaScript চালু করুন।</p></noscript>
 
         <form data-flow hidden enctype="multipart/form-data" novalidate>
-            <ol class="pks-steps" aria-label="Application steps">
-                <?php foreach ( array( 'contact', 'pension', 'review' ) as $step => $key ) : ?>
-                    <li data-step-indicator <?php echo 0 === $step ? 'aria-current="step"' : ''; ?>>
-                        <span class="pks-step-num" aria-hidden="true"><?php echo (int) ( $step + 1 ); ?></span>
-                        <span class="pks-step-label"><?php echo esc_html( $labels[ $key ] ); ?></span>
+            <ol class="pks-steps pks-steps-4" aria-label="আবেদনের ৪টি ধাপ">
+                <?php foreach ( array( 'step1', 'step2', 'step3', 'step4' ) as $idx => $skey ) : ?>
+                    <li data-step-indicator <?php echo 0 === $idx ? 'aria-current="step"' : ''; ?>>
+                        <span class="pks-step-num" aria-hidden="true"><?php echo (int) ( $idx + 1 ); ?></span>
+                        <span class="pks-step-label"><?php echo esc_html( $labels[ $skey ] ); ?></span>
                     </li>
                 <?php endforeach; ?>
             </ol>
 
+            <!-- ধাপ ১ (Form - 1.pdf): পেনশনভোগীর ব্যক্তিগত তথ্য -->
             <fieldset data-step>
-                <legend tabindex="-1"><?php echo esc_html( $labels['contact'] ); ?></legend>
+                <legend tabindex="-1">পেনশনভোগীর ব্যক্তিগত তথ্য / Personal Information of the Pension Beneficiary</legend>
+                <div class="pks-form-intro-box">
+                    <p>এই অংশে পেনশনভোগীর ব্যক্তিগত ও প্রয়োজনীয় তথ্য প্রদান করার জন্য অনুরোধ করা হচ্ছে। অনুগ্রহ করে প্রতিটি তথ্য সঠিক, পূর্ণাঙ্গ ও নির্ভুলভাবে প্রদান করুন এবং ফর্ম জমা দেওয়ার আগে তথ্যগুলো পুনরায় যাচাই করে নিন।</p>
+                </div>
                 <div class="pks-fields">
-                    <?php
-                    pks_membership_input( $id, 'name_en', $labels, 'autocomplete="off" required maxlength="100" placeholder="e.g. Md. Rafiqul Islam"', '', true );
-                    pks_membership_input( $id, 'name_bn', $labels, 'autocomplete="off" maxlength="100" placeholder="যেমন: মোঃ রফিকুল ইসলাম"', '', false );
-                    pks_membership_input( $id, 'mobile', $labels, 'type="tel" inputmode="tel" autocomplete="off" required pattern="(?:(?:\+?880)|0)1[3-9][0-9]{8}" placeholder="017XXXXXXXX"', 'Accepts 01XXXXXXXXX, +8801XXXXXXXXX, or Bengali digits (kept private).', true );
-                    pks_membership_input( $id, 'email', $labels, 'type="email" autocomplete="off" maxlength="150" placeholder="name@example.com"', 'Kept private for admin communication.', false );
-                    pks_membership_select( $id, 'district', $labels, $districts, true );
-                    ?>
                     <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-photo' ); ?>"><?php echo esc_html( $labels['photo'] ); ?></label>
-                        <input id="<?php echo esc_attr( $id . '-photo' ); ?>" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
-                        <small class="pks-hint">Shown on your public profile card after admin approval.</small>
+                        <label for="<?php echo esc_attr( $id . '-name_bn' ); ?>">১. পেনশনভোগীর পূর্ণ নাম (বাংলা) / Full Name of the Pension Beneficiary (in Bangla) <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-name_bn' ); ?>" name="name_bn" type="text" required placeholder="যেমন: মোঃ মাহবুবুর রহমান" data-review-label="১. পেনশনভোগীর পূর্ণ নাম (বাংলা)">
                     </div>
-                </div>
-            </fieldset>
-
-            <fieldset data-step hidden>
-                <legend tabindex="-1"><?php echo esc_html( $labels['pension'] ); ?></legend>
-                <div class="pks-fields">
-                    <?php
-                    pks_membership_select( $id, 'applicant', $labels, preg_split( '/\R/', $labels['applicants'], -1, PREG_SPLIT_NO_EMPTY ), true );
-                    pks_membership_select( $id, 'category', $labels, preg_split( '/\R/', $labels['categories'], -1, PREG_SPLIT_NO_EMPTY ), true );
-                    pks_membership_input( $id, 'employer', $labels, 'maxlength="120" placeholder="e.g. Ministry of Finance / Bangladesh Railway"', '', false );
-                    pks_membership_input( $id, 'year', $labels, 'type="number" inputmode="numeric" min="1950" max="' . esc_attr( gmdate( 'Y' ) ) . '" placeholder="e.g. 2019"', '', false );
-                    ?>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-name_en' ); ?>">২. পেনশনভোগীর পূর্ণ নাম (ইংরেজি) / Full Name of the Pension Beneficiary (in English) <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-name_en' ); ?>" name="name_en" type="text" required placeholder="e.g. Md. Mahbubur Rahman" data-review-label="২. পেনশনভোগীর পূর্ণ নাম (ইংরেজি)">
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-dob' ); ?>">৩. পেনশনারের জন্ম তারিখ / Date of Birth of the Pension Beneficiary <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-dob' ); ?>" name="dob" type="date" required data-review-label="৩. পেনশনারের জন্ম তারিখ">
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-nid' ); ?>">৪. জাতীয় পরিচয়পত্র নম্বর (ইংরেজি অঙ্কে) / National ID (NID) Number (in English Digits) <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-nid' ); ?>" name="nid" type="text" inputmode="numeric" required pattern="[0-9]{10,17}" placeholder="10 to 17 English digits" data-review-label="৪. জাতীয় পরিচয়পত্র নম্বর">
+                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে সংখ্যাটি ইংরেজি অঙ্কে লিখুন।</small>
+                    </div>
                     <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-bio' ); ?>"><?php echo esc_html( $labels['bio'] ); ?></label>
-                        <textarea id="<?php echo esc_attr( $id . '-bio' ); ?>" name="bio" rows="3" maxlength="400" placeholder="Short note about your career or how you would like to participate..." data-review-label="<?php echo esc_attr( $labels['bio'] ); ?>"></textarea>
+                        <span class="pks-label-heading">৫. রক্তের গ্রুপ / Blood Group <span class="pks-req">*</span></span>
+                        <div class="pks-radio-group is-compact" role="radiogroup" aria-label="রক্তের গ্রুপ">
+                            <?php foreach ( $bloods as $bidx => $b ) : ?>
+                                <label class="pks-radio-pill">
+                                    <input type="radio" name="blood" value="<?php echo esc_attr( $b ); ?>" <?php echo 0 === $bidx ? 'required' : ''; ?> data-review-label="৫. রক্তের গ্রুপ">
+                                    <span><?php echo esc_html( $b ); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-mobile' ); ?>">৬. মোবাইল / হোয়াটসঅ্যাপ নম্বর / Mobile / WhatsApp Number <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-mobile' ); ?>" name="mobile" type="tel" required pattern="(?:(?:\+?880)|0)1[3-9][0-9]{8}" placeholder="017XXXXXXXX" data-review-label="৬. মোবাইল / হোয়াটসঅ্যাপ নম্বর">
+                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে নম্বরটি ইংরেজি অঙ্কে লিখুন এবং অবশ্যই এমন একটি মোবাইল নম্বর প্রদান করুন, যেটিতে WhatsApp অ্যাকাউন্ট চালু রয়েছে।</small>
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-email' ); ?>">৭. ই-মেইল ঠিকানা / Email Address <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-email' ); ?>" name="email" type="email" required placeholder="name@example.com" data-review-label="৭. ই-মেইল ঠিকানা">
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-present_address' ); ?>">৮. বর্তমান ডাকযোগাযোগের ঠিকানা / Present Postal Address <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-present_address' ); ?>" name="present_address" type="text" required placeholder="বাসা, সড়ক, এলাকা, ডাকঘর ও জেলা" data-review-label="৮. বর্তমান ডাকযোগাযোগের ঠিকানা">
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-permanent_address' ); ?>">৯. স্থায়ী ঠিকানা / Permanent Address <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-permanent_address' ); ?>" name="permanent_address" type="text" required placeholder="গ্রাম/মহল্লা, ডাকঘর, উপজেলা ও জেলা" data-review-label="৯. স্থায়ী ঠিকানা">
                     </div>
                 </div>
             </fieldset>
 
+            <!-- ধাপ ২ (Form - 2.pdf): পেনশনভোগীর চাকরিসংক্রান্ত তথ্য -->
             <fieldset data-step hidden>
-                <legend tabindex="-1"><?php echo esc_html( $labels['review'] ); ?></legend>
+                <legend tabindex="-1">পেনশনভোগীর চাকরিসংক্রান্ত তথ্য / Service-Related Information of the Pension Beneficiary</legend>
+                <div class="pks-form-intro-box">
+                    <p>এই অংশে পেনশনভোগীর চাকরিতে যোগদান, কর্মরত দপ্তর/প্রতিষ্ঠান, চাকরির ধরন এবং অবসরসংক্রান্ত প্রয়োজনীয় তথ্য প্রদান করার জন্য অনুরোধ করা হচ্ছে। অনুগ্রহ করে সংশ্লিষ্ট সরকারি/দাপ্তরিক নথি অনুযায়ী তথ্যগুলো সঠিকভাবে পূরণ করুন এবং Submit করার আগে পুনরায় যাচাই করে নিন।</p>
+                </div>
+                <div class="pks-fields">
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">১. চাকরির ধরন / Type of Service <span class="pks-req">*</span></span>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="চাকরির ধরন">
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="service_type" value="Military" required data-review-label="১. চাকরির ধরন">
+                                <span>Military</span>
+                            </label>
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="service_type" value="Civilian" data-review-label="১. চাকরির ধরন">
+                                <span>Civilian</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-employer' ); ?>">২. অবসরকালীন দপ্তর/প্রতিষ্ঠানের নাম / Name of the Office/Organization at the Time of Retirement <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-employer' ); ?>" name="employer" type="text" required placeholder="যেমন: স্থানীয় সরকার প্রকৌশল অধিদপ্তর" data-review-label="২. অবসরকালীন দপ্তর/প্রতিষ্ঠানের নাম">
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-designation' ); ?>">৩. অবসরের সময়কার পদবি / Designation at the Time of Retirement <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-designation' ); ?>" name="designation" type="text" required placeholder="যেমন: প্রধান প্রকৌশলী / উপ-সচিব" data-review-label="৩. অবসরের সময়কার পদবি">
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-joining_date' ); ?>">৪. চাকরিতে যোগদানের তারিখ / Date of Joining the Service <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-joining_date' ); ?>" name="joining_date" type="date" required data-review-label="৪. চাকরিতে যোগদানের তারিখ">
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-retirement_date' ); ?>">৫. চাকরি থেকে চূড়ান্ত অবসরের তারিখ / Date of Final Retirement from Service <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-retirement_date' ); ?>" name="retirement_date" type="date" required data-review-label="৫. চাকরি থেকে চূড়ান্ত অবসরের তারিখ">
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-ppo_number' ); ?>">৬. পিপিও/ইপিপিও নম্বর / PPO/ePPO Number <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-ppo_number' ); ?>" name="ppo_number" type="text" required placeholder="e.g. 456354657" data-review-label="৬. পিপিও/ইপিপিও নম্বর">
+                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে সংখ্যাটি ইংরেজি অঙ্কে লিখুন।</small>
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-heir_name' ); ?>">৭. পেনশনভোগীর উত্তরাধিকারীর নাম / Name of the Pension Beneficiary’s Legal Heir <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-heir_name' ); ?>" name="heir_name" type="text" required data-review-label="৭. পেনশনভোগীর উত্তরাধিকারীর নাম">
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-heir_relation' ); ?>">৮. পেনশনভোগীর উত্তরাধিকারীর সঙ্গে সম্পর্ক / Relationship with the Pension Beneficiary <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-heir_relation' ); ?>" name="heir_relation" type="text" required placeholder="যেমন: স্ত্রী / পুত্র / কন্যা" data-review-label="৮. উত্তরাধিকারীর সঙ্গে সম্পর্ক">
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-heir_mobile' ); ?>">৯. পেনশনভোগীর উত্তরাধিকারীর মোবাইল নম্বর / Mobile Number of the Pension Beneficiary’s Legal Heir <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-heir_mobile' ); ?>" name="heir_mobile" type="text" required value="0" data-review-label="৯. উত্তরাধিকারীর মোবাইল নম্বর">
+                        <small class="pks-hint">নির্দেশনা: আপনার অনুপস্থিতিতে আপনার উত্তরাধিকারীর সঙ্গে প্রয়োজনীয় যোগাযোগ বজায় রাখার জন্য চাইলে তার মোবাইল নম্বর প্রদান করতে পারেন। অনুগ্রহ করে সংখ্যাটি ইংরেজি অঙ্কে লিখুন। নম্বর দিতে না চাইলে “0” লিখুন।</small>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- ধাপ ৩ (Form - 3.pdf): সমিতি সংক্রান্ত তথ্য -->
+            <fieldset data-step hidden>
+                <legend tabindex="-1">সমিতি সংক্রান্ত তথ্য / Association Membership Information</legend>
+                <div class="pks-form-intro-box">
+                    <p>এই অংশে সদস্যপদ গ্রহণ, সেবামূলক অনুদান এবং সমিতির সঙ্গে সংশ্লিষ্ট প্রয়োজনীয় তথ্য প্রদান করা হবে। অনুগ্রহ করে প্রযোজ্য তথ্যগুলো সঠিকভাবে পূরণ করুন।</p>
+                </div>
+                <div class="pks-fields">
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-enrollment_date' ); ?>">১. সদস্যপদ গ্রহণের তারিখ / Date of Membership Enrollment <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-enrollment_date' ); ?>" name="enrollment_date" type="date" required value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" data-review-label="১. সদস্যপদ গ্রহণের তারিখ">
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">২. আপনি কি সমিতির গঠনতন্ত্র, নিয়ম-কানুন ও সিদ্ধান্তসমূহ মেনে চলতে সম্মত ও আগ্রহী? / Are you willing to abide by the Constitution, Rules, Regulations, and decisions of the Association? <span class="pks-req">*</span></span>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="গঠনতন্ত্রে সম্মতি">
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="agree_constitution" value="হ্যাঁ" required data-review-label="২. গঠনতন্ত্রে সম্মতি">
+                                <span>হ্যাঁ</span>
+                            </label>
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="agree_constitution" value="না" data-review-label="২. গঠনতন্ত্রে সম্মতি">
+                                <span>না</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">৩. সমিতির গঠনতন্ত্র, নিয়ম-কানুন ও শৃঙ্খলাবিধি লঙ্ঘন অথবা রাষ্ট্রের প্রচলিত আইনবিরোধী কোনো কর্মকাণ্ডে জড়িত হলে সংশ্লিষ্ট সদস্যের সদস্যপদ বাতিল, স্থগিত বা প্রত্যাহারের বিষয়ে সমিতির গঠনতন্ত্র অনুযায়ী গৃহীত সিদ্ধান্ত মেনে নিতে আপনি কি সম্মত? <span class="pks-req">*</span></span>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="শৃঙ্খলাবিধিতে সম্মতি">
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="agree_discipline" value="হ্যাঁ" required data-review-label="৩. শৃঙ্খলাবিধিতে সম্মতি">
+                                <span>হ্যাঁ</span>
+                            </label>
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="agree_discipline" value="না" data-review-label="৩. শৃঙ্খলাবিধিতে সম্মতি">
+                                <span>না</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">৪. আপনি কি বার্ষিক এককালীন ১,৫০০/- (এক হাজার পাঁচশত) টাকা সদস্য ফি ও সমিতির পরিচালন ফি হিসেবে প্রদান করে সদস্য হতে আগ্রহী? <span class="pks-req">*</span></span>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="বার্ষিক ফি সম্মতি">
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="agree_fee" value="হ্যাঁ" required data-review-label="৪. ১,৫০০/- ফি প্রদানে আগ্রহী">
+                                <span>হ্যাঁ</span>
+                            </label>
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="agree_fee" value="না" data-review-label="৪. ১,৫০০/- ফি প্রদানে আগ্রহী">
+                                <span>না</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">৫. আপনি কত টাকা পরিশোধ করেছেন? / How Much Have You Paid? <span class="pks-req">*</span></span>
+                        <small class="pks-hint" style="margin-bottom:0.45rem;">সদস্য হওয়ার জন্য ৫০০/- (পাঁচশত) টাকা এককালীন সদস্য ভর্তি ফি এবং এক বছরের জন্য ১,০০০/- (এক হাজার) টাকা বার্ষিক ফি প্রদান করতে হবে। সর্বমোট ১,৫০০/- (এক হাজার পাঁচশত) টাকা সমিতির পরিচালন ব্যয় নির্বাহের জন্য প্রদানযোগ্য।</small>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="পরিশোধিত টাকা">
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="paid_amount" value="1500" required checked data-review-label="৫. পরিশোধিত টাকা">
+                                <span>1500</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">৬. অর্থ পরিশোধের মাধ্যম / Payment Method <span class="pks-req">*</span></span>
+                        <small class="pks-hint" style="margin-bottom:0.45rem;">📱 bKash / Rocket: +880 1711-XXXXXX (ডেমো) — ব্যাংক থেকে পেমেন্ট করতে চাইলে, উপরের bKash নম্বরে ট্রান্সফার করতে পারবেন। যে মাধ্যমেই পেমেন্ট করা হোক না কেন, প্রযোজ্য ট্রান্সফার/Cash Out চার্জসহ নির্ধারিত অর্থ পরিশোধ করার অনুরোধ করা হচ্ছে। চার্জের উদাহরণ: ১,৫০০/- টাকার জন্য ৩০/- টাকা Cash Out চার্জস</small>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="অর্থ পরিশোধের মাধ্যম">
+                            <?php foreach ( $pay_opts as $pidx => $po ) : ?>
+                                <label class="pks-radio-pill">
+                                    <input type="radio" name="payment_method" value="<?php echo esc_attr( $po ); ?>" <?php echo 0 === $pidx ? 'required checked' : ''; ?> data-review-label="৬. অর্থ পরিশোধের মাধ্যম">
+                                    <span><?php echo esc_html( $po ); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-payment_sender' ); ?>">৭. যে বিকাশ/রকেট নম্বর থেকে অর্থ পাঠিয়েছেন। / Payment Sender’s bKash/Rocket Number <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-payment_sender' ); ?>" name="payment_sender" type="text" required placeholder="প্রেরকের নম্বর (ইংরেজি অঙ্কে) অথবা Transaction ID" data-review-label="৭. প্রেরকের বিকাশ/রকেট নম্বর">
+                        <small class="pks-hint">নির্দেশনা: সকল নম্বর ইংরেজি অঙ্কে লিখুন। বিকাশ/রকেটে টাকা পাঠালে প্রেরকের নম্বর এবং ব্যাংকের মাধ্যমে পাঠালে ট্রানজেকশন আইডি (Transaction ID) উল্লেখ করুন। নিবন্ধন নিশ্চিত করতে পেমেন্ট রসিদের স্ক্রিনশট অর্থ সম্পাদকের WhatsApp অ্যাকাউন্টে পাঠান।</small>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <span class="pks-label-heading">৮. আপনি কি সমিতির তহবিলে স্বেচ্ছায় অতিরিক্ত অর্থ প্রদান করতে আগ্রহী? / Are you willing to make an additional voluntary contribution to the Association’s fund? <span class="pks-req">*</span></span>
+                        <div class="pks-radio-group" role="radiogroup" aria-label="স্বেচ্ছা অনুদান">
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="voluntary_donate" value="হ্যাঁ" required data-review-label="৮. তহবিলে স্বেচ্ছা অনুদান">
+                                <span>হ্যাঁ</span>
+                            </label>
+                            <label class="pks-radio-pill">
+                                <input type="radio" name="voluntary_donate" value="না" checked data-review-label="৮. তহবিলে স্বেচ্ছা অনুদান">
+                                <span>না</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="pks-field pks-field-full">
+                        <label for="<?php echo esc_attr( $id . '-donation_amount' ); ?>">৯. আপনি সমিতির তহবিলে অতিরিক্ত কত টাকা অর্থ প্রদান করতে আগ্রহী? <span class="pks-req">*</span></label>
+                        <input id="<?php echo esc_attr( $id . '-donation_amount' ); ?>" name="donation_amount" type="number" required value="0" min="0" data-review-label="৯. অতিরিক্ত অনুদানের পরিমাণ">
+                        <small class="pks-hint">অনুগ্রহ করে টাকার পরিমাণ অঙ্কে লিখুন এবং এ বিষয়ে সমিতির নির্ধারিত সদস্যদের সঙ্গে যোগাযোগ করুন। অতিরিক্ত অর্থ প্রদান করতে আগ্রহী না হলে অনুগ্রহ করে ইংরেজি অঙ্কে “0” (শূন্য) লিখুন।</small>
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-photo' ); ?>">১০. আইডি কার্ডের জন্য আপনার একটি ছবি আপলোড করুন। Please upload a photo for your ID card</label>
+                        <input id="<?php echo esc_attr( $id . '-photo' ); ?>" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে সামনের দিক থেকে তোলা সাম্প্রতিক, পরিষ্কার ও পাসপোর্ট সাইজের ছবি আপলোড করুন। Accepted file formats: JPG, JPEG, PNG. Maximum file size: 10 MB</small>
+                    </div>
+                    <div class="pks-field">
+                        <label for="<?php echo esc_attr( $id . '-signature' ); ?>">১১. আইডি কার্ডের জন্য আপনার স্বাক্ষর আপলোড করুন। Please upload your signature for your ID card</label>
+                        <input id="<?php echo esc_attr( $id . '-signature' ); ?>" name="signature" type="file" accept="image/jpeg,image/png,image/webp">
+                        <small class="pks-hint">নির্দেশনা: সাদা কাগজের ওপর স্বাক্ষর করে পর্যাপ্ত আলোতে তোলা পরিষ্কার ও স্পষ্ট স্বাক্ষরের ছবি আপলোড করুন। Accepted file formats: JPG, JPEG, PNG. Maximum file size: 10 MB</small>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- ধাপ ৪ (Form - 4.pdf): তথ্য প্রদানের ঘোষণা ও যাচাই -->
+            <fieldset data-step hidden>
+                <legend tabindex="-1">তথ্য প্রদানের ঘোষণা</legend>
                 <div class="pks-review-box">
                     <dl class="pks-review" data-review></dl>
                 </div>
                 <label class="pks-consent">
                     <input type="checkbox" required>
-                    <span><?php echo esc_html( $labels['consent'] ); ?></span>
+                    <span>আমি ঘোষণা করছি যে, এই ফর্মে প্রদত্ত সকল তথ্য ও নথি আমি জেনে-বুঝে, স্বেচ্ছায় এবং সঠিক তথ্যের ভিত্তিতে প্রদান করছি। আমার জ্ঞাতসারে এখানে কোনো ভুয়া, মিথ্যা, ভুল, অসম্পূর্ণ বা বিভ্রান্তিকর তথ্য নেই। আমি সম্মতি দিচ্ছি যে, আমার প্রদত্ত তথ্য ও নথি ৫০% পেনশন সমর্থনকারী কল্যাণ সমিতি, বাংলাদেশ-এর সদস্য নিবন্ধন, তথ্য সংরক্ষণ, যোগাযোগ, যাচাই এবং বৈধ সাংগঠনিক ও সদস্যস্বার্থসংশ্লিষ্ট কার্যক্রমে প্রয়োজন অনুযায়ী ব্যবহার ও সংরক্ষণ করা যেতে পারে। এই ফর্মে কোনো ভুল, মিথ্যা, ভুয়া বা বিভ্রান্তিকর তথ্য প্রদান করা হলে তার সম্পূর্ণ দায়ভার তথ্য প্রদানকারী সদস্যের।</span>
                 </label>
                 <p class="pks-error" data-error hidden role="alert"></p>
             </fieldset>
@@ -484,12 +819,12 @@ function pks_render_membership() {
         <div class="pks-finished-card" data-finished tabindex="-1" hidden>
             <div class="pks-finished-badge" aria-hidden="true">✓</div>
             <h3 data-finished-heading><?php echo esc_html( $labels['complete'] ); ?></h3>
-            <p><strong>Reference ID:</strong> <code data-ref-code>—</code> · Status: <strong>Pending Backend Approval</strong></p>
+            <p><strong>রেফারেন্স কোড:</strong> <code data-ref-code>—</code> · অবস্থা: <strong>অ্যাডমিন অনুমোদনের অপেক্ষায় (Pending)</strong></p>
             <dl class="pks-review" data-final-summary></dl>
             <div class="pks-actions">
-                <button type="button" class="pks-btn-primary" data-print>Print summary</button>
-                <a class="pks-btn-secondary pks-link-btn" href="/members/">View Member Profiles</a>
-                <button type="button" class="pks-btn-secondary" data-reset>Submit another entry</button>
+                <button type="button" class="pks-btn-primary" data-print>প্রিন্ট সামারি</button>
+                <a class="pks-btn-secondary pks-link-btn" href="/members/">সদস্য তালিকা দেখুন</a>
+                <button type="button" class="pks-btn-secondary" data-reset>নতুন আরেকটি আবেদন করুন</button>
             </div>
         </div>
     </section>
