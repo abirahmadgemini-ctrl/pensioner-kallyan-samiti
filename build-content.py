@@ -803,4 +803,5 @@ for item in data:
         'url': url,
     })
 (ROOT / 'search-index.json').write_text(json.dumps(search_idx, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+(ROOT / 'theme/pensioner-kallyan/assets/search-index.json').write_text(json.dumps(search_idx, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(f'Generated {len(data)} entries in plugin/pks-demo/content.json and {len(search_idx)} items in search-index.json')

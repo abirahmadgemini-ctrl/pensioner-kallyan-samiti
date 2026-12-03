@@ -21,6 +21,13 @@ add_action( 'wp_enqueue_scripts', function () {
         wp_get_theme()->get( 'Version' ),
         true
     );
+    wp_add_inline_script(
+        'pensioner-kallyan-site',
+        'window.pksSiteConfig = ' . wp_json_encode( array(
+            'searchIndexUrl' => get_theme_file_uri( 'assets/search-index.json' ),
+        ) ) . ';',
+        'before'
+    );
 } );
 
 add_action( 'after_setup_theme', function () {

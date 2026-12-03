@@ -246,13 +246,20 @@
     let searchIndex = null;
     async function getSearchIndex() {
         if (searchIndex) return searchIndex;
-        try {
-            const res = await fetch('/search-index.json');
-            if (res.ok) {
-                searchIndex = await res.json();
-                return searchIndex;
-            }
-        } catch (e) {}
+        const candidates = [
+            window.pksSiteConfig && window.pksSiteConfig.searchIndexUrl,
+            '/wp-content/themes/pensioner-kallyan/assets/search-index.json',
+            '/search-index.json'
+        ].filter(Boolean);
+        for (const url of candidates) {
+            try {
+                const res = await fetch(url);
+                if (res.ok) {
+                    searchIndex = await res.json();
+                    return searchIndex;
+                }
+            } catch (e) {}
+        }
         return [];
     }
 
