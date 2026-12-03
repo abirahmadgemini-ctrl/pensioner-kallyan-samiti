@@ -43,15 +43,35 @@ def fetch(url):
     with opener.open(url, timeout=30) as resp:
         return resp.read()
 
-def clean_html(raw_html):
-    text = raw_html.decode('utf-8', errors='replace')
-    # Strip any logged-in admin bar markup & CSS/JS so public static preview is clean
-    text = re.sub(r'<div id="wpadminbar"[^>]*>.*?</div><!-- #wpadminbar -->', '', text, flags=re.S)
-    text = re.sub(r'<div id="wpadminbar".*?</div>\s*(?=<script|</body>)', '', text, flags=re.S)
+def strip_admin_bar(text):
+    idx = text.find('<div id="wpadminbar"')
+    if idx != -1:
+        depth = 0
+        pos = idx
+        n = len(text)
+        while pos < n:
+            next_open = text.find('<div', pos)
+            next_close = text.find('</div>', pos)
+            if next_close == -1:
+                break
+            if next_open != -1 and next_open < next_close:
+                depth += 1
+                pos = next_open + 4
+            else:
+                depth -= 1
+                pos = next_close + 6
+                if depth <= 0:
+                    text = text[:idx] + text[pos:]
+                    break
     text = re.sub(r'<link[^>]+admin-bar[^>]+>\s*', '', text)
     text = re.sub(r'<style[^>]+admin-bar[^>]*>.*?</style>\s*', '', text, flags=re.S)
     text = re.sub(r'<script[^>]+admin-bar[^>]*>.*?</script>\s*', '', text, flags=re.S)
     text = text.replace(' admin-bar', '').replace('admin-bar ', '')
+    return text
+
+def clean_html(raw_html):
+    text = raw_html.decode('utf-8', errors='replace')
+    text = strip_admin_bar(text)
 
     # Collect local asset URLs (CSS, JS, images, fonts)
     pattern = re.escape(BASE) + r'(/wp-(?:content|includes)/[^\s"\'<>)]+)'
