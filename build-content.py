@@ -273,7 +273,7 @@ quick_reg_card = block('shortcode', '[pks_quick_reg]')
 
 def hero_slide(image_key, eyebrow_txt, heading_txt, lead_txt, primary_cta, secondary_cta, heading_level=1, include_form=False):
     src = '{{media:' + image_key + '}}'
-    gradient = 'linear-gradient(104deg, rgba(6,52,35,0.88) 0%, rgba(10,74,49,0.70) 38%, rgba(14,92,60,0.32) 64%, rgba(6,40,26,0.14) 100%)'
+    gradient = 'linear-gradient(102deg, rgba(6,52,35,0.92) 0%, rgba(10,74,49,0.78) 34%, rgba(14,92,60,0.22) 52%, rgba(6,40,26,0.0) 64%)'
     left_copy = group(
         p(esc(eyebrow_txt), 'eyebrow')
         + h(heading_txt, heading_level)
@@ -309,7 +309,7 @@ hero_slider = group(
         ('দশ দফা দাবি দেখুন', '/our-advocacy/'),
         ('মূল লিফলেট (PDF)', '/leaflet/'),
         heading_level=1,
-        include_form=True,
+        include_form=False,
     )
     + hero_slide(
         'hero-1',
@@ -319,7 +319,7 @@ hero_slider = group(
         ('নিবন্ধন ফর্ম পূরণ করুন', '/membership/'),
         ('নির্বাহী কমিটি ২০২৫–২৬', '/committee/'),
         heading_level=2,
-        include_form=True,
+        include_form=False,
     )
     + hero_slide(
         'hero-2',
@@ -329,11 +329,13 @@ hero_slider = group(
         ('কার্যক্রম ও সেবামূলক কাজ', '/social-work/'),
         ('সদস্য নামের তালিকা', '/members/'),
         heading_level=2,
-        include_form=True,
+        include_form=False,
     ),
     'pks-hero-slider',
     'full',
 )
+
+quick_reg_section = section(quick_reg_card, 'cream', 'section-band pks-quick-reg-band')
 
 # Section 2: Opening Appeal & Strategic Pillars from PDF
 pdf_appeal = section(
@@ -606,7 +608,7 @@ faq_band = group(
     'full',
 )
 
-add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + pdf_appeal + ten_demands_home + members_home + gallery_and_community + faq_band + news_section + notices_section)
+add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + quick_reg_section + pdf_appeal + ten_demands_home + members_home + gallery_and_community + faq_band + news_section + notices_section)
 
 # ---------------------------------------------------------------------------
 # 3. প্রতিটি মেনু ও সাব-মেনুর পূর্ণাঙ্গ বাংলা-প্রধান পেজ

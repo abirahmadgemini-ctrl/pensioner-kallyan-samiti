@@ -742,10 +742,11 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
   margin-block-start: 0 !important;
   min-height: clamp(470px, 46vw, 620px);
   color: var(--wp--preset--color--white);
+  background-color: #063423;
 }
 
 .homepage-cover .wp-block-cover__image-background {
-  object-position: center 8% !important;
+  object-position: right 14% !important;
 }
 
 .homepage-cover .wp-block-cover__inner-container {
@@ -754,13 +755,16 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
   max-width: 1240px;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 3vw, 2.25rem) !important;
+  position: relative;
+  z-index: 2;
 }
 
 .hero-content {
-  max-width: 100% !important;
+  max-width: 600px !important;
   margin-inline: 0 !important;
   padding-inline: 0 !important;
-  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(4.25rem, 6.5vw, 5.5rem);
+  padding-block: clamp(1.75rem, 3.8vw, 3rem) clamp(3.5rem, 5.5vw, 4.5rem);
+  text-shadow: 0 2px 14px rgba(4, 24, 15, 0.58);
 }
 
 .hero-content > * {
@@ -2065,11 +2069,17 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
 
   .homepage-cover,
   .pks-hero-slider > .wp-block-cover {
-    min-height: 450px;
+    min-height: 490px !important;
+    padding-top: clamp(12.5rem, 44vw, 15.5rem) !important;
+    padding-bottom: 3.75rem !important;
   }
 
   .homepage-cover .wp-block-cover__image-background {
-    object-position: center 8% !important;
+    object-position: 72% 22% !important;
+  }
+
+  .homepage-cover .wp-block-cover__background {
+    background: linear-gradient(180deg, rgba(6, 52, 35, 0.08) 0%, rgba(6, 52, 35, 0.44) 40%, rgba(6, 52, 35, 0.90) 68%, rgba(6, 52, 35, 0.96) 100%) !important;
   }
 
   .pks-hero-controls {
@@ -2763,9 +2773,25 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
   }
 
   .homepage-cover {
-    padding-top: clamp(15.5rem, 19.5vw, 17.5rem) !important;
-    padding-bottom: 3.5rem !important;
-    min-height: clamp(680px, 62vw, 800px) !important;
+    padding-top: clamp(14.5rem, 18vw, 15.75rem) !important;
+    padding-bottom: 4.5rem !important;
+    min-height: clamp(580px, 50vw, 650px) !important;
+    background-color: #063423;
+  }
+
+  .homepage-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #063423 0%, #063423 192px, rgba(6, 52, 35, 0.65) 216px, rgba(6, 52, 35, 0) 248px);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .homepage-cover .wp-block-cover__image-background {
+    top: 192px !important;
+    height: calc(100% - 192px) !important;
+    object-position: right 14% !important;
   }
 
   .subpage-cover {
@@ -2836,7 +2862,46 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
   color: var(--wp--preset--color--deep) !important;
 }
 
-/* 2-Column Hero Layout with Elevated Senior Registration Card on Right */
+/* Docked Horizontal Quick Registration Band below Hero (keeps character faces 100% clear) */
+.pks-quick-reg-band {
+  padding-block: clamp(1.35rem, 2.5vw, 2rem) !important;
+  border-bottom: 1px solid #D5E4DC;
+  margin-block: 0 !important;
+}
+
+.pks-quick-reg-band .pks-hero-form-card {
+  width: 100% !important;
+  max-width: 1240px !important;
+  margin-inline: auto !important;
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  box-shadow: 0 14px 34px rgba(11, 66, 41, 0.11);
+}
+
+@media (min-width: 961px) {
+  .pks-quick-reg-band .pks-quick-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+    align-items: end;
+  }
+
+  .pks-quick-reg-band .pks-quick-row {
+    display: contents;
+  }
+
+  .pks-quick-reg-band .pks-quick-submit {
+    min-height: 46px;
+    margin-top: 0;
+  }
+
+  .pks-quick-reg-band .pks-quick-note {
+    grid-column: 1 / -1;
+    text-align: left;
+    margin-top: 0.15rem !important;
+  }
+}
+
+/* 2-Column Hero Layout with Elevated Senior Registration Card */
 .pks-hero-grid {
   width: 100%;
   max-width: 1240px !important;
@@ -2854,7 +2919,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
 }
 
 .hero-content {
-  padding-block: 1rem 2rem !important;
+  padding-block: 1.5rem 3.75rem !important;
 }
 
 .hero-content h1,
