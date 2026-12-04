@@ -100,6 +100,8 @@ function pks_demo_media() {
         'gallery-digital-literacy'=> 'প্রবীণ সদস্যদের স্মার্টফোন ও ডিজিটাল পেনশন কর্মশালা',
         'gallery-carrom-club'     => 'ক্লাব রুমে ইনডোর ক্যারম প্রতিযোগিতা ও প্রবীণ আড্ডা',
         'gallery-tree-planting'   => 'প্রবীণ সদস্যদের যৌথ বৃক্ষরোপণ ও পরিবেশবান্ধব সমাজসেবা',
+        'annual-plan'             => 'বার্ষিক পরিকল্পনা ও রেজুলুশন পর্যালোচনা সভা',
+        'district-network'        => '৬৪ জেলা ও ৮ বিভাগীয় সাংগঠনিক সমন্বয় নেটওয়ার্ক',
     );
     $media = array();
     foreach ( $labels as $key => $label ) {
@@ -246,7 +248,7 @@ function pks_install_demo( $force = false ) {
     }
 
     $member_groups = array();
-    foreach ( array( 'committee' => 'Executive Committee', 'member' => 'Approved Members' ) as $slug => $name ) {
+    foreach ( array( 'committee' => 'Executive Committee', 'member' => 'Approved Members', 'founder' => 'Founders', 'advisory' => 'Advisory Committee' ) as $slug => $name ) {
         $term   = get_term_by( 'slug', $slug, 'pks_member_group' );
         $result = $term ? array( 'term_id' => $term->term_id ) : wp_insert_term( $name, 'pks_member_group', array( 'slug' => $slug ) );
         if ( is_wp_error( $result ) ) {
@@ -460,19 +462,21 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
         'pks_member_table'
     );
 
-    $group        = in_array( $atts['group'], array( 'member', 'committee' ), true ) ? $atts['group'] : 'member';
-    $is_committee = ( 'committee' === $group );
-    $default_tier = in_array( $atts['default_tier'], array( 'all', 'general', 'life' ), true ) ? $atts['default_tier'] : 'all';
-    $default_view = in_array( $atts['default_view'], array( 'cards', 'slider', 'compact', 'list' ), true ) ? $atts['default_view'] : 'cards';
-    $per_page     = max( 4, (int) $atts['per_page'] );
+    $group          = in_array( $atts['group'], array( 'member', 'committee', 'founder', 'advisory' ), true ) ? $atts['group'] : 'member';
+    $is_committee   = ( 'committee' !== $group ) ? false : true;
+    $is_general_dir = ( 'member' === $group );
+    $is_founder     = ( 'founder' === $group );
+    $default_tier   = in_array( $atts['default_tier'], array( 'all', 'general', 'life' ), true ) ? $atts['default_tier'] : 'all';
+    $default_view   = in_array( $atts['default_view'], array( 'hierarchy', 'cards', 'slider', 'compact', 'list' ), true ) ? $atts['default_view'] : 'cards';
+    $per_page       = max( 4, (int) $atts['per_page'] );
 
     $members = get_posts( array(
         'post_type'      => 'pks_profile',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'no_found_rows'  => true,
-        'orderby'        => $is_committee ? 'menu_order' : 'date',
-        'order'          => $is_committee ? 'ASC' : 'DESC',
+        'orderby'        => $is_general_dir ? 'date' : 'menu_order',
+        'order'          => $is_general_dir ? 'DESC' : 'ASC',
         'tax_query'      => array(
             array(
                 'taxonomy' => 'pks_member_group',
@@ -504,15 +508,17 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
 
     foreach ( $members as $idx => $m ) {
         $pid          = $m->ID;
-        $mno          = get_post_meta( $pid, '_pks_member_no', true ) ?: ( $is_committee ? sprintf( 'EC-%02d', $idx + 1 ) : sprintf( 'PKS-2026-%03d', $idx + 1 ) );
+        $fallback_pfx = $is_founder ? sprintf( 'প্রতিষ্ঠাতা %s', pks_bn_digits( sprintf( '%02d', $idx + 1 ) ) ) : ( 'advisory' === $group ? sprintf( 'AD-%02d', $idx + 1 ) : ( $is_committee ? sprintf( 'EC-%02d', $idx + 1 ) : sprintf( 'PKS-2026-%03d', $idx + 1 ) ) );
+        $mno          = get_post_meta( $pid, '_pks_member_no', true ) ?: $fallback_pfx;
         $name_bn      = get_post_meta( $pid, '_pks_member_name_bn', true );
-        $employer     = get_post_meta( $pid, '_pks_member_employer', true ) ?: ( $m->post_excerpt ?: 'কেন্দ্রীয় নির্বাহী পরিষদ' );
+        $employer     = get_post_meta( $pid, '_pks_member_employer', true ) ?: ( $m->post_excerpt ?: 'পেনশনার কল্যাণ সমিতি' );
         $service      = get_post_meta( $pid, '_pks_member_service_type', true ) ?: 'Civilian';
-        $present_addr = get_post_meta( $pid, '_pks_member_present_addr', true ) ?: ( get_post_meta( $pid, '_pks_member_district', true ) ?: ( $is_committee ? 'কেন্দ্রীয় দপ্তর, ঢাকা' : '—' ) );
+        $present_addr = get_post_meta( $pid, '_pks_member_present_addr', true ) ?: ( get_post_meta( $pid, '_pks_member_district', true ) ?: 'কেন্দ্রীয় দপ্তর, ঢাকা' );
         $district     = pks_extract_district( get_post_meta( $pid, '_pks_member_district', true ), $present_addr );
         $division     = get_post_meta( $pid, '_pks_member_division', true ) ?: pks_district_to_division( $district, $present_addr );
-        $tier         = get_post_meta( $pid, '_pks_member_tier', true ) ?: ( $is_committee ? 'নির্বাহী কমিটি' : 'সাধারণ সদস্য' );
-        $is_life      = $is_committee ? ( $idx < 2 ) : ( false !== strpos( $tier, 'আজীবন' ) || false !== stripos( $tier, 'Life' ) );
+        $tier         = get_post_meta( $pid, '_pks_member_tier', true ) ?: ( $is_general_dir ? 'সাধারণ সদস্য' : 'নির্বাহী পরিষদ' );
+        $ftier        = get_post_meta( $pid, '_pks_founder_tier', true ) ?: '4';
+        $is_life      = $is_founder ? ( '1' === (string) $ftier ) : ( ! $is_general_dir ? ( $idx < 2 ) : ( false !== strpos( $tier, 'আজীবন' ) || false !== stripos( $tier, 'Life' ) ) );
 
         if ( $is_life ) {
             ++$life_count;
@@ -539,6 +545,7 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
             'dist_aliases' => $d_alias,
             'division'     => $division,
             'tier'         => $tier,
+            'ftier'        => (string) $ftier,
             'is_life'      => $is_life,
             'link'         => get_permalink( $pid ),
             'avatar'       => get_the_post_thumbnail( $pid, 'medium', array( 'class' => 'pks-roster-avatar-img', 'decoding' => 'async' ) ),
@@ -573,19 +580,27 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
     $uid        = wp_unique_id( 'pks-roster-' );
     $init_count = ( 'general' === $default_tier ) ? $general_count : ( ( 'life' === $default_tier ) ? $life_count : $tot_count );
 
+    $count_headline = 'মোট ' . esc_html( pks_bn_digits( $init_count ) ) . ' জন সদস্য তালিকাভুক্ত · ৬৪ জেলা ও ' . esc_html( $div_total ) . 'টি বিভাগ';
+    if ( $is_committee ) {
+        $count_headline = 'মোট ' . esc_html( $tot_bn ) . ' জন নির্বাহী কমিটির সদস্য তালিকাভুক্ত';
+    } elseif ( $is_founder ) {
+        $count_headline = 'মোট ' . esc_html( $tot_bn ) . ' জন প্রতিষ্ঠাতা সদস্য স্তরভিত্তিক তালিকাভুক্ত';
+    } elseif ( 'advisory' === $group ) {
+        $count_headline = 'মোট ' . esc_html( $tot_bn ) . ' জন উপদেষ্টা পরিষদের সদস্য তালিকাভুক্ত';
+    }
     ob_start();
     ?>
-    <div id="<?php echo esc_attr( $uid ); ?>" class="pks-roster pks-member-table alignwide is-view-<?php echo esc_attr( $default_view ); ?> <?php echo $is_committee ? 'is-committee-roster' : ''; ?>" data-pks-roster data-group="<?php echo esc_attr( $group ); ?>" data-default-tier="<?php echo esc_attr( $default_tier ); ?>" data-default-view="<?php echo esc_attr( $default_view ); ?>" data-default-perpage="<?php echo esc_attr( (string) $per_page ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
+    <div id="<?php echo esc_attr( $uid ); ?>" class="pks-roster pks-member-table alignwide is-view-<?php echo esc_attr( $default_view ); ?> <?php echo ! $is_general_dir ? 'is-committee-roster' : ''; ?>" data-pks-roster data-group="<?php echo esc_attr( $group ); ?>" data-default-tier="<?php echo esc_attr( $default_tier ); ?>" data-default-view="<?php echo esc_attr( $default_view ); ?>" data-default-perpage="<?php echo esc_attr( (string) $per_page ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
         <div class="pks-roster-head">
             <div class="pks-roster-title-wrap">
                 <span class="pks-roster-kicker"><?php echo esc_html( $atts['kicker'] ); ?></span>
                 <h3><?php echo esc_html( $atts['title'] ); ?></h3>
-                <p class="pks-roster-count" data-pks-roster-count><?php echo $is_committee ? 'মোট ' . esc_html( $tot_bn ) . ' জন নির্বাহী কমিটির সদস্য তালিকাভুক্ত' : 'মোট ' . esc_html( pks_bn_digits( $init_count ) ) . ' জন সদস্য তালিকাভুক্ত · ৬৪ জেলা ও ' . esc_html( $div_total ) . 'টি বিভাগ'; ?></p>
+                <p class="pks-roster-count" data-pks-roster-count><?php echo $count_headline; ?></p>
             </div>
             <div class="pks-roster-controls">
                 <label class="screen-reader-text" for="<?php echo esc_attr( $uid ); ?>-q">সদস্য খুঁজুন</label>
-                <input id="<?php echo esc_attr( $uid ); ?>-q" type="search" class="pks-roster-search" data-pks-roster-search placeholder="<?php echo $is_committee ? 'নাম বা পদবি খুঁজুন...' : 'নাম, জেলা, দপ্তর বা আইডি খুঁজুন...'; ?>">
-                <?php if ( ! $is_committee ) : ?>
+                <input id="<?php echo esc_attr( $uid ); ?>-q" type="search" class="pks-roster-search" data-pks-roster-search placeholder="<?php echo ! $is_general_dir ? 'নাম বা পদবি খুঁজুন...' : 'নাম, জেলা, দপ্তর বা আইডি খুঁজুন...'; ?>">
+                <?php if ( $is_general_dir ) : ?>
                 <div class="pks-roster-filters" role="group" aria-label="সদস্য ধরন ফিল্টার">
                     <button type="button" class="pks-roster-filter <?php echo 'all' === $default_tier ? 'is-active' : ''; ?>" data-pks-roster-filter="all" aria-pressed="<?php echo 'all' === $default_tier ? 'true' : 'false'; ?>">সকল (<?php echo esc_html( $tot_bn ); ?>)</button>
                     <button type="button" class="pks-roster-filter is-green <?php echo 'general' === $default_tier ? 'is-active' : ''; ?>" data-pks-roster-filter="general" aria-pressed="<?php echo 'general' === $default_tier ? 'true' : 'false'; ?>">সাধারণ সদস্য (<?php echo esc_html( $gen_bn ); ?>)</button>
@@ -593,6 +608,9 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
                 </div>
                 <?php endif; ?>
                 <div class="pks-roster-views" role="group" aria-label="তালিকা দেখার ধরন">
+                    <?php if ( $is_founder ) : ?>
+                        <button type="button" class="pks-roster-view-btn <?php echo 'hierarchy' === $default_view ? 'is-active' : ''; ?>" data-pks-roster-view="hierarchy" aria-pressed="<?php echo 'hierarchy' === $default_view ? 'true' : 'false'; ?>">স্তরভিত্তিক কার্ড</button>
+                    <?php endif; ?>
                     <button type="button" class="pks-roster-view-btn <?php echo 'cards' === $default_view ? 'is-active' : ''; ?>" data-pks-roster-view="cards" aria-pressed="<?php echo 'cards' === $default_view ? 'true' : 'false'; ?>">কার্ড ভিউ</button>
                     <button type="button" class="pks-roster-view-btn <?php echo 'slider' === $default_view ? 'is-active' : ''; ?>" data-pks-roster-view="slider" aria-pressed="<?php echo 'slider' === $default_view ? 'true' : 'false'; ?>">স্লাইডার / সোয়াইপ</button>
                     <button type="button" class="pks-roster-view-btn <?php echo 'compact' === $default_view ? 'is-active' : ''; ?>" data-pks-roster-view="compact" aria-pressed="<?php echo 'compact' === $default_view ? 'true' : 'false'; ?>">কমপ্যাক্ট গ্রিড</button>
@@ -601,7 +619,7 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
             </div>
         </div>
 
-        <?php if ( ! $is_committee ) : ?>
+        <?php if ( $is_general_dir ) : ?>
         <div class="pks-roster-subfilters" aria-label="বিভাগ, জেলা ও চাকরির ধরন অনুযায়ী ফিল্টার">
             <div class="pks-roster-select-wrap">
                 <label for="<?php echo esc_attr( $uid ); ?>-div">বিভাগ:</label>
@@ -667,7 +685,9 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
         <?php endif; ?>
 
         <div class="pks-roster-list">
-            <?php foreach ( $rows_data as $r ) : ?>
+            <?php
+            $render_roster_card = function ( $r ) {
+                ?>
                 <article class="pks-roster-row <?php echo $r['is_life'] ? 'is-life' : 'is-general'; ?>" data-tier="<?php echo $r['is_life'] ? 'life' : 'general'; ?>" data-division="<?php echo esc_attr( $r['division'] ); ?>" data-district="<?php echo esc_attr( $r['district'] ); ?>" data-dist-en="<?php echo esc_attr( $r['dist_aliases'] ); ?>" data-service="<?php echo esc_attr( $r['service'] ); ?>" data-search="<?php echo esc_attr( $r['search_blob'] ); ?>">
                     <div class="pks-roster-card-banner" aria-hidden="true">
                         <span class="pks-member-id-pill"><?php echo esc_html( $r['mno'] ); ?></span>
@@ -704,7 +724,41 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
                         </div>
                     </div>
                 </article>
-            <?php endforeach; ?>
+                <?php
+            };
+
+            if ( $is_founder ) :
+                $founder_tiers = array(
+                    '1' => array( 'is-tier-apex', 'স্তর ০১ · সর্বোচ্চ প্রতিষ্ঠাতা নেতৃত্ব', 'প্রতিষ্ঠাতা ও কেন্দ্রীয় সভাপতি', '১ জন শীর্ষ পদাধিকারী', 'is-cols-1' ),
+                    '2' => array( 'is-tier-exec', 'স্তর ০২ · নির্বাহী ও সহ-প্রতিষ্ঠাতা নেতৃত্ব', 'প্রতিষ্ঠাতা সাধারণ সম্পাদক ও সহ-প্রতিষ্ঠাতা', '২ জন দায়িত্বশীল', 'is-cols-2' ),
+                    '3' => array( 'is-tier-advisors', 'স্তর ০৩ · প্রতিষ্ঠাতা উপদেষ্টা ও সমন্বয়ক পর্ষদ', 'উপদেষ্টা, অর্থ ও সাংগঠনিক সমন্বয়কবৃন্দ', '৩ জন সমন্বয়ক ও উপদেষ্টা', 'is-cols-3' ),
+                    '4' => array( 'is-tier-members', 'স্তর ০৪ · অন্যান্য প্রতিষ্ঠাতা সদস্যবৃন্দ', 'অন্যান্য সম্মানিত প্রতিষ্ঠাতা সদস্য (আলাদা আলাদা কার্ড)', 'একাধিক প্রতিষ্ঠাতা সদস্য', 'is-cols-multi' ),
+                );
+                foreach ( $founder_tiers as $tk => list( $tcls, $teye, $ttitle, $tcnt, $tcols ) ) :
+                    $tk_str    = (string) $tk;
+                    $tier_rows = array_values( array_filter( $rows_data, function ( $item ) use ( $tk_str ) { return $item['ftier'] === $tk_str; } ) );
+                    if ( empty( $tier_rows ) ) continue;
+                    ?>
+                    <section class="pks-tier-band <?php echo esc_attr( $tcls ); ?>" data-founder-tier-band="<?php echo esc_attr( $tk ); ?>">
+                        <div class="pks-tier-head">
+                            <div>
+                                <span class="pks-tier-eyebrow"><?php echo esc_html( $teye ); ?></span>
+                                <h3 class="pks-tier-title"><?php echo esc_html( $ttitle ); ?></h3>
+                            </div>
+                            <span class="pks-tier-count"><?php echo esc_html( $tcnt ); ?></span>
+                        </div>
+                        <div class="pks-tier-cards <?php echo esc_attr( $tcols ); ?>">
+                            <?php foreach ( $tier_rows as $r ) { $render_roster_card( $r ); } ?>
+                        </div>
+                    </section>
+                    <?php
+                endforeach;
+            else :
+                foreach ( $rows_data as $r ) {
+                    $render_roster_card( $r );
+                }
+            endif;
+            ?>
         </div>
         <div class="pks-roster-slider-bar" data-pks-roster-slider-bar hidden>
             <button type="button" class="pks-page-btn pks-slider-prev" data-pks-roster-sprev>← পূর্ববর্তী</button>

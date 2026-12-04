@@ -32,6 +32,8 @@ routes = [
     '/updates/category/online-portal/',
     '/member-group/committee/',
     '/member-group/member/',
+    '/member-group/founder/',
+    '/member-group/advisory/',
 ]
 for entry in data:
     if entry.get('status') == 'pending':

@@ -675,7 +675,8 @@
        ====================================================================== */
     document.querySelectorAll('[data-pks-filter-group]').forEach((group) => {
         const buttons = Array.from(group.querySelectorAll('.pks-filter-pill'));
-        const container = group.parentElement;
+        const advocacyShowcase = group.closest('.pks-advocacy-showcase');
+        const container = advocacyShowcase || group.parentElement;
         const items = Array.from(container.querySelectorAll('.agenda-list .wp-block-post, .pks-branch-card'));
         if (!buttons.length || !items.length) return;
 
@@ -684,14 +685,18 @@
                 const filter = btn.dataset.filter;
                 buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
                 items.forEach((el) => {
-                    if (filter === 'all') {
-                        el.style.display = '';
-                        return;
+                    const match =
+                        filter === 'all' ||
+                        filter.split(',').some((kw) => el.textContent.toLowerCase().includes(kw.trim()));
+                    if (advocacyShowcase) {
+                        el.classList.toggle('pks-is-filtered-out', !match);
+                    } else {
+                        el.style.display = match ? '' : 'none';
                     }
-                    const txt = el.textContent.toLowerCase();
-                    const match = filter.split(',').some((kw) => txt.includes(kw.trim()));
-                    el.style.display = match ? '' : 'none';
                 });
+                if (advocacyShowcase) {
+                    advocacyShowcase.dispatchEvent(new CustomEvent('pks:demandsfiltered'));
+                }
             });
         });
     });
@@ -714,13 +719,16 @@
         'মূল বাংলা লিফলেট (PDF)': 'Original Bengali Leaflet (PDF)',
         'কমিটি ও নেটওয়ার্ক': 'Committees & Network',
         'ফাউন্ডারস নামের তালিকা': 'Founders Directory',
-        'নির্বাহী কমিটি (২০২৭–২০২৮)': 'Executive Committee (2027–2028)',
+        'নির্বাহী কমিটি (২০২৫–২০২৬)': 'Executive Committee (2025–2026)',
         'উপদেষ্টা কমিটি': 'Advisory Committee',
         'আওয়ার নেটওয়ার্ক: বিভাগীয় কমিটি': 'Our Network: Divisional Committees',
+        'বিভাগীয় কমিটি (৮ বিভাগ)': 'Divisional Committees (8 Divisions)',
         'জেলা কমিটিসমূহ (৬৪ জেলা)': 'District Committees (64 Districts)',
         'সিটি কর্পোরেশন কমিটি': 'City Corporation Committees',
         'কার্যক্রম ও ১০ দফা': '10 Demands',
         'দশ দফা দাবী': '10-Point Demands',
+        'স্বতন্ত্র মন্ত্রণালয় ও Same Grade': 'Separate Ministry & Same Grade',
+        '২৭ জুন জাতীয় পেনশন দিবস': '27 June National Pension Day',
         'কার্যক্রমসমূহ': 'Activities',
         'বার্ষিক পরিকল্পনা ও রেজুলুশন স্লট': 'Annual Plan & Resolutions',
         'সেবামূলক কাজ / সোশ্যাল ওয়ার্ক / হেলথ কেয়ার': 'Social Work & Healthcare',
@@ -732,6 +740,8 @@
         'সদস্য রেজিস্ট্রেশন ফর্ম': 'Member Registration Form',
         'সদস্যপদ নির্দেশিকা ও নিয়মাবলি': 'Membership Guide & Rules',
         'সংবাদ, নোটিশ ও গ্যালারি': 'News & Gallery',
+        'সংবাদ ও নোটিশ': 'News & Notices',
+        'গ্যালারি': 'Gallery',
         'নিউজ (News)': 'News',
         'টিভি নিউজ': 'TV News',
         'নিউজপেপার': 'Newspaper',
@@ -761,7 +771,7 @@
         'সর্বক্ষেত্রে Same Grade Same Pension ২০২৮': '<span class="has-sky-color">Same Grade Same Pension</span> Across All Services 2028',
         'প্রতি বছর ২৭ জুন জাতীয় পেনশন দিবস পালন ও পেনশনারদের ন্যায্য অধিকার প্রতিষ্ঠায় সারা বাংলাদেশের অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের সম্মিলিত উদ্যোগ।': 'A collective initiative of retired officers and staff across Bangladesh to observe 27 June as National Pension Day and secure pensioners’ fair rights.',
         'নিবন্ধন ফর্ম পূরণ করুন': 'Complete Registration Form',
-        'নির্বাহী কমিটি ২০২৭–২৮': 'Executive Committee 2027–28',
+        'নির্বাহী কমিটি ২০২৫–২৬': 'Executive Committee 2025–26',
         'পারিবারিক নিরাপত্তা ও প্রবীণ মর্যাদা': 'Family Security & Senior Citizens’ Dignity',
         'সর্বনিম্ন পেনশন ২০,০০০/- ও চিকিৎসা ভাতা ১৫,০০০/-': 'Minimum Pension 20,000/- & <span class="has-sky-color">Medical Allowance 15,000/-</span>',
         '২০ বছরের পারিবারিক পেনশন নিশ্চয়তা, ৬০+ বয়সে রেশন ও পরিবহন সুবিধা এবং বিশেষ চাহিদাসম্পন্ন সন্তানদের জন্য ৩ প্রজন্ম পর্যন্ত পেনশন দাবি।': '20-year family pension guarantee, ration and transport privileges at 60+, and 3-generation pension coverage for dependents with special needs.',
@@ -795,6 +805,8 @@
         'স্লাইডার / সোয়াইপ': 'Slider / Swipe',
         'সংক্ষিপ্ত তালিকা': 'Compact List',
         'বক্স গ্রিড': 'Box Grid',
+        'বিস্তারিত তালিকা': 'Detailed List',
+        'পেনশনার কল্যাণ সমিতি, বাংলাদেশের মূল বাংলা লিফলেট থেকে গৃহীত ১০ দফা ন্যায্য দাবিসমূহ। নিচের ভিউয়িং স্টাইল ও বিষয়ভিত্তিক ফিল্টার ব্যবহার করে আপনার সুবিধামতো পড়ুন:': 'The 10-point charter of fair demands adopted from the official Bengali leaflet of Pensioners Welfare Association, Bangladesh. Use the viewing styles and topic filters below to read comfortably:',
         '← পূর্ববর্তী': '← Previous',
         'পরবর্তী →': 'Next →',
         'মোবাইল বা মাউসে বাম-ডানে সোয়াইপ করে অথবা নম্বর ট্যাপ করে সবগুলো দফা দেখুন': 'Swipe left/right or tap a demand number below to explore all 10 points',
@@ -824,8 +836,8 @@
         /* Member List Section & Roster */
         'অনুমোদিত সদস্যদের নামের তালিকা': 'Directory of Approved Members',
         'অনুমোদিত সদস্যদের নামের তালিকা (সাধারণ ও আজীবন)': 'Approved Members Directory (General & Life)',
-        'নির্বাহী কমিটির নামের তালিকা (২০২৭–২০২৮)': 'Executive Committee Directory (2027–2028)',
-        'কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৭–২০২৮)': 'Central Executive Committee (2027–2028)',
+        'নির্বাহী কমিটির নামের তালিকা (২০২৫–২০২৬)': 'Executive Committee Directory (2025–2026)',
+        'কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৫–২০২৬)': 'Central Executive Committee (2025–2026)',
         'কেন্দ্রীয় নির্বাহী পরিষদ · EXECUTIVE COMMITTEE': 'Central Executive Council · EXECUTIVE COMMITTEE',
         'পূর্ণাঙ্গ তালিকা ও প্রোফাইল': 'Full Directory & Profiles',
         'পূর্ণাঙ্গ ডিরেক্টরি': 'Full Directory',
@@ -844,6 +856,7 @@
         '✕ ফিল্টার মুছুন': '✕ Reset Filters',
         'সকল জেলা': 'All Districts',
         'কার্ড ভিউ': 'Card View',
+        'স্তরভিত্তিক কার্ড': 'Hierarchy View',
         'কমপ্যাক্ট গ্রিড': 'Compact Grid',
         'প্রোফাইল দেখার ডিজাইন:': 'Profile View Style:',
         'ক্লাসিক কার্ড': 'Classic Card',
@@ -909,7 +922,7 @@
         '“Same Grade Same Pension” ও ২৭ জুন জাতীয় পেনশন দিবসের দাবিটি কী?': 'What are the “Same Grade Same Pension” & 27 June National Pension Day demands?',
         'মূল লিফলেট অনুযায়ী ২০২৮ সালের জুলাই মাসের মধ্যে সামরিক ও বেসামরিক সর্বক্ষেত্রে “Same Grade Same Pension” নীতি চালু করা এবং প্রতি বছর ২৭ জুনকে “জাতীয় পেনশন দিবস” ঘোষণা করার দাবি জানানো হয়েছে।': 'As stated in the official leaflet, the Association demands “Same Grade Same Pension” across military and civil services by July 2028 and recognition of 27 June as “National Pension Day”.',
         'গঠনতন্ত্র, রেজিস্ট্রেশন ডকুমেন্টস ও ফাউন্ডারদের তালিকা কোথায় পাওয়া যাবে?': 'Where can I find the Constitution, Registration Documents, and Founders List?',
-        'ওপরের “পরিচিতি ও নথি” এবং “কমিটি ও নেটওয়ার্ক” মেনু থেকে গঠনতন্ত্র, রেজিস্ট্রেশন ডকুমেন্টস, ফাউন্ডারস নামের তালিকা, নির্বাহী কমিটি ২০২৭–২০২৮ ও উপদেষ্টা কমিটি দেখতে পারবেন।': 'Visit the “About & Docs” and “Committees & Network” menus above for Constitution, Registration Documents, Founders List, Executive Committee (2027–2028), and Advisory Committee.',
+        'ওপরের “পরিচিতি ও নথি” এবং “কমিটি ও নেটওয়ার্ক” মেনু থেকে গঠনতন্ত্র, রেজিস্ট্রেশন ডকুমেন্টস, ফাউন্ডারস নামের তালিকা, নির্বাহী কমিটি ২০২৫–২০২৬ ও উপদেষ্টা কমিটি দেখতে পারবেন।': 'Visit the “About & Docs” and “Committees & Network” menus above for Constitution, Registration Documents, Founders List, Executive Committee (2025–2026), and Advisory Committee.',
         /* News & Notice Board */
         'সর্বশেষ সংবাদ ও মিডিয়া (News)': 'Latest News & Media',
         'সব সংবাদ দেখুন →': 'View All News →',
@@ -927,7 +940,7 @@
         'দেশের সকল জেলার অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের জন্য অনলাইন সদস্য ফর্ম ও ফি কাঠামো প্রকাশিত।': 'Online membership form and fee structure published for retired officers and staff across all districts.',
         'বিজ্ঞপ্তি: প্রতি বছর ২৭ জুন “জাতীয় পেনশন দিবস” পালন': 'Notice: Annual Observance of “National Pension Day” on 27 June',
         '৬৪ জেলা ও সিটি কর্পোরেশন কমিটির প্রস্তুতি ও আলোচনা সভার নির্দেশনা।': 'Guidance for all 64 district and city corporation committees to organize seminars and outreach.',
-        'বিজ্ঞপ্তি: ২০২৭–২০২৮ নির্বাহী কমিটি ও বার্ষিক পরিকল্পনা': 'Notice: 2027–2028 Executive Committee & Annual Plan',
+        'বিজ্ঞপ্তি: ২০২৫–২০২৬ নির্বাহী কমিটি ও বার্ষিক পরিকল্পনা': 'Notice: 2025–2026 Executive Committee & Annual Plan',
         'কেন্দ্রীয় ও উপদেষ্টা কমিটির সমন্বয় এবং বার্ষিক রেজুলুশন স্লট হালনাগাদ প্রসঙ্গে।': 'Coordination with central & advisory committees and updating annual resolution slots.',
         'Read more': 'Read more',
         'আরও পড়ুন': 'Read more',
@@ -1319,12 +1332,15 @@
 
         try {
             const savedView = localStorage.getItem('pks_roster_view_' + groupKey);
-            if (['cards', 'slider', 'compact', 'list'].includes(savedView)) activeView = savedView;
+            const allowedViews = groupKey === 'founder'
+                ? ['hierarchy', 'cards', 'slider', 'compact', 'list']
+                : ['cards', 'slider', 'compact', 'list'];
+            if (allowedViews.includes(savedView)) activeView = savedView;
         } catch (e) {}
 
         function setView(view) {
             activeView = view;
-            roster.classList.remove('is-view-cards', 'is-view-slider', 'is-view-compact', 'is-view-list');
+            roster.classList.remove('is-view-hierarchy', 'is-view-cards', 'is-view-slider', 'is-view-compact', 'is-view-list');
             roster.classList.add('is-view-' + view);
             viewBtns.forEach((b) => {
                 const active = b.dataset.pksRosterView === view;
@@ -1377,7 +1393,7 @@
 
         function renderPagination(totalMatched, totalPages, startIdx, endIdx) {
             if (!pagerEl) return;
-            if (activeView === 'slider' || totalMatched === 0 || perPage === 0 || totalPages <= 1) {
+            if (activeView === 'slider' || activeView === 'hierarchy' || totalMatched === 0 || perPage === 0 || totalPages <= 1 || groupKey !== 'member') {
                 pagerEl.hidden = true;
                 pagerEl.innerHTML = '';
                 return;
@@ -1426,14 +1442,15 @@
         function applyRosterFilters(scrollToTop) {
             const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
             const dq = distSearchInput ? distSearchInput.value.trim().toLowerCase() : '';
+            const isSimpleGroup = groupKey !== 'member';
             const matched = [];
 
             rows.forEach((row) => {
-                const tierOk = groupKey === 'committee' || activeTier === 'all' || row.dataset.tier === activeTier;
-                const divOk = groupKey === 'committee' || activeDivision === 'all' || row.dataset.division === activeDivision;
-                const distOk = groupKey === 'committee' || activeDistrict === 'all' || row.dataset.district === activeDistrict;
-                const distSearchOk = groupKey === 'committee' || !dq || ((row.dataset.district || '') + ' ' + (row.dataset.distEn || '')).toLowerCase().includes(dq);
-                const srvOk = groupKey === 'committee' || activeService === 'all' || row.dataset.service === activeService;
+                const tierOk = isSimpleGroup || activeTier === 'all' || row.dataset.tier === activeTier;
+                const divOk = isSimpleGroup || activeDivision === 'all' || row.dataset.division === activeDivision;
+                const distOk = isSimpleGroup || activeDistrict === 'all' || row.dataset.district === activeDistrict;
+                const distSearchOk = isSimpleGroup || !dq || ((row.dataset.district || '') + ' ' + (row.dataset.distEn || '')).toLowerCase().includes(dq);
+                const srvOk = isSimpleGroup || activeService === 'all' || row.dataset.service === activeService;
                 const hay = (row.dataset.search || row.textContent || '').toLowerCase();
                 const qOk = !q || hay.includes(q);
                 const ok = tierOk && divOk && distOk && distSearchOk && srvOk && qOk;
@@ -1446,12 +1463,13 @@
 
             lastMatched = matched;
             const totalMatched = matched.length;
-            const totalPages = perPage > 0 ? Math.max(1, Math.ceil(totalMatched / perPage)) : 1;
+            const effectivePerPage = (activeView === 'hierarchy' || isSimpleGroup && activeView !== 'slider') ? (groupKey === 'member' ? perPage : 0) : perPage;
+            const totalPages = effectivePerPage > 0 ? Math.max(1, Math.ceil(totalMatched / effectivePerPage)) : 1;
             if (currentPage > totalPages) currentPage = totalPages;
             if (currentPage < 1) currentPage = 1;
 
-            const startIdx = activeView === 'slider' ? sliderIndex : (perPage > 0 ? (currentPage - 1) * perPage : 0);
-            const endIdx = activeView === 'slider' ? Math.min(totalMatched, sliderIndex + 1) : (perPage > 0 ? Math.min(totalMatched, startIdx + perPage) : totalMatched);
+            const startIdx = activeView === 'slider' ? sliderIndex : (effectivePerPage > 0 ? (currentPage - 1) * effectivePerPage : 0);
+            const endIdx = activeView === 'slider' ? Math.min(totalMatched, sliderIndex + 1) : (effectivePerPage > 0 ? Math.min(totalMatched, startIdx + effectivePerPage) : totalMatched);
 
             if (activeView === 'slider') {
                 renderSliderState(matched);
@@ -1461,6 +1479,11 @@
                     row.hidden = idx < startIdx || idx >= endIdx;
                 });
             }
+
+            roster.querySelectorAll('[data-founder-tier-band]').forEach((band) => {
+                const hasVisible = Array.from(band.querySelectorAll('.pks-roster-row')).some((r) => !r.hidden);
+                band.hidden = !hasVisible;
+            });
 
             if (emptyEl) emptyEl.hidden = totalMatched > 0;
 
@@ -1472,6 +1495,14 @@
                     countEl.textContent = isEn
                         ? `Showing ${totalMatched} Executive Committee members`
                         : `মোট ${toBnDigits(totalMatched)} জন নির্বাহী কমিটির সদস্য তালিকাভুক্ত`;
+                } else if (groupKey === 'founder') {
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} Founders in organizational hierarchy`
+                        : `মোট ${toBnDigits(totalMatched)} জন প্রতিষ্ঠাতা সদস্য স্তরভিত্তিক তালিকাভুক্ত`;
+                } else if (groupKey === 'advisory') {
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} Advisory Committee members`
+                        : `মোট ${toBnDigits(totalMatched)} জন উপদেষ্টা পরিষদের সদস্য তালিকাভুক্ত`;
                 } else {
                     const contextParts = [];
                     if (activeDivision !== 'all') contextParts.push(activeDivision + (isEn ? ' Division' : ' বিভাগ'));
@@ -1704,35 +1735,48 @@
     }
 
     /* ======================================================================
-       6. Interactive 10 Demands Showcase (Carousel Swipe, List & Box Grid)
+       6. Interactive 10 Demands Showcase (Homepage + /our-advocacy/ Page)
        ====================================================================== */
-    document.querySelectorAll('[data-pks-demands-showcase]').forEach((showcase) => {
-        const cards = Array.from(showcase.querySelectorAll('.pks-demand-card'));
+    function initDemandShowcase(showcase, opts) {
+        const allCards = Array.from(showcase.querySelectorAll(opts.cardsSelector));
         const modeBtns = Array.from(showcase.querySelectorAll('[data-dmode]'));
-        const dots = Array.from(showcase.querySelectorAll('[data-ddot]'));
+        const dotsWrap = showcase.querySelector('.pks-demands-dots');
         const prevBtn = showcase.querySelector('[data-pks-dprev]');
         const nextBtn = showcase.querySelector('[data-pks-dnext]');
         const countEl = showcase.querySelector('[data-pks-dcount]');
-        const stage = showcase.querySelector('.pks-demand-stage');
-        if (!cards.length) return;
+        const stage = showcase.querySelector(opts.stageSelector);
+        if (!allCards.length) return;
 
         const bnMap = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         const toBnNum = (n) => String(n).replace(/\d/g, (d) => bnMap[Number(d)]);
-        let currentIdx = Math.max(0, cards.findIndex((c) => c.classList.contains('is-current')));
-        let currentMode = 'carousel';
+        const modeClasses = ['is-mode-carousel', 'is-mode-list', 'is-mode-grid', 'is-mode-detailed'];
+        let currentMode = opts.defaultMode;
+        let currentIdx = Math.max(0, allCards.findIndex((c) => c.classList.contains('is-current')));
+        let dots = Array.from(showcase.querySelectorAll('[data-ddot]'));
+
+        allCards.forEach((c, idx) => {
+            if (idx % 2 === 1) c.classList.add('is-red-accent');
+            if (idx === 0 && !c.classList.contains('is-list-open')) c.classList.add('is-list-open');
+        });
 
         try {
-            const savedMode = localStorage.getItem('pks_demands_mode');
-            if (savedMode === 'carousel' || savedMode === 'list' || savedMode === 'grid') {
+            const savedMode = localStorage.getItem(opts.storageKey);
+            if (savedMode && opts.allowedModes.includes(savedMode)) {
                 currentMode = savedMode;
             }
         } catch (e) {}
 
+        function visibleCards() {
+            return allCards.filter((c) => !c.classList.contains('pks-is-filtered-out'));
+        }
+
         function syncLabels() {
+            const vis = visibleCards();
             const isEn = document.documentElement.lang.startsWith('en');
             if (countEl) {
-                const curStr = isEn ? String(currentIdx + 1) : toBnNum(currentIdx + 1);
-                const totStr = isEn ? String(cards.length) : toBnNum(cards.length);
+                const pos = vis.length ? currentIdx + 1 : 0;
+                const curStr = isEn ? String(pos) : toBnNum(pos);
+                const totStr = isEn ? String(vis.length) : toBnNum(vis.length);
                 countEl.textContent = `${curStr} / ${totStr}`;
             }
             dots.forEach((dot, i) => {
@@ -1741,9 +1785,36 @@
             });
         }
 
+        function rebuildDynamicDots() {
+            if (opts.staticDots || !dotsWrap) return;
+            const vis = visibleCards();
+            dotsWrap.innerHTML = '';
+            const isEn = document.documentElement.lang.startsWith('en');
+            dots = vis.map((_, i) => {
+                const raw = String(i + 1).padStart(2, '0');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'pks-ddot' + (i === currentIdx ? ' is-active' : '');
+                btn.dataset.ddot = String(i);
+                btn.setAttribute('aria-label', 'দফা ' + toBnNum(raw));
+                btn.setAttribute('aria-pressed', i === currentIdx ? 'true' : 'false');
+                btn.textContent = isEn ? raw : toBnNum(raw);
+                btn.addEventListener('click', () => setIndex(i));
+                dotsWrap.appendChild(btn);
+                return btn;
+            });
+        }
+
         function setIndex(nextIdx) {
-            currentIdx = (nextIdx + cards.length) % cards.length;
-            cards.forEach((c, i) => c.classList.toggle('is-current', i === currentIdx));
+            const vis = visibleCards();
+            allCards.forEach((c) => c.classList.remove('is-current'));
+            if (!vis.length) {
+                currentIdx = 0;
+                syncLabels();
+                return;
+            }
+            currentIdx = ((nextIdx % vis.length) + vis.length) % vis.length;
+            vis.forEach((c, i) => c.classList.toggle('is-current', i === currentIdx));
             dots.forEach((d, i) => {
                 const active = i === currentIdx;
                 d.classList.toggle('is-active', active);
@@ -1753,35 +1824,41 @@
         }
 
         function setMode(mode) {
-            currentMode = mode;
-            showcase.classList.remove('is-mode-carousel', 'is-mode-list', 'is-mode-grid');
-            showcase.classList.add('is-mode-' + mode);
+            currentMode = opts.allowedModes.includes(mode) ? mode : opts.defaultMode;
+            modeClasses.forEach((cls) => showcase.classList.remove(cls));
+            showcase.classList.add('is-mode-' + currentMode);
             modeBtns.forEach((b) => {
-                const active = b.dataset.dmode === mode;
+                const active = b.dataset.dmode === currentMode;
                 b.classList.toggle('is-active', active);
                 b.setAttribute('aria-selected', active ? 'true' : 'false');
             });
             try {
-                localStorage.setItem('pks_demands_mode', mode);
+                localStorage.setItem(opts.storageKey, currentMode);
             } catch (e) {}
         }
 
         modeBtns.forEach((btn) => {
-            btn.addEventListener('click', () => setMode(btn.dataset.dmode || 'carousel'));
+            btn.addEventListener('click', () => setMode(btn.dataset.dmode || opts.defaultMode));
         });
 
         if (prevBtn) prevBtn.addEventListener('click', () => setIndex(currentIdx - 1));
         if (nextBtn) nextBtn.addEventListener('click', () => setIndex(currentIdx + 1));
-        dots.forEach((dot) => {
-            dot.addEventListener('click', () => setIndex(Number(dot.dataset.ddot || 0)));
-        });
+        if (opts.staticDots) {
+            dots.forEach((dot) => {
+                dot.addEventListener('click', () => setIndex(Number(dot.dataset.ddot || 0)));
+            });
+        }
 
         /* List mode row click-to-expand accordion with smooth height/opacity animation */
-        cards.forEach((card) => {
+        allCards.forEach((card) => {
             let anim = null;
             card.addEventListener('click', (e) => {
                 if (currentMode !== 'list') return;
-                if (e.target.closest('a')) return;
+                if (e.target.closest('.wp-block-post-excerpt__more-link')) return;
+                const titleLink = e.target.closest('.wp-block-post-title a');
+                if (titleLink && card.classList.contains('is-list-open')) return;
+                if (e.target.closest('a') && !titleLink) return;
+                if (titleLink) e.preventDefault();
 
                 const isOpening = !card.classList.contains('is-list-open');
                 if (anim) {
@@ -1790,10 +1867,10 @@
                 }
 
                 const startH = card.offsetHeight;
+                const bodyEls = Array.from(card.querySelectorAll(opts.bodySelector));
                 if (isOpening) {
                     card.classList.add('is-list-open');
                     const endH = card.scrollHeight;
-                    const bodyEls = Array.from(card.querySelectorAll('p, a'));
                     bodyEls.forEach((el) => {
                         el.animate(
                             [{ opacity: 0 }, { opacity: 1 }],
@@ -1813,7 +1890,6 @@
                         };
                     }
                 } else {
-                    const bodyEls = Array.from(card.querySelectorAll('p, a'));
                     bodyEls.forEach((el) => {
                         el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out' });
                     });
@@ -1883,9 +1959,40 @@
             if (e.key === 'ArrowRight') setIndex(currentIdx + 1);
         });
 
+        showcase.addEventListener('pks:demandsfiltered', () => {
+            currentIdx = 0;
+            rebuildDynamicDots();
+            setIndex(0);
+        });
+
         document.addEventListener('pks:langchange', syncLabels);
+        rebuildDynamicDots();
         setMode(currentMode);
         setIndex(currentIdx);
+    }
+
+    document.querySelectorAll('[data-pks-demands-showcase]').forEach((showcase) => {
+        initDemandShowcase(showcase, {
+            cardsSelector: '.pks-demand-card',
+            stageSelector: '.pks-demand-stage',
+            storageKey: 'pks_demands_mode',
+            defaultMode: 'carousel',
+            allowedModes: ['carousel', 'list', 'grid'],
+            staticDots: true,
+            bodySelector: 'p, a',
+        });
+    });
+
+    document.querySelectorAll('.pks-advocacy-showcase').forEach((showcase) => {
+        initDemandShowcase(showcase, {
+            cardsSelector: '.agenda-list .wp-block-post',
+            stageSelector: '.agenda-list .wp-block-post-template',
+            storageKey: 'pks_advocacy_mode',
+            defaultMode: 'grid',
+            allowedModes: ['grid', 'carousel', 'list', 'detailed'],
+            staticDots: false,
+            bodySelector: '.wp-block-post-excerpt',
+        });
     });
 
     /* Modern Multi-Photo Album Gallery, Mixed-Ratio Guard & Accessible Lightbox */
@@ -2190,6 +2297,114 @@
             }
         });
     });
+
+    /* Universal Smart Previous-Page Back Bar (All Subpages, Profiles, Demands, News, Archives) */
+    const isLandingHome =
+        (document.body.classList.contains('home') ||
+            window.location.pathname === '/' ||
+            window.location.pathname === '/index.html') &&
+        !window.location.search.includes('s=');
+    const mainEl = document.querySelector('main');
+
+    if (!isLandingHome && mainEl && !document.querySelector('.pks-back-bar')) {
+        const curPath = window.location.pathname;
+        let refPath = '';
+        let hasSameOriginRef = false;
+        if (document.referrer) {
+            try {
+                const refUrl = new URL(document.referrer);
+                if (refUrl.origin === window.location.origin && refUrl.href !== window.location.href) {
+                    hasSameOriginRef = true;
+                    refPath = refUrl.pathname;
+                }
+            } catch (e) {}
+        }
+
+        let fallbackHref = '/';
+        if (curPath.startsWith('/demand/')) {
+            fallbackHref = '/our-advocacy/';
+        } else if (curPath.startsWith('/profile/founder-')) {
+            fallbackHref = '/founders/';
+        } else if (curPath.startsWith('/profile/advisor-')) {
+            fallbackHref = '/advisory-committee/';
+        } else if (curPath.startsWith('/profile/')) {
+            if (document.querySelector('a[href*="/founders/"]')) fallbackHref = '/founders/';
+            else if (document.querySelector('a[href*="/advisory-committee/"]')) fallbackHref = '/advisory-committee/';
+            else fallbackHref = '/committee/';
+        } else if (curPath.startsWith('/updates/')) {
+            fallbackHref = '/news/';
+        }
+
+        const routeNames = {
+            '/': ['হোমপেজ', 'Home'],
+            '/founders/': ['ফাউন্ডারস নামের তালিকা', 'Founders Directory'],
+            '/committee/': ['নির্বাহী কমিটি (২০২৫–২০২৬)', 'Executive Committee (2025–2026)'],
+            '/advisory-committee/': ['উপদেষ্টা কমিটি', 'Advisory Committee'],
+            '/our-advocacy/': ['আমাদের ১০ দফা ন্যায্য দাবীসমূহ', '10-Point Fair Demands'],
+            '/general-members/': ['সাধারণ সদস্যদের তালিকা', 'General Members Directory'],
+            '/members/': ['সদস্য তালিকা', 'Members Directory'],
+            '/news/': ['সংবাদ ও মিডিয়া', 'News & Media'],
+            '/notices/': ['নোটিশ বোর্ড', 'Notice Board'],
+            '/photo-gallery/': ['ফটো গ্যালারি', 'Photo Gallery'],
+        };
+
+        const backBar = document.createElement('nav');
+        backBar.className = 'pks-back-bar alignfull';
+        backBar.setAttribute('aria-label', 'পূর্ববর্তী পাতায় ফেরার নেভিগেশন');
+        backBar.innerHTML =
+            '<div class="pks-back-bar-inner">' +
+            '<div class="pks-back-actions">' +
+            '<button type="button" class="pks-back-btn" data-pks-back-btn></button>' +
+            '<a class="pks-back-home-link" href="/" data-pks-back-home></a>' +
+            '</div>' +
+            '<span class="pks-back-context" data-pks-back-ctx></span>' +
+            '</div>';
+
+        const coverAnchor = mainEl.querySelector('.subpage-cover, .profile-hero-banner');
+        if (coverAnchor) {
+            coverAnchor.insertAdjacentElement('afterend', backBar);
+        } else {
+            mainEl.insertAdjacentElement('afterbegin', backBar);
+        }
+
+        const backBtn = backBar.querySelector('[data-pks-back-btn]');
+        const homeLink = backBar.querySelector('[data-pks-back-home]');
+        const ctxEl = backBar.querySelector('[data-pks-back-ctx]');
+
+        function syncBackBarLang() {
+            const isEn = document.documentElement.lang.startsWith('en');
+            const targetPath = hasSameOriginRef ? refPath : fallbackHref;
+            const knownPair = routeNames[targetPath];
+            if (backBtn) {
+                backBtn.textContent = isEn ? '← Back to Previous Page' : '← আগের পাতায় ফিরুন';
+            }
+            if (homeLink) {
+                homeLink.textContent = isEn ? '🏠 Home' : '🏠 হোমপেজ';
+                homeLink.style.display = targetPath === '/' ? 'none' : '';
+            }
+            if (ctxEl) {
+                if (knownPair) {
+                    ctxEl.textContent = isEn
+                        ? (hasSameOriginRef ? 'Came from: ' : 'Parent section: ') + knownPair[1]
+                        : (hasSameOriginRef ? 'আগের পাতা: ' : 'সংশ্লিষ্ট পাতা: ') + knownPair[0];
+                } else {
+                    ctxEl.textContent = isEn ? 'Quick Return Navigation' : 'সহজ প্রত্যাবর্তন নেভিগেশন';
+                }
+            }
+        }
+        syncBackBarLang();
+        document.addEventListener('pks:langchange', syncBackBarLang);
+
+        if (backBtn) {
+            backBtn.addEventListener('click', () => {
+                if (hasSameOriginRef && window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = fallbackHref;
+                }
+            });
+        }
+    }
 
     const scrollBtn = document.createElement('button');
     scrollBtn.type = 'button';
