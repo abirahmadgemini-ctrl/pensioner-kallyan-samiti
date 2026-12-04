@@ -1223,31 +1223,36 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
 }
 
 .pks-faq-band .wp-block-details summary::after {
-  content: "▾";
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
+  content: "";
+  display: inline-block;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.42);
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
-  font-size: 1.05rem;
-  line-height: 1;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background-color: rgba(255, 255, 255, 0.14);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75L8 10.25L12.5 5.75' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 16px 16px;
+  box-sizing: border-box;
   transform: rotate(0deg);
+  transform-origin: center center;
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease;
   flex-shrink: 0;
 }
 
 .pks-faq-band .wp-block-details[open] summary::after {
   transform: rotate(180deg);
-  background: #C8283C;
+  background-color: #C8283C;
   border-color: #FFFFFF;
 }
 
 .pks-faq-band .wp-block-details summary:hover::after {
-  background: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+.pks-faq-band .wp-block-details[open] summary:hover::after {
+  background-color: #B01F32;
 }
 
 .pks-faq-band .wp-block-details p {
@@ -3230,26 +3235,27 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
 }
 
 .pks-demands-showcase.is-mode-list .pks-demand-card::after {
-  content: '▾';
+  content: "";
   grid-column: 3;
   grid-row: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: #EDF7F1;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #126E4B;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, color 220ms ease;
+  background-color: #EDF7F1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75L8 10.25L12.5 5.75' fill='none' stroke='%23126E4B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 14px 14px;
+  box-sizing: border-box;
+  transform-origin: center center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
 }
 
 .pks-demands-showcase.is-mode-list .pks-demand-card.is-list-open::after {
   transform: rotate(180deg);
-  background: #C8283C;
-  color: #FFFFFF;
+  background-color: #C8283C;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75L8 10.25L12.5 5.75' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .pks-demands-showcase.is-mode-list .pks-demand-num {
@@ -3534,26 +3540,27 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
 }
 
 .pks-advocacy-showcase.is-mode-list .agenda-list .wp-block-post::after {
-  content: '▾';
+  content: "";
   grid-column: 2;
   grid-row: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
+  display: inline-block;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: #EDF7F1;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #126E4B;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, color 220ms ease;
+  background-color: #EDF7F1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75L8 10.25L12.5 5.75' fill='none' stroke='%23126E4B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 14px 14px;
+  box-sizing: border-box;
+  transform-origin: center center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
 }
 
 .pks-advocacy-showcase.is-mode-list .agenda-list .wp-block-post.is-list-open::after {
   transform: rotate(180deg);
-  background: #C8283C;
-  color: #FFFFFF;
+  background-color: #C8283C;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 5.75L8 10.25L12.5 5.75' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .pks-advocacy-showcase.is-mode-list .agenda-list .wp-block-post-title {
@@ -4622,6 +4629,8 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
   appearance: none;
   width: 34px;
   height: 34px;
+  padding: 0 0 2px;
+  box-sizing: border-box;
   border-radius: 8px;
   border: 1.5px solid rgba(255, 255, 255, 0.78);
   background: rgba(11, 66, 41, 0.9);
