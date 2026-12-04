@@ -273,7 +273,7 @@ quick_reg_card = block('shortcode', '[pks_quick_reg]')
 
 def hero_slide(image_key, eyebrow_txt, heading_txt, lead_txt, primary_cta, secondary_cta, heading_level=1, include_form=False):
     src = '{{media:' + image_key + '}}'
-    gradient = 'linear-gradient(102deg, rgba(6,52,35,0.92) 0%, rgba(10,74,49,0.78) 34%, rgba(14,92,60,0.22) 52%, rgba(6,40,26,0.0) 64%)'
+    gradient = 'linear-gradient(15deg, rgba(5,36,24,0.92) 0%, rgba(7,52,34,0.80) 26%, rgba(10,74,49,0.20) 48%, rgba(6,40,26,0.0) 64%)'
     left_copy = group(
         p(esc(eyebrow_txt), 'eyebrow')
         + h(heading_txt, heading_level)
@@ -309,33 +309,31 @@ hero_slider = group(
         ('দশ দফা দাবি দেখুন', '/our-advocacy/'),
         ('মূল লিফলেট (PDF)', '/leaflet/'),
         heading_level=1,
-        include_form=False,
+        include_form=True,
     )
     + hero_slide(
-        'hero-1',
+        'hero-cover-1',
         'স্থাপিত: ২০২৬ · ৬৪ জেলায় সাংগঠনিক বিস্তার',
         'সর্বক্ষেত্রে <span class="has-sky-color">Same Grade Same Pension</span> ২০২৮',
         'প্রতি বছর ২৭ জুন জাতীয় পেনশন দিবস পালন ও পেনশনারদের ন্যায্য অধিকার প্রতিষ্ঠায় সারা বাংলাদেশের অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের সম্মিলিত উদ্যোগ।',
         ('নিবন্ধন ফর্ম পূরণ করুন', '/membership/'),
         ('নির্বাহী কমিটি ২০২৫–২৬', '/committee/'),
         heading_level=2,
-        include_form=False,
+        include_form=True,
     )
     + hero_slide(
-        'hero-2',
+        'hero-cover-2',
         'পারিবারিক নিরাপত্তা ও প্রবীণ মর্যাদা',
         'সর্বনিম্ন পেনশন ২০,০০০/- ও <span class="has-sky-color">চিকিৎসা ভাতা ১৫,০০০/-</span>',
         '২০ বছরের পারিবারিক পেনশন নিশ্চয়তা, ৬০+ বয়সে রেশন ও পরিবহন সুবিধা এবং বিশেষ চাহিদাসম্পন্ন সন্তানদের জন্য ৩ প্রজন্ম পর্যন্ত পেনশন দাবি।',
         ('কার্যক্রম ও সেবামূলক কাজ', '/social-work/'),
         ('সদস্য নামের তালিকা', '/members/'),
         heading_level=2,
-        include_form=False,
+        include_form=True,
     ),
     'pks-hero-slider',
     'full',
 )
-
-quick_reg_section = section(quick_reg_card, 'cream', 'section-band pks-quick-reg-band')
 
 # Section 2: Opening Appeal & Strategic Pillars from PDF
 pdf_appeal = section(
@@ -608,7 +606,7 @@ faq_band = group(
     'full',
 )
 
-add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + quick_reg_section + pdf_appeal + ten_demands_home + members_home + gallery_and_community + faq_band + news_section + notices_section)
+add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + pdf_appeal + ten_demands_home + members_home + gallery_and_community + faq_band + news_section + notices_section)
 
 # ---------------------------------------------------------------------------
 # 3. প্রতিটি মেনু ও সাব-মেনুর পূর্ণাঙ্গ বাংলা-প্রধান পেজ

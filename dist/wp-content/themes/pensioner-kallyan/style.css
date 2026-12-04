@@ -507,29 +507,49 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
 }
 
 .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
-  color: var(--wp--preset--color--white);
+  color: #FFFFFF;
   padding-block: 1.02rem;
-  padding-inline: 0.75rem;
+  padding-inline: 0.85rem;
   border-bottom: 4px solid transparent;
+  border-radius: 12px 12px 0 0;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:first-child > .wp-block-navigation-item__content {
-  padding-inline-start: 0.35rem;
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover,
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open,
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within {
+  background: #FFFFFF !important;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -2px 14px rgba(255, 255, 255, 0.28), inset 0 -4px 0 #C8283C;
 }
 
 .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
 .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content {
-  background: rgba(255, 255, 255, 0.16);
-  color: var(--wp--preset--color--white);
-  border-bottom-color: var(--wp--preset--color--sky);
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content,
+body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
+body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
+body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content {
+  background: transparent !important;
+  color: #0B4229 !important;
+  font-weight: 800;
+  text-shadow: none !important;
+  border-bottom-color: #C8283C !important;
 }
 
 .primary-nav .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
   color: var(--wp--preset--color--sky);
-  margin-inline-start: 0.28rem;
+  margin-inline-start: 0.2rem;
+  margin-inline-end: 0.45rem;
+  transition: transform 180ms ease, color 160ms ease;
+}
+
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation__submenu-icon,
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation__submenu-icon,
+.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation__submenu-icon {
+  color: #C8283C !important;
+  transform: rotate(180deg);
 }
 
 /* Invisible hover bridge & persistent open state so moving cursor down never closes submenu */
@@ -603,11 +623,11 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
 
 .primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover,
 .primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item__content:focus-visible {
-  background: linear-gradient(90deg, #D4F1E2 0%, #EAF8F1 100%) !important;
+  background: linear-gradient(90deg, #CBEFDF 0%, #E7F7EF 100%) !important;
   color: #0B4229 !important;
-  font-weight: 750;
+  font-weight: 800;
   border-bottom-color: transparent !important;
-  box-shadow: inset 4px 0 0 #C8283C, 0 4px 12px rgba(18, 110, 75, 0.12) !important;
+  box-shadow: inset 5px 0 0 #C8283C, 0 4px 14px rgba(11, 66, 41, 0.14) !important;
 }
 
 .primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item.has-child {
@@ -746,7 +766,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
 }
 
 .homepage-cover .wp-block-cover__image-background {
-  object-position: right 14% !important;
+  object-position: left top !important;
 }
 
 .homepage-cover .wp-block-cover__inner-container {
@@ -2069,17 +2089,17 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
 
   .homepage-cover,
   .pks-hero-slider > .wp-block-cover {
-    min-height: 490px !important;
-    padding-top: clamp(12.5rem, 44vw, 15.5rem) !important;
-    padding-bottom: 3.75rem !important;
+    min-height: 540px !important;
+    padding-top: clamp(17.5rem, 62vw, 22rem) !important;
+    padding-bottom: 3rem !important;
   }
 
   .homepage-cover .wp-block-cover__image-background {
-    object-position: 72% 22% !important;
+    object-position: 42% 8% !important;
   }
 
   .homepage-cover .wp-block-cover__background {
-    background: linear-gradient(180deg, rgba(6, 52, 35, 0.08) 0%, rgba(6, 52, 35, 0.44) 40%, rgba(6, 52, 35, 0.90) 68%, rgba(6, 52, 35, 0.96) 100%) !important;
+    background: linear-gradient(180deg, rgba(6, 52, 35, 0.04) 0%, rgba(6, 52, 35, 0.16) 34%, rgba(6, 52, 35, 0.88) 54%, rgba(6, 52, 35, 0.96) 100%) !important;
   }
 
   .pks-hero-controls {
@@ -2773,9 +2793,9 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
   }
 
   .homepage-cover {
-    padding-top: clamp(14.5rem, 18vw, 15.75rem) !important;
-    padding-bottom: 4.5rem !important;
-    min-height: clamp(580px, 50vw, 650px) !important;
+    padding-top: clamp(13.75rem, 17vw, 14.5rem) !important;
+    padding-bottom: 2.5rem !important;
+    min-height: clamp(650px, 56vw, 760px) !important;
     background-color: #063423;
   }
 
@@ -2791,7 +2811,7 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
   .homepage-cover .wp-block-cover__image-background {
     top: 192px !important;
     height: calc(100% - 192px) !important;
-    object-position: right 14% !important;
+    object-position: left top !important;
   }
 
   .subpage-cover {
@@ -2862,52 +2882,13 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
   color: var(--wp--preset--color--deep) !important;
 }
 
-/* Docked Horizontal Quick Registration Band below Hero (keeps character faces 100% clear) */
-.pks-quick-reg-band {
-  padding-block: clamp(1.35rem, 2.5vw, 2rem) !important;
-  border-bottom: 1px solid #D5E4DC;
-  margin-block: 0 !important;
-}
-
-.pks-quick-reg-band .pks-hero-form-card {
-  width: 100% !important;
-  max-width: 1240px !important;
-  margin-inline: auto !important;
-  padding: clamp(1.25rem, 2.4vw, 1.75rem);
-  box-shadow: 0 14px 34px rgba(11, 66, 41, 0.11);
-}
-
-@media (min-width: 961px) {
-  .pks-quick-reg-band .pks-quick-form {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.85rem 1rem;
-    align-items: end;
-  }
-
-  .pks-quick-reg-band .pks-quick-row {
-    display: contents;
-  }
-
-  .pks-quick-reg-band .pks-quick-submit {
-    min-height: 46px;
-    margin-top: 0;
-  }
-
-  .pks-quick-reg-band .pks-quick-note {
-    grid-column: 1 / -1;
-    text-align: left;
-    margin-top: 0.15rem !important;
-  }
-}
-
-/* 2-Column Hero Layout with Elevated Senior Registration Card */
+/* 2-Column Hero Layout with Elevated Senior Registration Card on Right & Uncovered Faces */
 .pks-hero-grid {
   width: 100%;
   max-width: 1240px !important;
   margin-inline: auto !important;
-  gap: clamp(1.5rem, 3.5vw, 2.75rem) !important;
-  align-items: center !important;
+  gap: clamp(1.25rem, 3vw, 2.5rem) !important;
+  align-items: flex-end !important;
 }
 
 .pks-hero-grid > .wp-block-column:first-child {
@@ -2915,27 +2896,42 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
 }
 
 .pks-hero-grid > .wp-block-column:last-child {
-  flex-basis: 44% !important;
+  flex-basis: 39% !important;
+  max-width: 455px !important;
+  margin-left: auto;
 }
 
 .hero-content {
-  padding-block: 1.5rem 3.75rem !important;
+  max-width: 540px !important;
+  padding-block: 0.5rem 0.5rem !important;
 }
 
 .hero-content h1,
 .hero-content h2 {
-  font-size: clamp(2.1rem, 3.9vw, 3.35rem) !important;
+  font-size: clamp(1.8rem, 2.95vw, 2.5rem) !important;
   line-height: 1.15 !important;
+  margin-block: 0.2rem 0.65rem !important;
+}
+
+.hero-content p:not(.eyebrow) {
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem) !important;
+  line-height: 1.5 !important;
 }
 
 .pks-hero-form-card {
   background: #FFFDF9;
   color: #18221D;
-  border-radius: 22px;
+  border-radius: 20px;
   border: 1px solid #C7D6CE;
   border-top: 5px solid #C8283C;
-  padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  padding: 1.15rem 1.35rem;
   box-shadow: 0 24px 52px rgba(7, 36, 22, 0.42);
+}
+
+@media (max-width: 960px) {
+  .hero-content {
+    padding-block: 0.5rem 1.25rem !important;
+  }
 }
 
 .pks-hero-form-head {
@@ -2965,42 +2961,42 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
 }
 
 .pks-hero-form-sub {
-  font-size: 0.94rem !important;
+  font-size: 0.88rem !important;
   color: #4B5851 !important;
-  margin: 0 0 1rem !important;
-  line-height: 1.45;
+  margin: 0 0 0.65rem !important;
+  line-height: 1.4;
 }
 
 .pks-quick-form {
   display: grid;
-  gap: 0.8rem;
+  gap: 0.55rem;
 }
 
 .pks-quick-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .pks-quick-form label {
   display: block;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 750;
   color: #0B4229;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.18rem;
 }
 
 .pks-quick-form input,
 .pks-quick-form select {
   width: 100%;
-  min-height: 46px;
-  padding: 0.55rem 0.8rem;
+  min-height: 40px;
+  padding: 0.42rem 0.72rem;
   border-radius: 10px;
   border: 1.5px solid #9CB4A7;
   background: #FFFFFF;
   color: #18221D;
   font: inherit;
-  font-size: 0.98rem;
+  font-size: 0.92rem;
 }
 
 .pks-quick-form input:focus,
@@ -3012,16 +3008,16 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
 
 .pks-quick-submit {
   width: 100%;
-  min-height: 50px;
+  min-height: 44px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(90deg, #0B4229 0%, #126E4B 100%);
   color: #FFFFFF;
   font: inherit;
-  font-size: 1.02rem;
+  font-size: 0.96rem;
   font-weight: 800;
   cursor: pointer;
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
 }
 
 .pks-quick-submit:hover {
