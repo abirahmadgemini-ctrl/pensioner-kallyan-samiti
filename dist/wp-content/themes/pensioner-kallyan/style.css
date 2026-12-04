@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.1.0
+Version: 2.2.0
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -464,7 +464,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .navigation-bar {
   box-shadow: 0 12px 28px rgba(5, 30, 19, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
-body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
   color: #FFFFFF !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
 }
@@ -506,7 +506,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
   align-items: center;
 }
 
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+.primary-nav .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
   color: #FFFFFF;
   padding-block: 1.02rem;
   padding-inline: 0.85rem;
@@ -517,25 +517,34 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within {
-  background: #FFFFFF !important;
-  border-radius: 12px 12px 0 0;
-  box-shadow: 0 -2px 14px rgba(255, 255, 255, 0.28), inset 0 -4px 0 #C8283C;
-}
+@media (min-width: 961px) {
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover,
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open,
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within {
+    background: #FFFFFF !important;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -2px 14px rgba(255, 255, 255, 0.28), inset 0 -4px 0 #C8283C;
+  }
 
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content,
-body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
-body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
-body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content {
-  background: transparent !important;
-  color: #0B4229 !important;
-  font-weight: 800;
-  text-shadow: none !important;
-  border-bottom-color: #C8283C !important;
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content,
+  body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
+  body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
+  body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content {
+    background: transparent !important;
+    color: #0B4229 !important;
+    font-weight: 800;
+    text-shadow: none !important;
+    border-bottom-color: #C8283C !important;
+  }
+
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation__submenu-icon,
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation__submenu-icon,
+  .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation__submenu-icon {
+    color: #C8283C !important;
+    transform: rotate(180deg);
+  }
 }
 
 .primary-nav .wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
@@ -543,13 +552,6 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
   margin-inline-start: 0.2rem;
   margin-inline-end: 0.45rem;
   transition: transform 180ms ease, color 160ms ease;
-}
-
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation__submenu-icon,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation__submenu-icon,
-.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation__submenu-icon {
-  color: #C8283C !important;
-  transform: rotate(180deg);
 }
 
 /* Invisible hover bridge & persistent open state so moving cursor down never closes submenu */
@@ -2090,16 +2092,22 @@ body:not(:has(.homepage-cover, .subpage-cover)) .primary-nav > .wp-block-navigat
   .homepage-cover,
   .pks-hero-slider > .wp-block-cover {
     min-height: 540px !important;
-    padding-top: clamp(17.5rem, 62vw, 22rem) !important;
-    padding-bottom: 3rem !important;
+    padding-top: 295px !important;
+    padding-bottom: 2.5rem !important;
+    background-color: #063423 !important;
   }
 
   .homepage-cover .wp-block-cover__image-background {
+    top: 0 !important;
+    height: 340px !important;
+    object-fit: cover !important;
     object-position: 42% 8% !important;
   }
 
   .homepage-cover .wp-block-cover__background {
-    background: linear-gradient(180deg, rgba(6, 52, 35, 0.04) 0%, rgba(6, 52, 35, 0.16) 34%, rgba(6, 52, 35, 0.88) 54%, rgba(6, 52, 35, 0.96) 100%) !important;
+    height: 342px !important;
+    bottom: auto !important;
+    background: linear-gradient(180deg, rgba(6, 52, 35, 0.02) 0%, rgba(6, 52, 35, 0.14) 56%, #063423 100%) !important;
   }
 
   .pks-hero-controls {

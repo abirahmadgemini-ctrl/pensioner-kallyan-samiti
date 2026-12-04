@@ -60,7 +60,7 @@
     /* ======================================================================
        1b. Mega-Menu Hover-Intent (keeps dropdown open while moving cursor down)
        ====================================================================== */
-    const navItems = Array.from(document.querySelectorAll('.primary-nav > .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
+    const navItems = Array.from(document.querySelectorAll('.primary-nav .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
     let closeTimer = null;
     function closeAllSubmenus(except) {
         navItems.forEach((item) => {
