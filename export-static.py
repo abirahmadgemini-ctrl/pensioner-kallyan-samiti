@@ -93,16 +93,28 @@ def clean_html(raw_html):
     # Rewrite bare home URL attributes BEFORE stripping BASE so <a href="BASE"> becomes href="/"
     text = re.sub(r'(href|action)=(["\'])' + re.escape(BASE) + r'\2', r'\1=\2/\2', text)
 
+    # Preserve public origin in og:url, profile og:image, and encoded/raw Share URLs
+    enc_base_url = urllib.parse.quote(BASE, safe='')
+    enc_pub_url = urllib.parse.quote(PUBLIC_ORIGIN, safe='')
+    text = text.replace(enc_base_url, enc_pub_url)
+    text = re.sub(r'(<meta\s+property="og:url"\s+content=")' + re.escape(BASE), r'\g<1>' + PUBLIC_ORIGIN, text)
+    text = re.sub(r'(data-pks-share-url=")' + re.escape(BASE), r'\g<1>' + PUBLIC_ORIGIN, text)
+    is_profile_og = 'property="og:type" content="profile"' in text
+    if is_profile_og:
+        text = re.sub(r'(<meta\s+property="og:image"\s+content=")' + re.escape(BASE), r'\g<1>' + PUBLIC_ORIGIN, text)
+        text = re.sub(r'(<meta\s+name="twitter:image"\s+content=")' + re.escape(BASE), r'\g<1>' + PUBLIC_ORIGIN, text)
+
     # Rewrite absolute local URLs to root-relative
     text = text.replace(BASE + '/', '/')
     text = text.replace(BASE, '')
     text = text.replace(esc_base + r'\/', r'\/')
     text = text.replace(esc_base, '')
-    # Rewrite og:image / og:url to PUBLIC_ORIGIN so social previews work everywhere
+    # Rewrite og:image to default site card on non-profile pages
     og_img = f'{PUBLIC_ORIGIN}/wp-content/themes/pensioner-kallyan/assets/og-logo.jpg'
     if 'property="og:image"' in text:
-        text = re.sub(r'(<meta\s+property="og:image"\s+content=")[^"]+(")', r'\g<1>' + og_img + r'\g<2>', text)
-        text = re.sub(r'(<meta\s+name="twitter:image"\s+content=")[^"]+(")', r'\g<1>' + og_img + r'\g<2>', text)
+        if not is_profile_og:
+            text = re.sub(r'(<meta\s+property="og:image"\s+content=")[^"]+(")', r'\g<1>' + og_img + r'\g<2>', text)
+            text = re.sub(r'(<meta\s+name="twitter:image"\s+content=")[^"]+(")', r'\g<1>' + og_img + r'\g<2>', text)
     else:
         og_tags = (
             f'<meta property="og:type" content="website" />\n'
@@ -124,6 +136,46 @@ for route in routes:
     out_dir = DIST if route == '/' else DIST / route.strip('/')
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'index.html').write_bytes(clean_html(raw))
+
+# Export static fallback JSON for [pks_district_hub] REST endpoint so all 64 districts paginate/filter cleanly on Cloudflare Pages
+district_pool = set(['ঢাকা'])
+for entry in data:
+    if entry.get('kind') == 'pks_profile' and entry.get('status') != 'pending':
+        d_val = (entry.get('meta') or {}).get('_pks_member_district', '')
+        if d_val:
+            district_pool.add(d_val.strip())
+
+static_districts = {}
+for d_name in sorted(district_pool):
+    all_rows = []
+    page_num = 1
+    while True:
+        q_url = f"{BASE}/wp-json/pks/v1/district-members?district={urllib.parse.quote(d_name)}&page={page_num}&per_page=24"
+        try:
+            payload = json.loads(fetch(q_url).decode('utf-8'))
+        except Exception:
+            break
+        batch = payload.get('members') or []
+        for m in batch:
+            for ukey in ('link', 'avatar_url'):
+                if isinstance(m.get(ukey), str) and m[ukey].startswith(BASE):
+                    m[ukey] = m[ukey][len(BASE):] or '/'
+            if m.get('avatar_url'):
+                parsed = urllib.parse.urlparse(m['avatar_url'])
+                if parsed.path.startswith('/wp-'):
+                    asset_urls.add(parsed.path)
+            all_rows.append(m)
+        if page_num >= int(payload.get('total_pages') or 1):
+            break
+        page_num += 1
+    static_districts[d_name] = all_rows
+
+static_api_dir = DIST / 'wp-json/pks/v1'
+static_api_dir.mkdir(parents=True, exist_ok=True)
+(static_api_dir / 'district-members-static.json').write_text(
+    json.dumps({'districts': static_districts}, ensure_ascii=False),
+    encoding='utf-8',
+)
 
 # Export 404 page
 try:
@@ -164,7 +216,7 @@ while queue:
 theme_assets_src = ROOT / 'theme/pensioner-kallyan/assets'
 theme_assets_dst = DIST / 'wp-content/themes/pensioner-kallyan/assets'
 theme_assets_dst.mkdir(parents=True, exist_ok=True)
-for fname in ['og-logo.jpg', 'favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'digital-kutum-logo.png', 'leaflet-official.pdf', 'search-index.json']:
+for fname in ['og-logo.jpg', 'favicon.ico', 'favicon.png', 'apple-touch-icon.png', 'digital-kutum-logo.png', 'leaflet-official.pdf', 'search-index.json', 'cover-bg.jpg', 'logo-bn.png', 'logo.png']:
     fsrc = theme_assets_src / fname
     if fsrc.is_file():
         shutil.copyfile(fsrc, theme_assets_dst / fname)

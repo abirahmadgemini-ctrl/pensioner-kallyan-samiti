@@ -10,19 +10,86 @@
     },
     "color": {
       "palette": [
-        { "name": "Deep Green", "slug": "deep", "color": "#0B4229" },
-        { "name": "Primary Green", "slug": "navy", "color": "#126E4B" },
-        { "name": "Sage Mint", "slug": "sky", "color": "#DDF0E6" },
-        { "name": "Soft Ice Mint", "slug": "ice", "color": "#EDF7F1" },
-        { "name": "Mist Gray", "slug": "mist", "color": "#E6ECE9" },
-        { "name": "Warm Cream", "slug": "cream", "color": "#FAF7F2" },
-        { "name": "Mint Alias", "slug": "mint", "color": "#DDF0E6" },
-        { "name": "Ink", "slug": "ink", "color": "#18221D" },
-        { "name": "Muted Slate", "slug": "muted", "color": "#4B5851" },
-        { "name": "Border Line", "slug": "line", "color": "#C7D6CE" },
-        { "name": "White", "slug": "white", "color": "#FFFFFF" },
-        { "name": "Association Green", "slug": "green", "color": "#126E4B" },
-        { "name": "Association Red", "slug": "accent", "color": "#C8283C" }
+        {
+          "name": "Deep Crimson",
+          "slug": "deep",
+          "color": "#9E1324"
+        },
+        {
+          "name": "Primary Crimson",
+          "slug": "navy",
+          "color": "#C8192C"
+        },
+        {
+          "name": "Soft Rose Highlight",
+          "slug": "sky",
+          "color": "#FFE4E7"
+        },
+        {
+          "name": "Cool Light Gray",
+          "slug": "ice",
+          "color": "#F2F3F6"
+        },
+        {
+          "name": "Silver Gray",
+          "slug": "mist",
+          "color": "#E6E8EC"
+        },
+        {
+          "name": "Neutral Light Gray",
+          "slug": "cream",
+          "color": "#F3F4F6"
+        },
+        {
+          "name": "Soft Blush Tint",
+          "slug": "mint",
+          "color": "#FCECEF"
+        },
+        {
+          "name": "Charcoal Ink",
+          "slug": "ink",
+          "color": "#1D2025"
+        },
+        {
+          "name": "Muted Gray",
+          "slug": "muted",
+          "color": "#525862"
+        },
+        {
+          "name": "Border Gray",
+          "slug": "line",
+          "color": "#D4D8DF"
+        },
+        {
+          "name": "White",
+          "slug": "white",
+          "color": "#FFFFFF"
+        },
+        {
+          "name": "Brand Red",
+          "slug": "green",
+          "color": "#C8192C"
+        },
+        {
+          "name": "Accent Crimson",
+          "slug": "accent",
+          "color": "#D01B2D"
+        },
+        {
+          "name": "Heritage Pine Green",
+          "slug": "sage-pine",
+          "color": "#1F5E43"
+        },
+        {
+          "name": "Soft Cream Sage",
+          "slug": "sage-cream",
+          "color": "#EAF3EC"
+        },
+        {
+          "name": "Cover Mint Cream",
+          "slug": "mint-cream",
+          "color": "#CBEBD6"
+        }
       ]
     },
     "typography": {
@@ -40,14 +107,35 @@
         }
       ],
       "fontSizes": [
-        { "name": "Small", "slug": "small", "size": "0.875rem" },
-        { "name": "Base", "slug": "medium", "size": "1.05rem" },
-        { "name": "Large", "slug": "large", "size": "1.35rem" },
-        { "name": "X-Large", "slug": "x-large", "size": "clamp(1.75rem, 3vw, 2.5rem)" }
+        {
+          "name": "Small",
+          "slug": "small",
+          "size": "0.875rem"
+        },
+        {
+          "name": "Base",
+          "slug": "medium",
+          "size": "1.05rem"
+        },
+        {
+          "name": "Large",
+          "slug": "large",
+          "size": "1.35rem"
+        },
+        {
+          "name": "X-Large",
+          "slug": "x-large",
+          "size": "clamp(1.75rem, 3vw, 2.5rem)"
+        }
       ]
     },
     "spacing": {
-      "units": ["px", "rem", "%", "vw"]
+      "units": [
+        "px",
+        "rem",
+        "%",
+        "vw"
+      ]
     }
   },
   "styles": {
@@ -76,7 +164,7 @@
           "letterSpacing": "-0.02em"
         },
         "color": {
-          "text": "var:preset|color|deep"
+          "text": "var:preset|color|ink"
         }
       },
       "h1": {
@@ -107,7 +195,7 @@
           "radius": "999px"
         },
         "color": {
-          "background": "var:preset|color|deep",
+          "background": "var:preset|color|accent",
           "text": "var:preset|color|white"
         },
         "spacing": {
@@ -126,7 +214,15 @@
     }
   },
   "templateParts": [
-    { "name": "header", "title": "Header", "area": "header" },
-    { "name": "footer", "title": "Footer", "area": "footer" }
+    {
+      "name": "header",
+      "title": "Header",
+      "area": "header"
+    },
+    {
+      "name": "footer",
+      "title": "Footer",
+      "area": "footer"
+    }
   ]
 }

@@ -39,20 +39,45 @@ add_action( 'after_setup_theme', function () {
         'pks-sections',
         array( 'label' => __( 'Pensioner Kallyan Sections', 'pensioner-kallyan' ) )
     );
+    if ( function_exists( 'register_block_pattern' ) ) {
+        register_block_pattern(
+            'pensioner-kallyan/profile-share-bar',
+            array(
+                'title'       => 'প্রোফাইল শেয়ার বাটন বার',
+                'description' => 'একক প্রোফাইল বা যেকোনো পেজে হোয়াটসঅ্যাপ, ফেসবুক ও লিংক কপি শেয়ার বাটন যুক্ত করে।',
+                'categories'  => array( 'pks-sections' ),
+                'content'     => '<!-- wp:shortcode -->[pks_profile_share]<!-- /wp:shortcode -->',
+            )
+        );
+    }
 } );
 
 add_action( 'wp_head', function () {
     $title   = wp_get_document_title();
     $desc    = get_bloginfo( 'description' ) ?: 'Pensioners Welfare Association, Bangladesh';
     $og_img  = get_theme_file_uri( 'assets/og-logo.jpg' );
+    $og_type = 'website';
     $fav_png = get_theme_file_uri( 'assets/favicon.png' );
     $fav_ico = get_theme_file_uri( 'assets/favicon.ico' );
     $apple   = get_theme_file_uri( 'assets/apple-touch-icon.png' );
     $og_url  = is_singular() ? get_permalink() : home_url( '/' );
+    if ( is_singular( 'pks_profile' ) ) {
+        $pid     = get_queried_object_id();
+        $og_type = 'profile';
+        $excerpt = $pid ? trim( wp_strip_all_tags( get_the_excerpt( $pid ) ) ) : '';
+        $mno     = $pid ? trim( (string) get_post_meta( $pid, '_pks_member_no', true ) ) : '';
+        if ( $excerpt || $mno ) {
+            $desc = trim( $excerpt . ( $mno ? ( $excerpt ? ' · ' : '' ) . 'সদস্য নং: ' . $mno : '' ) );
+        }
+        $thumb = $pid ? get_the_post_thumbnail_url( $pid, 'large' ) : '';
+        if ( $thumb ) {
+            $og_img = $thumb;
+        }
+    }
     echo '<link rel="icon" type="image/x-icon" href="' . esc_url( $fav_ico ) . '" />' . "\n";
     echo '<link rel="icon" type="image/png" sizes="64x64" href="' . esc_url( $fav_png ) . '" />' . "\n";
     echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $apple ) . '" />' . "\n";
-    echo '<meta property="og:type" content="website" />' . "\n";
+    echo '<meta property="og:type" content="' . esc_attr( $og_type ) . '" />' . "\n";
     echo '<meta property="og:title" content="' . esc_attr( $title ) . '" />' . "\n";
     echo '<meta property="og:description" content="' . esc_attr( $desc ) . '" />' . "\n";
     echo '<meta property="og:url" content="' . esc_url( $og_url ) . '" />' . "\n";

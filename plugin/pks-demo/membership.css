@@ -1,12 +1,12 @@
 .pks-membership {
-  border: 1px solid #C7D6CE;
-  border-top: 5px solid #0B4229;
+  border: 1px solid #D4D8DF;
+  border-top: 5px solid #9E1324;
   border-radius: 24px;
   padding: clamp(1.35rem, 4vw, 2.75rem);
   margin-block: 2rem;
   background: #FFFFFF;
-  color: #18221D;
-  box-shadow: 0 18px 44px rgba(0, 37, 58, 0.08);
+  color: #1D2025;
+  box-shadow: 0 18px 44px rgba(29, 32, 37, 0.08);
 }
 
 .pks-membership [hidden] {
@@ -16,16 +16,16 @@
 .pks-membership-head h2 {
   margin-top: 0.2rem;
   margin-bottom: 0.85rem;
-  color: #0B4229;
+  color: #9E1324;
 }
 
 .pks-demo-message {
   padding: 0.9rem 1.15rem;
-  background: #EDF7F1;
-  border-inline-start: 4px solid #126E4B;
+  background: #F2F3F6;
+  border-inline-start: 4px solid #C8192C;
   border-radius: 12px;
   font-size: 0.95rem;
-  color: #0B4229;
+  color: #9E1324;
   margin-bottom: 1.75rem;
 }
 
@@ -44,19 +44,19 @@
   gap: 0.65rem;
   padding: 0.85rem 1rem;
   border-radius: 16px;
-  background: #FAF7F2;
-  border: 1px solid #C7D6CE;
+  background: #F3F4F6;
+  border: 1px solid #D4D8DF;
   font-size: 0.92rem;
   font-weight: 600;
-  color: #4B5851;
+  color: #525862;
 }
 
 .pks-step-num {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #C7D6CE;
-  color: #0B4229;
+  background: #D4D8DF;
+  color: #9E1324;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -66,25 +66,25 @@
 }
 
 .pks-steps li[aria-current="step"] {
-  background: #0B4229;
-  border-color: #0B4229;
+  background: #9E1324;
+  border-color: #9E1324;
   color: #FFFFFF;
   font-weight: 750;
 }
 
 .pks-steps li[aria-current="step"] .pks-step-num {
-  background: #DDF0E6;
-  color: #0B4229;
+  background: #EBEDF1;
+  color: #9E1324;
 }
 
 .pks-steps li.is-done {
-  background: #E8F5EE;
-  border-color: #126E4B;
-  color: #126E4B;
+  background: #F2F3F6;
+  border-color: #C8192C;
+  color: #C8192C;
 }
 
 .pks-steps li.is-done .pks-step-num {
-  background: #126E4B;
+  background: #C8192C;
   color: #FFFFFF;
 }
 
@@ -100,7 +100,7 @@
   margin-bottom: 1.25rem;
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0B4229;
+  color: #9E1324;
 }
 
 .pks-fields {
@@ -118,12 +118,12 @@
   display: block;
   font-weight: 700;
   font-size: 0.94rem;
-  color: #0B4229;
+  color: #9E1324;
   margin-bottom: 0.4rem;
 }
 
 .pks-req {
-  color: #C8283C;
+  color: #D01B2D;
   font-weight: 800;
 }
 
@@ -135,35 +135,35 @@
   padding: 0.65rem 0.9rem;
   font: inherit;
   background: #FFFFFF;
-  color: #18221D;
-  border: 1.5px solid #9CB0BF;
+  color: #1D2025;
+  border: 1.5px solid #9DA4B0;
   border-radius: 12px;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .pks-field input[type="file"] {
   padding: 0.55rem 0.75rem;
-  background: #FAF7F2;
+  background: #F3F4F6;
 }
 
 .pks-field input:focus,
 .pks-field select:focus,
 .pks-field textarea:focus {
   outline: none;
-  border-color: #0B4229;
-  box-shadow: 0 0 0 3px rgba(150, 216, 235, 0.45);
+  border-color: #9E1324;
+  box-shadow: 0 0 0 3px rgba(208, 27, 45, 0.45);
 }
 
 .pks-hint {
   display: block;
   margin-top: 0.35rem;
   font-size: 0.82rem;
-  color: #4B5851;
+  color: #525862;
 }
 
 .pks-review-box {
-  background: #FAF7F2;
-  border: 1px solid #C7D6CE;
+  background: #F3F4F6;
+  border: 1px solid #D4D8DF;
   border-radius: 18px;
   padding: 1.25rem 1.5rem;
 }
@@ -177,13 +177,13 @@
 
 .pks-review dt {
   font-weight: 700;
-  color: #4B5851;
+  color: #525862;
 }
 
 .pks-review dd {
   margin: 0;
   font-weight: 650;
-  color: #0B4229;
+  color: #9E1324;
 }
 
 .pks-consent {
@@ -192,7 +192,7 @@
   gap: 0.65rem;
   margin-block: 1.25rem 0.5rem;
   padding: 0.9rem 1rem;
-  background: #EDF7F1;
+  background: #F2F3F6;
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -202,7 +202,7 @@
   width: 20px;
   height: 20px;
   margin-top: 0.15rem;
-  accent-color: #0B4229;
+  accent-color: #9E1324;
   flex-shrink: 0;
 }
 
@@ -237,14 +237,14 @@
 }
 
 .pks-btn-primary {
-  background: #0B4229;
+  background: #9E1324;
   color: #FFFFFF;
-  border: 1.5px solid #0B4229;
+  border: 1.5px solid #9E1324;
 }
 
 .pks-btn-primary:hover {
-  background: #0B3B59;
-  border-color: #0B3B59;
+  background: #7D0F1D;
+  border-color: #7D0F1D;
 }
 
 .pks-btn-primary:disabled {
@@ -254,17 +254,17 @@
 
 .pks-btn-secondary {
   background: #FFFFFF;
-  color: #0B4229;
-  border: 1.5px solid #0B4229;
+  color: #9E1324;
+  border: 1.5px solid #9E1324;
 }
 
 .pks-btn-secondary:hover {
-  background: #EDF7F1;
+  background: #F2F3F6;
 }
 
 .pks-finished-card {
-  background: #FAF7F2;
-  border: 1px solid #126E4B;
+  background: #F3F4F6;
+  border: 1px solid #C8192C;
   border-radius: 20px;
   padding: clamp(1.25rem, 3vw, 2rem);
 }
@@ -273,7 +273,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #126E4B;
+  background: #C8192C;
   color: #FFFFFF;
   display: inline-flex;
   align-items: center;
@@ -285,7 +285,7 @@
 
 .pks-finished-card h3 {
   margin-top: 0;
-  color: #0B4229;
+  color: #9E1324;
 }
 
 @media (max-width: 720px) {
@@ -313,20 +313,20 @@
   }
 }
 .pks-form-intro-box {
-  background: #EDF7F1;
-  border: 1px solid #C7D6CE;
-  border-inline-start: 4px solid #C8283C;
+  background: #F2F3F6;
+  border: 1px solid #D4D8DF;
+  border-inline-start: 4px solid #D01B2D;
   border-radius: 14px;
   padding: 1.05rem 1.25rem;
   margin-bottom: 1.25rem;
-  color: #18221D;
+  color: #1D2025;
 }
 
 .pks-label-heading {
   display: block;
   font-weight: 700;
   font-size: 0.94rem;
-  color: #0B4229;
+  color: #9E1324;
   margin-bottom: 0.45rem;
 }
 
@@ -355,19 +355,19 @@
   margin: 0 !important;
   padding: 0.55rem 0.9rem;
   background: #FFFFFF;
-  border: 1.5px solid #B7D8C5;
+  border: 1.5px solid #D2D6DC;
   border-radius: 12px;
   font-weight: 650 !important;
   font-size: 0.92rem !important;
-  color: #18221D !important;
+  color: #1D2025 !important;
   cursor: pointer;
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
 .pks-radio-pill:has(input:checked) {
-  background: #EDF7F1;
-  border-color: #0B4229;
-  color: #0B4229 !important;
+  background: #F2F3F6;
+  border-color: #9E1324;
+  color: #9E1324 !important;
 }
 
 .pks-radio-pill input[type="radio"] {
@@ -376,6 +376,6 @@
   min-height: 18px !important;
   margin: 0;
   padding: 0;
-  accent-color: #0B4229;
+  accent-color: #9E1324;
   flex-shrink: 0;
 }

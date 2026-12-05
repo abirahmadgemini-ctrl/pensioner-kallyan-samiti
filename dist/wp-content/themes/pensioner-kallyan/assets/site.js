@@ -85,17 +85,18 @@
         });
     });
 
-    /* Nested 3rd-level submenu (News -> TV News / Newspaper / Online Portal): collapsed by default, click News or arrow to expand */
+    /* Nested 3rd-level submenu (News -> TV News / Newspaper / Online Portal): flyout dropdown on desktop, click-expand on mobile */
     document.querySelectorAll('.primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item.has-child').forEach((subParent) => {
         const subMenu = subParent.querySelector(':scope > .wp-block-navigation__submenu-container');
         if (!subMenu) return;
         const parentLink = subParent.querySelector(':scope > a.wp-block-navigation-item__content');
+        const parentLabel = parentLink ? parentLink.textContent.trim() : 'উপ-মেনু';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'pks-sub-toggle';
         btn.setAttribute('aria-expanded', 'false');
-        btn.setAttribute('aria-label', 'Toggle news categories');
-        btn.textContent = '▾';
+        btn.setAttribute('aria-label', `${parentLabel} তালিকা দেখুন`);
+        btn.textContent = '▸';
         subParent.classList.add('is-sub-collapsed');
 
         function toggleSub(e) {
@@ -103,13 +104,10 @@
             e.stopPropagation();
             const collapsed = subParent.classList.toggle('is-sub-collapsed');
             btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            btn.textContent = collapsed ? '▾' : '▴';
+            btn.textContent = collapsed ? '▸' : '▾';
         }
 
         btn.addEventListener('click', toggleSub);
-        if (parentLink) {
-            parentLink.addEventListener('click', toggleSub);
-        }
         subParent.insertBefore(btn, subMenu);
     });
 
@@ -725,6 +723,8 @@
         'বিভাগীয় কমিটি (৮ বিভাগ)': 'Divisional Committees (8 Divisions)',
         'জেলা কমিটিসমূহ (৬৪ জেলা)': 'District Committees (64 Districts)',
         'সিটি কর্পোরেশন কমিটি': 'City Corporation Committees',
+        'উত্তর সিটি কর্পোরেশন': 'North City Corporation',
+        'দক্ষিণ সিটি কর্পোরেশন': 'South City Corporation',
         'কার্যক্রম ও ১০ দফা': '10 Demands',
         'দশ দফা দাবী': '10-Point Demands',
         'স্বতন্ত্র মন্ত্রণালয় ও Same Grade': 'Separate Ministry & Same Grade',
@@ -787,7 +787,7 @@
         '৭. ই-মেইল ঠিকানা *': '7. Email Address *',
         '৮. বর্তমান ডাকযোগাযোগের ঠিকানা *': '8. Present Postal Address *',
         'পরবর্তী ধাপ ও পূর্ণ ফর্ম →': 'Continue to Full Form →',
-        'অথবা সরাসরি দেখুন: সদস্য ফি ও সুবিধা (১,৫০০/-) · সদস্য নামের তালিকা': 'Or view directly: <a href="/member-benefits/">Member Benefits &amp; Fees (1,500/-)</a> · <a href="/members/">Member Name List</a>',
+        'অথবা সরাসরি দেখুন: সদস্য ফি ও সুবিধা (১,৫০০/-) · সদস্য নামের তালিকা': 'Or view directly: <a href="/member-benefits/">Member Benefits &amp; Fees (1,500/-)</a> · <a href="/general-members/">Member Name List</a>',
 
         /* Appeal & 3 Strategic Pillars */
         'লিফলেটের উদ্বোধনী আহ্বান · PENSIONERS WELFARE ASSOCIATION, BANGLADESH': 'Leaflet Opening Appeal · PENSIONERS WELFARE ASSOCIATION, BANGLADESH',
@@ -1120,56 +1120,81 @@
     }
 
     function syncOverlayHeaderOffset() {
-        const cover = document.querySelector('.homepage-cover, .subpage-cover');
+        const covers = Array.from(document.querySelectorAll('.homepage-cover, .subpage-cover'));
         const header = document.querySelector('.wp-site-blocks > header');
-        if (!cover || !header) return;
+        if (!covers.length || !header) return;
         if (window.innerWidth <= 960) {
-            cover.style.paddingTop = '';
-            delete cover.dataset.pksSyncedPad;
+            document.documentElement.style.removeProperty('--pks-header-h');
+            covers.forEach((cover) => {
+                cover.style.paddingTop = '';
+                delete cover.dataset.pksSyncedPad;
+            });
             return;
         }
         const headerH = Math.ceil(header.getBoundingClientRect().height);
-        if (headerH > 80) {
-            const minTop = cover.classList.contains('subpage-cover') ? headerH + 34 : headerH + 40;
-            const curTop = parseFloat(window.getComputedStyle(cover).paddingTop) || 0;
-            if (minTop > curTop || cover.dataset.pksSyncedPad) {
+        if (headerH > 50) {
+            document.documentElement.style.setProperty('--pks-header-h', headerH + 'px');
+            covers.forEach((cover) => {
+                const minTop = cover.classList.contains('subpage-cover') ? headerH + 28 : headerH + 26;
                 cover.style.setProperty('padding-top', minTop + 'px', 'important');
                 cover.dataset.pksSyncedPad = '1';
-            }
+            });
         }
     }
 
     function fitHeaderWordmark() {
         const titleEl = document.querySelector('.site-header .wp-block-site-title a');
         const subEl = document.querySelector('.site-header .brand-sub-name');
+        const estdEl = document.querySelector('.site-header .brand-sub-estd');
+        const estdLine1 = document.querySelector('.site-header .brand-estd-line1');
         if (!titleEl || !subEl) return;
         subEl.style.fontSize = '';
         subEl.style.letterSpacing = '';
-        if (window.innerWidth <= 520) return;
+        if (estdEl) {
+            estdEl.style.fontSize = '';
+            estdEl.style.maxWidth = '';
+        }
+        if (estdLine1) {
+            estdLine1.style.whiteSpace = '';
+        }
+        if (window.innerWidth <= 960) return;
+
+        const rawTitleW = titleEl.getBoundingClientRect().width;
+        const targetW = Math.min(270, rawTitleW);
+        if (!targetW || targetW < 80) return;
 
         const isBnSub = subEl.classList.contains('is-bn-sub') || /[\u0980-\u09FF]/.test(subEl.textContent);
         if (isBnSub) {
-            /* Keep letter-spacing strictly zero for Bengali script so conjuncts never split apart */
             subEl.style.letterSpacing = '0px';
-            return;
+        } else {
+            subEl.style.fontSize = '10px';
+            subEl.style.letterSpacing = '0px';
+            const baseW = subEl.getBoundingClientRect().width;
+            if (baseW) {
+                let nextPx = Math.max(6.0, Math.min(10.5, 10 * (targetW / baseW)));
+                subEl.style.fontSize = nextPx.toFixed(2) + 'px';
+                const adjustedW = subEl.getBoundingClientRect().width;
+                if (adjustedW > targetW) {
+                    nextPx = Math.max(5.5, nextPx * (targetW / adjustedW));
+                    subEl.style.fontSize = nextPx.toFixed(2) + 'px';
+                }
+            }
         }
 
-        const targetW = titleEl.getBoundingClientRect().width;
-        if (!targetW || targetW < 80) return;
-
-        subEl.style.fontSize = '12px';
-        subEl.style.letterSpacing = '0px';
-        const baseW = subEl.getBoundingClientRect().width;
-        if (!baseW) return;
-
-        const nextPx = Math.max(7.5, Math.min(20, 12 * (targetW / baseW)));
-        subEl.style.fontSize = nextPx.toFixed(2) + 'px';
-
-        const adjustedW = subEl.getBoundingClientRect().width;
-        const charCount = Math.max(1, subEl.textContent.trim().length - 1);
-        const diff = targetW - adjustedW;
-        if (Math.abs(diff) > 0.35) {
-            subEl.style.letterSpacing = Math.max(-0.5, Math.min(1.5, diff / charCount)).toFixed(3) + 'px';
+        if (estdEl && estdLine1) {
+            estdEl.style.maxWidth = targetW + 'px';
+            estdEl.style.fontSize = '9px';
+            estdLine1.style.whiteSpace = 'nowrap';
+            const l1W = estdLine1.getBoundingClientRect().width;
+            if (l1W > targetW) {
+                let ePx = Math.max(5.8, Math.min(9.0, 9.0 * (targetW / l1W)));
+                estdEl.style.fontSize = ePx.toFixed(2) + 'px';
+                const adjL1 = estdLine1.getBoundingClientRect().width;
+                if (adjL1 > targetW) {
+                    ePx = Math.max(5.6, ePx * (targetW / adjL1));
+                    estdEl.style.fontSize = ePx.toFixed(2) + 'px';
+                }
+            }
         }
     }
 
@@ -1214,7 +1239,7 @@
             subName.textContent = lang === 'en' ? 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ' : 'Pensioners Welfare Association, Bangladesh';
             const subEstd = document.createElement('span');
             subEstd.className = 'brand-sub-estd';
-            subEstd.textContent = lang === 'en' ? 'Established 2026' : 'স্থাপিত ২০২৬';
+            subEstd.innerHTML = '<span class="brand-estd-line1">গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সমাজসেবা অধিদপ্তর</span><br><span class="brand-estd-line2">কর্তৃক নিবন্ধনপ্রাপ্ত</span>';
             taglineEl.replaceChildren(subName, subEstd);
         }
 
@@ -1299,7 +1324,6 @@
 
     document.querySelectorAll('[data-pks-roster]').forEach((roster) => {
         const filterBtns = Array.from(roster.querySelectorAll('[data-pks-roster-filter]'));
-        const viewBtns = Array.from(roster.querySelectorAll('[data-pks-roster-view]'));
         const searchInput = roster.querySelector('[data-pks-roster-search]');
         const distSearchInput = roster.querySelector('[data-pks-district-search]');
         const divisionSelect = roster.querySelector('[data-pks-roster-division]');
@@ -1309,18 +1333,12 @@
         const districtChips = Array.from(roster.querySelectorAll('[data-pks-district-chip]'));
         const resetBtn = roster.querySelector('[data-pks-roster-reset]');
         const pagerEl = roster.querySelector('[data-pks-roster-pager]');
-        const sliderBar = roster.querySelector('[data-pks-roster-slider-bar]');
-        const sliderPrev = roster.querySelector('[data-pks-roster-sprev]');
-        const sliderNext = roster.querySelector('[data-pks-roster-snext]');
-        const sliderPos = roster.querySelector('[data-pks-roster-spos]');
-        const rosterListEl = roster.querySelector('.pks-roster-list');
         const rows = Array.from(roster.querySelectorAll('.pks-roster-row'));
         const countEl = roster.querySelector('[data-pks-roster-count]');
         const emptyEl = roster.querySelector('[data-pks-roster-empty]');
 
         const groupKey = roster.dataset.group || 'member';
         const defaultTier = roster.dataset.defaultTier || 'all';
-        const defaultView = roster.dataset.defaultView || 'cards';
         const defaultPerPage = roster.dataset.defaultPerpage || '12';
         let activeTier = defaultTier;
         let activeDivision = 'all';
@@ -1328,31 +1346,27 @@
         let activeService = 'all';
         let perPage = perPageSelect ? (perPageSelect.value === 'all' ? 0 : (parseInt(perPageSelect.value, 10) || 12)) : (parseInt(defaultPerPage, 10) || 12);
         let currentPage = 1;
-        let sliderIndex = 0;
-        let lastMatched = [];
-        let activeView = defaultView;
 
-        try {
-            const savedView = localStorage.getItem('pks_roster_view_' + groupKey);
-            const allowedViews = groupKey === 'founder'
-                ? ['hierarchy', 'cards', 'slider', 'compact', 'list']
-                : ['cards', 'slider', 'compact', 'list'];
-            if (allowedViews.includes(savedView)) activeView = savedView;
-        } catch (e) {}
+        const supportsDivision = groupKey === 'member' || groupKey === 'district' || groupKey === 'divisional';
+        const supportsPaging = groupKey === 'member' || groupKey === 'district';
 
-        function setView(view) {
-            activeView = view;
-            roster.classList.remove('is-view-hierarchy', 'is-view-cards', 'is-view-slider', 'is-view-compact', 'is-view-list');
-            roster.classList.add('is-view-' + view);
-            viewBtns.forEach((b) => {
-                const active = b.dataset.pksRosterView === view;
-                b.classList.toggle('is-active', active);
-                b.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
+        if (supportsDivision && divisionSelect) {
             try {
-                localStorage.setItem('pks_roster_view_' + groupKey, view);
-            } catch (e) {}
-            applyRosterFilters();
+                const urlDiv = new URLSearchParams(window.location.search).get('division');
+                if (urlDiv && Array.from(divisionSelect.options).some((opt) => opt.value === urlDiv)) {
+                    activeDivision = urlDiv;
+                    divisionSelect.value = urlDiv;
+                }
+            } catch (err) {}
+        }
+        if (districtSelect) {
+            try {
+                const urlDist = new URLSearchParams(window.location.search).get('district');
+                if (urlDist && Array.from(districtSelect.options).some((opt) => opt.value === urlDist)) {
+                    activeDistrict = urlDist;
+                    districtSelect.value = urlDist;
+                }
+            } catch (err) {}
         }
 
         function syncDistrictControls(distQuery) {
@@ -1395,7 +1409,7 @@
 
         function renderPagination(totalMatched, totalPages, startIdx, endIdx) {
             if (!pagerEl) return;
-            if (activeView === 'slider' || activeView === 'hierarchy' || totalMatched === 0 || perPage === 0 || totalPages <= 1 || groupKey !== 'member') {
+            if (!supportsPaging || totalMatched === 0 || perPage === 0 || totalPages <= 1) {
                 pagerEl.hidden = true;
                 pagerEl.innerHTML = '';
                 return;
@@ -1420,39 +1434,18 @@
             pagerEl.innerHTML = html;
         }
 
-        function renderSliderState(matched) {
-            if (!sliderBar) return;
-            if (activeView !== 'slider' || matched.length === 0) {
-                sliderBar.hidden = true;
-                return;
-            }
-            sliderBar.hidden = false;
-            if (sliderIndex >= matched.length) sliderIndex = 0;
-            if (sliderIndex < 0) sliderIndex = matched.length - 1;
-            matched.forEach((row, idx) => {
-                row.hidden = idx !== sliderIndex;
-            });
-            const isEn = document.documentElement.lang.startsWith('en');
-            const fmtNum = (n) => (isEn ? String(n) : toBnDigits(n));
-            if (sliderPos) {
-                sliderPos.textContent = `${fmtNum(sliderIndex + 1)} / ${fmtNum(matched.length)}`;
-            }
-            if (sliderPrev) sliderPrev.disabled = matched.length <= 1;
-            if (sliderNext) sliderNext.disabled = matched.length <= 1;
-        }
-
         function applyRosterFilters(scrollToTop) {
             const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
             const dq = distSearchInput ? distSearchInput.value.trim().toLowerCase() : '';
-            const isSimpleGroup = groupKey !== 'member';
+            const isGeneral = groupKey === 'member';
             const matched = [];
 
             rows.forEach((row) => {
-                const tierOk = isSimpleGroup || activeTier === 'all' || row.dataset.tier === activeTier;
-                const divOk = isSimpleGroup || activeDivision === 'all' || row.dataset.division === activeDivision;
-                const distOk = isSimpleGroup || activeDistrict === 'all' || row.dataset.district === activeDistrict;
-                const distSearchOk = isSimpleGroup || !dq || ((row.dataset.district || '') + ' ' + (row.dataset.distEn || '')).toLowerCase().includes(dq);
-                const srvOk = isSimpleGroup || activeService === 'all' || row.dataset.service === activeService;
+                const tierOk = !isGeneral || activeTier === 'all' || row.dataset.tier === activeTier;
+                const divOk = !supportsDivision || activeDivision === 'all' || row.dataset.division === activeDivision;
+                const distOk = !isGeneral || activeDistrict === 'all' || row.dataset.district === activeDistrict;
+                const distSearchOk = !isGeneral || !dq || ((row.dataset.district || '') + ' ' + (row.dataset.distEn || '')).toLowerCase().includes(dq);
+                const srvOk = !isGeneral || activeService === 'all' || row.dataset.service === activeService;
                 const hay = (row.dataset.search || row.textContent || '').toLowerCase();
                 const qOk = !q || hay.includes(q);
                 const ok = tierOk && divOk && distOk && distSearchOk && srvOk && qOk;
@@ -1463,24 +1456,18 @@
                 }
             });
 
-            lastMatched = matched;
             const totalMatched = matched.length;
-            const effectivePerPage = (activeView === 'hierarchy' || isSimpleGroup && activeView !== 'slider') ? (groupKey === 'member' ? perPage : 0) : perPage;
+            const effectivePerPage = supportsPaging ? perPage : 0;
             const totalPages = effectivePerPage > 0 ? Math.max(1, Math.ceil(totalMatched / effectivePerPage)) : 1;
             if (currentPage > totalPages) currentPage = totalPages;
             if (currentPage < 1) currentPage = 1;
 
-            const startIdx = activeView === 'slider' ? sliderIndex : (effectivePerPage > 0 ? (currentPage - 1) * effectivePerPage : 0);
-            const endIdx = activeView === 'slider' ? Math.min(totalMatched, sliderIndex + 1) : (effectivePerPage > 0 ? Math.min(totalMatched, startIdx + effectivePerPage) : totalMatched);
+            const startIdx = effectivePerPage > 0 ? (currentPage - 1) * effectivePerPage : 0;
+            const endIdx = effectivePerPage > 0 ? Math.min(totalMatched, startIdx + effectivePerPage) : totalMatched;
 
-            if (activeView === 'slider') {
-                renderSliderState(matched);
-            } else {
-                if (sliderBar) sliderBar.hidden = true;
-                matched.forEach((row, idx) => {
-                    row.hidden = idx < startIdx || idx >= endIdx;
-                });
-            }
+            matched.forEach((row, idx) => {
+                row.hidden = idx < startIdx || idx >= endIdx;
+            });
 
             roster.querySelectorAll('[data-founder-tier-band]').forEach((band) => {
                 const hasVisible = Array.from(band.querySelectorAll('.pks-roster-row')).some((r) => !r.hidden);
@@ -1499,12 +1486,34 @@
                         : `মোট ${toBnDigits(totalMatched)} জন নির্বাহী কমিটির সদস্য তালিকাভুক্ত`;
                 } else if (groupKey === 'founder') {
                     countEl.textContent = isEn
-                        ? `Showing ${totalMatched} Founders in organizational hierarchy`
-                        : `মোট ${toBnDigits(totalMatched)} জন প্রতিষ্ঠাতা সদস্য স্তরভিত্তিক তালিকাভুক্ত`;
+                        ? `Showing ${totalMatched} Founders`
+                        : `মোট ${toBnDigits(totalMatched)} জন প্রতিষ্ঠাতা সদস্য তালিকাভুক্ত`;
                 } else if (groupKey === 'advisory') {
                     countEl.textContent = isEn
                         ? `Showing ${totalMatched} Advisory Committee members`
                         : `মোট ${toBnDigits(totalMatched)} জন উপদেষ্টা পরিষদের সদস্য তালিকাভুক্ত`;
+                } else if (groupKey === 'divisional') {
+                    const divNote = activeDivision !== 'all' ? (isEn ? ` · ${activeDivision} Division` : ` · ${activeDivision} বিভাগ`) : '';
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} Divisional Committee coordinators${divNote}`
+                        : `মোট ${toBnDigits(totalMatched)}টি বিভাগীয় কমিটির সমন্বয়ক তালিকাভুক্ত${divNote}`;
+                } else if (groupKey === 'district') {
+                    const divNote = activeDivision !== 'all' ? (isEn ? ` · ${activeDivision} Division` : ` · ${activeDivision} বিভাগ`) : '';
+                    countEl.textContent = isEn
+                        ? `Showing ${startIdx + 1}–${endIdx} of ${totalMatched} District coordinators${divNote}`
+                        : `মোট ${toBnDigits(totalMatched)}টি জেলা কমিটির সমন্বয়ক তালিকাভুক্ত${divNote}${totalPages > 1 ? ` (পৃষ্ঠা ${toBnDigits(currentPage)}/${toBnDigits(totalPages)})` : ''}`;
+                } else if (groupKey === 'citycorp') {
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} City Corporation committees`
+                        : `মোট ${toBnDigits(totalMatched)}টি সিটি কর্পোরেশন কমিটির ইউনিট তালিকাভুক্ত`;
+                } else if (groupKey === 'citycorp-north') {
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} North City Corporation members`
+                        : `মোট ${toBnDigits(totalMatched)} জন উত্তর সিটি কর্পোরেশন কমিটির সদস্য ও সমন্বয়ক তালিকাভুক্ত`;
+                } else if (groupKey === 'citycorp-south') {
+                    countEl.textContent = isEn
+                        ? `Showing ${totalMatched} South City Corporation members`
+                        : `মোট ${toBnDigits(totalMatched)} জন দক্ষিণ সিটি কর্পোরেশন কমিটির সদস্য ও সমন্বয়ক তালিকাভুক্ত`;
                 } else {
                     const contextParts = [];
                     if (activeDivision !== 'all') contextParts.push(activeDivision + (isEn ? ' Division' : ' বিভাগ'));
@@ -1513,7 +1522,7 @@
                     const ctxSuffix = contextParts.length ? ` · ${contextParts.join(' · ')}` : '';
                     countEl.textContent = isEn
                         ? `Showing ${startIdx + 1}–${endIdx} of ${totalMatched} members${ctxSuffix}`
-                        : `মোট ${toBnDigits(totalMatched)} জন সদস্য তালিকাভুক্ত${ctxSuffix}${activeView !== 'slider' && totalPages > 1 ? ` (পৃষ্ঠা ${toBnDigits(currentPage)}/${toBnDigits(totalPages)})` : ''}`;
+                        : `মোট ${toBnDigits(totalMatched)} জন সদস্য তালিকাভুক্ত${ctxSuffix}${totalPages > 1 ? ` (পৃষ্ঠা ${toBnDigits(currentPage)}/${toBnDigits(totalPages)})` : ''}`;
                 }
             }
 
@@ -1534,7 +1543,6 @@
             btn.addEventListener('click', () => {
                 activeTier = btn.dataset.pksRosterFilter || 'all';
                 currentPage = 1;
-                sliderIndex = 0;
                 syncTierButtons();
                 applyRosterFilters();
             });
@@ -1550,7 +1558,6 @@
                     }
                 }
                 currentPage = 1;
-                sliderIndex = 0;
                 applyRosterFilters();
             });
         }
@@ -1560,7 +1567,6 @@
                 activeDistrict = districtSelect.value || 'all';
                 if (distSearchInput && activeDistrict === 'all') distSearchInput.value = '';
                 currentPage = 1;
-                sliderIndex = 0;
                 applyRosterFilters();
             });
         }
@@ -1580,7 +1586,6 @@
                     activeDistrict = exactOpt ? exactOpt.value : 'all';
                 }
                 currentPage = 1;
-                sliderIndex = 0;
                 applyRosterFilters();
             });
         }
@@ -1590,7 +1595,6 @@
                 activeDistrict = chip.dataset.pksDistrictChip || 'all';
                 if (distSearchInput) distSearchInput.value = '';
                 currentPage = 1;
-                sliderIndex = 0;
                 applyRosterFilters();
             });
         });
@@ -1599,7 +1603,6 @@
             serviceSelect.addEventListener('change', () => {
                 activeService = serviceSelect.value || 'all';
                 currentPage = 1;
-                sliderIndex = 0;
                 applyRosterFilters();
             });
         }
@@ -1625,7 +1628,6 @@
                 if (districtSelect) districtSelect.value = 'all';
                 if (serviceSelect) serviceSelect.value = 'all';
                 currentPage = 1;
-                sliderIndex = 0;
                 syncTierButtons();
                 applyRosterFilters();
             });
@@ -1643,96 +1645,515 @@
             });
         }
 
-        if (sliderPrev) {
-            sliderPrev.addEventListener('click', () => {
-                if (!lastMatched.length) return;
-                sliderIndex = (sliderIndex - 1 + lastMatched.length) % lastMatched.length;
-                renderSliderState(lastMatched);
-                applyRosterFilters();
-            });
-        }
-        if (sliderNext) {
-            sliderNext.addEventListener('click', () => {
-                if (!lastMatched.length) return;
-                sliderIndex = (sliderIndex + 1) % lastMatched.length;
-                renderSliderState(lastMatched);
-                applyRosterFilters();
-            });
-        }
-        if (rosterListEl) {
-            let rx0 = 0;
-            rosterListEl.addEventListener('touchstart', (e) => {
-                if (activeView === 'slider' && e.touches.length) rx0 = e.touches[0].clientX;
-            }, { passive: true });
-            rosterListEl.addEventListener('touchend', (e) => {
-                if (activeView !== 'slider' || !e.changedTouches.length || !lastMatched.length) return;
-                const dx = e.changedTouches[0].clientX - rx0;
-                if (Math.abs(dx) > 42) {
-                    sliderIndex = dx < 0 ? (sliderIndex + 1) % lastMatched.length : (sliderIndex - 1 + lastMatched.length) % lastMatched.length;
-                    applyRosterFilters();
-                }
-            }, { passive: true });
-        }
-
-        viewBtns.forEach((btn) => {
-            btn.addEventListener('click', () => setView(btn.dataset.pksRosterView || 'cards'));
-        });
-
         if (searchInput) {
             searchInput.addEventListener('input', () => {
                 currentPage = 1;
-                sliderIndex = 0;
                 applyRosterFilters();
             });
         }
 
         document.addEventListener('pks:langchange', () => applyRosterFilters());
-        setView(activeView);
         syncTierButtons();
+        applyRosterFilters();
     });
 
-    /* Single Member / Committee Profile Viewing Design Switcher */
-    if (document.body.classList.contains('single-pks_profile')) {
-        const mainEl = document.querySelector('main.wp-block-group');
-        const shellEl = mainEl && mainEl.querySelector('.content-shell');
-        if (mainEl && shellEl && !mainEl.querySelector('.pks-profile-style-bar')) {
-            const bar = document.createElement('div');
-            bar.className = 'pks-profile-style-bar';
-            bar.innerHTML = [
-                '<span class="pks-profile-style-label">প্রোফাইল দেখার ডিজাইন:</span>',
-                '<div class="pks-profile-style-btns" role="group" aria-label="প্রোফাইল ডিজাইন নির্বাচন">',
-                '<button type="button" class="pks-profile-style-btn is-active" data-pstyle="classic" aria-pressed="true">ক্লাসিক কার্ড</button>',
-                '<button type="button" class="pks-profile-style-btn" data-pstyle="idcard" aria-pressed="false">স্মার্ট আইডি কার্ড</button>',
-                '<button type="button" class="pks-profile-style-btn" data-pstyle="ledger" aria-pressed="false">সারাংশ টেবিল ভিউ</button>',
-                '</div>',
-            ].join('');
-            shellEl.prepend(bar);
+    /* 64-District Senior-Friendly 3-Step Hub (/branches/) with Server-Side REST Pagination */
+    document.querySelectorAll('[data-pks-district-hub]').forEach((hub) => {
+        const tabs = Array.from(hub.querySelectorAll('[data-hub-div]'));
+        const tiles = Array.from(hub.querySelectorAll('[data-hub-dist]'));
+        const coordPanels = Array.from(hub.querySelectorAll('[data-hub-coord-panel]'));
+        const searchEl = hub.querySelector('[data-hub-search]');
+        const clearBtn = hub.querySelector('[data-hub-clear]');
+        const statusEl = hub.querySelector('[data-hub-status]');
+        const emptyEl = hub.querySelector('[data-hub-empty]');
+        const spotEl = hub.querySelector('[data-hub-spotlight]');
+        const spotTitle = hub.querySelector('[data-spot-title]');
+        const spotSub = hub.querySelector('[data-spot-sub]');
+        const spotMembersLink = hub.querySelector('[data-spot-members-link]');
+        const spotMembersLbl = hub.querySelector('[data-spot-members-lbl]');
+        const spotApplyLink = hub.querySelector('[data-spot-apply-link]');
+        const memTitle = hub.querySelector('[data-hub-mem-title]');
+        const memNote = hub.querySelector('[data-hub-mem-note]');
+        const memSearch = hub.querySelector('[data-hub-mem-search]');
+        const memGrid = hub.querySelector('[data-hub-mem-grid]');
+        const memPager = hub.querySelector('[data-hub-mem-pager]');
+        const memEmpty = hub.querySelector('[data-hub-mem-empty]');
+        const memEmptyTitle = hub.querySelector('[data-hub-empty-title]');
+        const memEmptyApply = hub.querySelector('[data-hub-empty-apply]');
 
-            const applyProfileStyle = (mode) => {
-                mainEl.classList.remove('is-pstyle-classic', 'is-pstyle-idcard', 'is-pstyle-ledger');
-                mainEl.classList.add('is-pstyle-' + mode);
-                bar.querySelectorAll('.pks-profile-style-btn').forEach((btn) => {
-                    const active = btn.dataset.pstyle === mode;
-                    btn.classList.toggle('is-active', active);
-                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const restUrl = hub.dataset.restUrl || '/wp-json/pks/v1/district-members';
+        const hubMode = hub.dataset.hubMode || 'branches';
+        const tierBtns = Array.from(hub.querySelectorAll('[data-hub-tier]'));
+        let activeDiv = hub.dataset.defaultDivision || 'ঢাকা';
+        let activeDist = hub.dataset.defaultDistrict || (tiles[0] && tiles[0].dataset.hubDist) || 'ঢাকা';
+        let activeTier = hub.dataset.defaultTier || 'all';
+        let currentMemPage = 1;
+        let currentMemQuery = '';
+        let memAbort = null;
+        let searchDebounce = null;
+        const memCache = new Map();
+
+        function createSvgIco(kind) {
+            const span = document.createElement('span');
+            span.className = 'pks-g-ico';
+            span.setAttribute('aria-hidden', 'true');
+            span.innerHTML = kind === 'id'
+                ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg>'
+                : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+            return span;
+        }
+
+        function buildMemberCard(mem, distName) {
+            const art = document.createElement('article');
+            art.className = `pks-card-general ${mem.is_life ? 'is-life' : 'is-general'}`;
+
+            const media = document.createElement('div');
+            media.className = 'pks-g-media';
+            const photoLink = document.createElement('a');
+            photoLink.className = 'pks-g-photo';
+            photoLink.href = mem.link || '#';
+            photoLink.setAttribute('aria-label', mem.name_bn || '');
+            if (mem.avatar_url) {
+                const img = document.createElement('img');
+                img.className = 'pks-roster-avatar-img';
+                img.src = mem.avatar_url;
+                img.alt = mem.name_bn || '';
+                img.decoding = 'async';
+                photoLink.appendChild(img);
+            } else {
+                const init = document.createElement('span');
+                init.className = 'pks-roster-initials';
+                init.textContent = (mem.name_bn || 'স').slice(0, 1);
+                photoLink.appendChild(init);
+            }
+            const ribbon = document.createElement('span');
+            ribbon.className = `pks-g-ribbon${mem.is_life ? ' is-life' : ''}`;
+            ribbon.textContent = mem.tier || 'সদস্য';
+            media.append(photoLink, ribbon);
+
+            const body = document.createElement('div');
+            body.className = 'pks-g-body';
+            const h4 = document.createElement('h4');
+            h4.className = 'pks-g-name';
+            const nameLink = document.createElement('a');
+            nameLink.className = 'pks-member-row-link';
+            nameLink.href = mem.link || '#';
+            nameLink.textContent = mem.name_bn || '';
+            h4.appendChild(nameLink);
+            body.appendChild(h4);
+
+            if (mem.name_en) {
+                const en = document.createElement('div');
+                en.className = 'pks-g-en';
+                en.textContent = mem.name_en;
+                body.appendChild(en);
+            }
+
+            if (Array.isArray(mem.roles) && mem.roles.length) {
+                const roleRow = document.createElement('div');
+                roleRow.className = 'pks-card-roles';
+                mem.roles.slice(0, 2).forEach((rl) => {
+                    const rp = document.createElement('span');
+                    rp.className = 'pks-role-pill';
+                    rp.textContent = rl;
+                    roleRow.appendChild(rp);
                 });
-                try {
-                    localStorage.setItem('pks_profile_design', mode);
-                } catch (e) {}
-            };
+                body.appendChild(roleRow);
+            }
 
-            bar.addEventListener('click', (e) => {
-                const btn = e.target.closest('.pks-profile-style-btn');
-                if (!btn) return;
-                applyProfileStyle(btn.dataset.pstyle || 'classic');
+            const bio = document.createElement('p');
+            bio.className = 'pks-g-bio';
+            bio.textContent = mem.employer + (mem.present_addr ? ' · ' + mem.present_addr : '');
+            body.appendChild(bio);
+
+            const ul = document.createElement('ul');
+            ul.className = 'pks-g-meta';
+            const li1 = document.createElement('li');
+            const s1 = document.createElement('span');
+            s1.textContent = `সদস্য নং: ${mem.mno || ''}`;
+            li1.append(createSvgIco('id'), s1);
+
+            const li2 = document.createElement('li');
+            const s2 = document.createElement('span');
+            s2.textContent = `${distName} · ${mem.service || 'Civilian'}`;
+            li2.append(createSvgIco('loc'), s2);
+
+            ul.append(li1, li2);
+            body.appendChild(ul);
+            art.append(media, body);
+            return art;
+        }
+
+        function renderMembersResponse(data, distName) {
+            const members = Array.isArray(data.members) ? data.members : [];
+            const total = Number(data.total || 0);
+            const page = Number(data.page || 1);
+            const totalPages = Math.max(1, Number(data.total_pages || 1));
+
+            if (memTitle) {
+                memTitle.textContent = `${distName} জেলার নিবন্ধিত সদস্যবৃন্দ (${toBnDigits(total)} জন)`;
+            }
+            if (spotSub) {
+                const matchedTile = tiles.find((t) => t.dataset.hubDist === distName);
+                const divNm = (matchedTile && matchedTile.dataset.div) || (activeDiv === 'all' ? 'ঢাকা' : activeDiv);
+                spotSub.textContent = `${divNm} বিভাগ · নিবন্ধিত সদস্য: ${toBnDigits(total)} জন`;
+            }
+            if (memNote) {
+                memNote.textContent = currentMemQuery
+                    ? `“${currentMemQuery}” অনুযায়ী ${toBnDigits(total)} জন পাওয়া গেছে (প্রতি পাতায় ১২ জন)।`
+                    : 'শত শত সদস্যের ভিড় এড়াতে প্রতি পাতায় ১২ জন করে সরাসরি সার্ভার থেকে লোড হচ্ছে।';
+            }
+
+            if (memGrid) {
+                memGrid.innerHTML = '';
+                members.forEach((m) => memGrid.appendChild(buildMemberCard(m, distName)));
+            }
+
+            if (memEmpty) {
+                memEmpty.hidden = members.length > 0;
+                if (memEmptyTitle) {
+                    memEmptyTitle.textContent = currentMemQuery
+                        ? `“${currentMemQuery}” অনুযায়ী ${distName} জেলায় কোনো সদস্য পাওয়া যায়নি`
+                        : `${distName} জেলায় কোনো সদস্য পাওয়া যায়নি`;
+                }
+                if (memEmptyApply) {
+                    memEmptyApply.href = `/membership/?district=${encodeURIComponent(distName)}`;
+                }
+            }
+
+            if (memPager) {
+                if (total === 0 || totalPages <= 1) {
+                    memPager.hidden = true;
+                    memPager.innerHTML = '';
+                } else {
+                    memPager.hidden = false;
+                    const startN = (page - 1) * 12 + 1;
+                    const endN = Math.min(page * 12, total);
+                    let html = `<button type="button" class="pks-page-btn" data-hub-mpage="${page - 1}" ${page <= 1 ? 'disabled' : ''}>‹ পূর্ববর্তী</button>`;
+                    html += '<div class="pks-page-nums">';
+                    for (let p = 1; p <= totalPages; p += 1) {
+                        if (totalPages > 7 && p > 2 && p < totalPages - 1 && Math.abs(p - page) > 1) {
+                            if (p === 3 || p === totalPages - 2) html += '<span class="pks-page-ellipsis">…</span>';
+                            continue;
+                        }
+                        html += `<button type="button" class="pks-page-btn ${p === page ? 'is-active' : ''}" data-hub-mpage="${p}">${toBnDigits(p)}</button>`;
+                    }
+                    html += '</div>';
+                    html += `<button type="button" class="pks-page-btn" data-hub-mpage="${page + 1}" ${page >= totalPages ? 'disabled' : ''}>পরবর্তী ›</button>`;
+                    html += `<span class="pks-page-summary">দেখানো হচ্ছে ${toBnDigits(startN)}–${toBnDigits(endN)} / মোট ${toBnDigits(total)} জন</span>`;
+                    memPager.innerHTML = html;
+                }
+            }
+        }
+
+        const staticFallbackUrl = '/wp-json/pks/v1/district-members-static.json';
+        let staticHubPromise = null;
+
+        async function loadStaticHubData() {
+            if (!staticHubPromise) {
+                staticHubPromise = fetch(staticFallbackUrl, { headers: { Accept: 'application/json' } })
+                    .then((r) => {
+                        if (!r.ok) throw new Error('HTTP ' + r.status);
+                        return r.json();
+                    });
+            }
+            return staticHubPromise;
+        }
+
+        async function queryStaticDistrict(distName, page, q, tier) {
+            const payload = await loadStaticHubData();
+            const rawList = (payload && payload.districts && payload.districts[distName]) || [];
+            const qLow = (q || '').trim().toLowerCase();
+            const filtered = rawList.filter((m) => {
+                if (tier === 'life' && !m.is_life) return false;
+                if (tier === 'general' && m.is_life) return false;
+                if (!qLow) return true;
+                const blob = [m.mno, m.name_bn, m.name_en, m.employer, m.present_addr, m.service, ...(Array.isArray(m.roles) ? m.roles : [])]
+                    .filter(Boolean)
+                    .join(' ')
+                    .toLowerCase();
+                return blob.includes(qLow);
+            });
+            const perPage = 12;
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / perPage));
+            const safePage = Math.min(Math.max(1, page), totalPages);
+            const start = (safePage - 1) * perPage;
+            return {
+                district: distName,
+                total,
+                page: safePage,
+                per_page: perPage,
+                total_pages: totalPages,
+                members: filtered.slice(start, start + perPage),
+            };
+        }
+
+        async function loadDistrictMembers(distName, page, q, tier = activeTier) {
+            const cacheKey = `${distName}|${page}|${q}|${tier}`;
+            if (memCache.has(cacheKey)) {
+                renderMembersResponse(memCache.get(cacheKey), distName);
+                return;
+            }
+            if (memNote) memNote.textContent = `${distName} জেলার সদস্য তথ্য লোড হচ্ছে...`;
+            if (memAbort) memAbort.abort();
+            memAbort = new AbortController();
+
+            try {
+                const sep = restUrl.includes('?') ? '&' : '?';
+                const url = `${restUrl}${sep}district=${encodeURIComponent(distName)}&page=${page}&per_page=12&q=${encodeURIComponent(q)}&tier=${encodeURIComponent(tier)}`;
+                const res = await fetch(url, { signal: memAbort.signal, headers: { Accept: 'application/json' } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const ct = res.headers.get('content-type') || '';
+                if (!ct.includes('json')) throw new Error('Non-JSON REST response');
+                const data = await res.json();
+                memCache.set(cacheKey, data);
+                if (activeDist === distName && currentMemPage === page && currentMemQuery === q && activeTier === tier) {
+                    renderMembersResponse(data, distName);
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                try {
+                    const staticData = await queryStaticDistrict(distName, page, q, tier);
+                    memCache.set(cacheKey, staticData);
+                    if (activeDist === distName && currentMemPage === page && currentMemQuery === q && activeTier === tier) {
+                        renderMembersResponse(staticData, distName);
+                    }
+                } catch (staticErr) {
+                    if (memNote) memNote.textContent = 'সদস্য তালিকা লোড করা যায়নি; নিচের বাটন থেকে পূর্ণ ডিরেক্টরি দেখুন।';
+                }
+            }
+        }
+
+        tierBtns.forEach((tBtn) => {
+            tBtn.addEventListener('click', () => {
+                activeTier = tBtn.dataset.hubTier || 'all';
+                tierBtns.forEach((b) => {
+                    const on = b === tBtn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                currentMemPage = 1;
+                loadDistrictMembers(activeDist, currentMemPage, currentMemQuery, activeTier);
+            });
+        });
+
+        if (memSearch) {
+            memSearch.addEventListener('input', () => {
+                window.clearTimeout(searchDebounce);
+                searchDebounce = window.setTimeout(() => {
+                    currentMemQuery = memSearch.value.trim();
+                    currentMemPage = 1;
+                    loadDistrictMembers(activeDist, currentMemPage, currentMemQuery);
+                }, 200);
+            });
+        }
+
+        if (memPager) {
+            memPager.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-hub-mpage]');
+                if (!btn || btn.disabled) return;
+                const np = parseInt(btn.dataset.hubMpage, 10);
+                if (!Number.isNaN(np) && np >= 1) {
+                    currentMemPage = np;
+                    loadDistrictMembers(activeDist, currentMemPage, currentMemQuery);
+                    if (spotEl) spotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
+
+        function selectDistrict(distName, scrollIntoView, skipFetch) {
+            if (!distName) return;
+            activeDist = distName;
+            currentMemPage = 1;
+            currentMemQuery = '';
+            if (memSearch) memSearch.value = '';
+
+            let matchedDiv = activeDiv === 'all' ? 'ঢাকা' : activeDiv;
+            let memCount = '০';
+            tiles.forEach((tile) => {
+                const isSel = tile.dataset.hubDist === distName;
+                tile.classList.toggle('is-selected', isSel);
+                tile.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+                if (isSel) {
+                    matchedDiv = tile.dataset.div || matchedDiv;
+                    const mc = tile.querySelector('.pks-dhub-mcount');
+                    if (mc) memCount = mc.textContent.replace(/[^০-৯0-9]/g, '') || '০';
+                }
+            });
+            coordPanels.forEach((cp) => {
+                cp.hidden = cp.dataset.hubCoordPanel !== distName;
+            });
+            if (spotTitle) spotTitle.textContent = hubMode === 'members' ? `${distName} জেলার সদস্য তালিকা` : `${distName} জেলা`;
+            if (spotSub) spotSub.textContent = `${matchedDiv} বিভাগ · নিবন্ধিত সদস্য: ${memCount} জন`;
+            if (spotMembersLink) {
+                spotMembersLink.href = (hubMode === 'members' ? '/branches/?district=' : '/general-members/?district=') + encodeURIComponent(distName);
+            }
+            if (spotMembersLbl) {
+                spotMembersLbl.textContent = hubMode === 'members' ? `${distName} জেলার সমন্বয়ক ও কমিটি দেখুন →` : `পূর্ণ ডিরেক্টরিতে ${distName} জেলা দেখুন →`;
+            }
+            if (spotApplyLink) spotApplyLink.href = `/membership/?district=${encodeURIComponent(distName)}`;
+
+            if (!skipFetch) {
+                loadDistrictMembers(distName, 1, '');
+            }
+            if (scrollIntoView && spotEl) {
+                spotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function renderHub() {
+            const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            if (clearBtn) clearBtn.hidden = !q;
+
+            tabs.forEach((tab) => {
+                const isOn = !q && tab.dataset.hubDiv === activeDiv;
+                tab.classList.toggle('is-active', isOn);
+                tab.setAttribute('aria-selected', isOn ? 'true' : 'false');
             });
 
-            let initProfileStyle = 'classic';
-            try {
-                const savedP = localStorage.getItem('pks_profile_design');
-                if (['classic', 'idcard', 'ledger'].includes(savedP)) initProfileStyle = savedP;
-            } catch (e) {}
-            applyProfileStyle(initProfileStyle);
+            let shownCount = 0;
+            const visibleTiles = [];
+            tiles.forEach((tile) => {
+                const dName = tile.dataset.hubDist || '';
+                const dDiv = tile.dataset.div || '';
+                const dEn = tile.dataset.en || '';
+                const match = q
+                    ? (dName + ' ' + dDiv + ' ' + dEn).toLowerCase().includes(q)
+                    : (activeDiv === 'all' || dDiv === activeDiv);
+                tile.hidden = !match;
+                if (match) {
+                    shownCount += 1;
+                    visibleTiles.push(tile);
+                }
+            });
+
+            if (emptyEl) emptyEl.hidden = shownCount > 0;
+            if (statusEl) {
+                if (q) {
+                    statusEl.textContent = `“${searchEl.value.trim()}” অনুযায়ী ${toBnDigits(shownCount)}টি জেলা পাওয়া গেছে`;
+                } else if (activeDiv === 'all') {
+                    statusEl.textContent = `সব বিভাগের পূর্ণাঙ্গ ${toBnDigits(shownCount)}টি জেলা দেখানো হচ্ছে`;
+                } else {
+                    statusEl.textContent = `বর্তমানে ${activeDiv} বিভাগের ${toBnDigits(shownCount)}টি জেলা দেখানো হচ্ছে`;
+                }
+            }
+
+            if (visibleTiles.length && !visibleTiles.some((t) => t.dataset.hubDist === activeDist)) {
+                const preferred = visibleTiles.find((t) => t.classList.contains(hubMode === 'members' ? 'has-members' : 'has-coord')) || visibleTiles.find((t) => t.classList.contains('has-coord')) || visibleTiles[0];
+                if (preferred) selectDistrict(preferred.dataset.hubDist, false, false);
+            }
+        }
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                if (searchEl) searchEl.value = '';
+                activeDiv = tab.dataset.hubDiv || activeDiv;
+                renderHub();
+                const pool = activeDiv === 'all' ? tiles : tiles.filter((t) => t.dataset.div === activeDiv);
+                const firstInDiv = pool.find((t) => t.classList.contains(hubMode === 'members' ? 'has-members' : 'has-coord')) || pool.find((t) => t.classList.contains('has-coord')) || pool[0];
+                if (firstInDiv && firstInDiv.dataset.hubDist !== activeDist) {
+                    selectDistrict(firstInDiv.dataset.hubDist, false, false);
+                }
+            });
+        });
+
+        tiles.forEach((tile) => {
+            tile.addEventListener('click', () => {
+                selectDistrict(tile.dataset.hubDist, true, false);
+            });
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', () => renderHub());
+        }
+        if (clearBtn && searchEl) {
+            clearBtn.addEventListener('click', () => {
+                searchEl.value = '';
+                renderHub();
+            });
+        }
+
+        let hasUrlOverride = false;
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const urlDiv = params.get('division');
+            const urlDist = params.get('district');
+            if (urlDist) {
+                const targetTile = tiles.find((t) => t.dataset.hubDist === urlDist);
+                if (targetTile) {
+                    activeDiv = targetTile.dataset.div || activeDiv;
+                    activeDist = targetTile.dataset.hubDist;
+                    hasUrlOverride = true;
+                }
+            } else if (urlDiv && tabs.some((t) => t.dataset.hubDiv === urlDiv)) {
+                activeDiv = urlDiv;
+                hasUrlOverride = true;
+            }
+        } catch (err) {}
+
+        renderHub();
+        selectDistrict(activeDist, false, !hasUrlOverride);
+    });
+
+    /* Single Member / Committee Profile Editorial Split Hero Enhancements */
+    if (document.body.classList.contains('single-pks_profile')) {
+        const photoCol = document.querySelector('.profile-hero-photo-col');
+        const mainImg = photoCol && photoCol.querySelector('.profile-passport-photo img');
+        if (photoCol && mainImg && !photoCol.querySelector('.pks-profile-ghost')) {
+            const ghost = document.createElement('img');
+            ghost.className = 'pks-profile-ghost';
+            ghost.src = mainImg.currentSrc || mainImg.src;
+            ghost.alt = '';
+            ghost.setAttribute('aria-hidden', 'true');
+            photoCol.prepend(ghost);
+        }
+
+        const infoWrap = document.querySelector('[data-pks-profile-info]');
+        const contentShell = document.querySelector('main.wp-block-group .content-shell');
+        if (infoWrap && contentShell) {
+            const serialChip = contentShell.querySelector('[data-pks-profile-serial-chip]');
+            if (serialChip) {
+                infoWrap.appendChild(serialChip);
+            }
+            const rolesWrap = contentShell.querySelector('[data-pks-profile-roles]');
+            if (rolesWrap) {
+                infoWrap.appendChild(rolesWrap);
+            }
+            const items = Array.from(contentShell.querySelectorAll('.wp-block-list li'));
+            const bioPara = Array.from(contentShell.querySelectorAll('.pks-ice-card > p:not(.eyebrow)')).find((p) => !p.querySelector('em'));
+            if (bioPara) {
+                const bioP = document.createElement('p');
+                bioP.className = 'pks-profile-bio-inline';
+                bioP.textContent = bioPara.textContent.trim();
+                infoWrap.appendChild(bioP);
+            }
+            if (items.length) {
+                const ul = document.createElement('ul');
+                ul.className = 'pks-profile-facts';
+                items.forEach((li) => {
+                    const cloneLi = document.createElement('li');
+                    cloneLi.innerHTML = li.innerHTML;
+                    ul.appendChild(cloneLi);
+                });
+                infoWrap.appendChild(ul);
+                contentShell.classList.add('is-editorial-merged');
+            }
+        }
+
+        const sigWrap = document.querySelector('[data-pks-profile-sig]');
+        const titleNode = document.querySelector('.profile-hero-meta-col h1, .profile-hero-meta-col h2, .subpage-cover h1');
+        const excerptNode = document.querySelector('.profile-hero-meta-col .wp-block-post-excerpt__excerpt, .subpage-cover .wp-block-post-excerpt__excerpt');
+        if (sigWrap && titleNode) {
+            const fullTitle = titleNode.textContent.trim();
+            const fullSub = excerptNode ? excerptNode.textContent.trim() : '';
+            const shortSub = fullSub.split('·')[0].trim();
+            sigWrap.innerHTML = '';
+            const nameEl = document.createElement('strong');
+            nameEl.textContent = fullTitle;
+            const roleEl = document.createElement('span');
+            roleEl.textContent = '(' + (shortSub || 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ') + ')';
+            sigWrap.append(nameEl, roleEl);
         }
     }
 
@@ -2329,9 +2750,19 @@
             fallbackHref = '/founders/';
         } else if (curPath.startsWith('/profile/advisor-')) {
             fallbackHref = '/advisory-committee/';
+        } else if (curPath.startsWith('/profile/div-')) {
+            fallbackHref = '/divisional-committees/';
+        } else if (curPath.startsWith('/profile/dist-')) {
+            fallbackHref = '/branches/';
+        } else if (curPath.startsWith('/profile/cc-')) {
+            fallbackHref = '/city-corporation-committees/';
+        } else if (curPath.startsWith('/profile/member-')) {
+            fallbackHref = '/general-members/';
         } else if (curPath.startsWith('/profile/')) {
             if (document.querySelector('a[href*="/founders/"]')) fallbackHref = '/founders/';
             else if (document.querySelector('a[href*="/advisory-committee/"]')) fallbackHref = '/advisory-committee/';
+            else if (document.querySelector('a[href*="/divisional-committees/"]')) fallbackHref = '/divisional-committees/';
+            else if (document.querySelector('a[href*="/branches/"]')) fallbackHref = '/branches/';
             else fallbackHref = '/committee/';
         } else if (curPath.startsWith('/updates/')) {
             fallbackHref = '/news/';
@@ -2342,6 +2773,9 @@
             '/founders/': ['ফাউন্ডারস নামের তালিকা', 'Founders Directory'],
             '/committee/': ['নির্বাহী কমিটি (২০২৫–২০২৬)', 'Executive Committee (2025–2026)'],
             '/advisory-committee/': ['উপদেষ্টা কমিটি', 'Advisory Committee'],
+            '/city-corporation-committees/': ['সিটি কর্পোরেশন কমিটি', 'City Corporation Committees'],
+            '/north-city-corporation/': ['উত্তর সিটি কর্পোরেশন', 'North City Corporation'],
+            '/south-city-corporation/': ['দক্ষিণ সিটি কর্পোরেশন', 'South City Corporation'],
             '/our-advocacy/': ['আমাদের ১০ দফা ন্যায্য দাবীসমূহ', '10-Point Fair Demands'],
             '/general-members/': ['সাধারণ সদস্যদের তালিকা', 'General Members Directory'],
             '/members/': ['সদস্য তালিকা', 'Members Directory'],
@@ -2433,4 +2867,105 @@
     scrollBtn.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+
+    /* Single Profile Share Bar (WhatsApp, Facebook, Copy Link & Native Share) */
+    (function initProfileShareBars() {
+        const shareBars = Array.from(document.querySelectorAll('[data-pks-share]'));
+        if (!shareBars.length) return;
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (e) {
+                ok = false;
+            }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        function showFeedback(bar, msgBn, msgEn) {
+            const fb = bar.querySelector('[data-pks-share-feedback]');
+            if (!fb) return;
+            const isEn = document.documentElement.lang.startsWith('en');
+            fb.textContent = isEn ? msgEn : msgBn;
+            fb.hidden = false;
+            clearTimeout(bar._pksFeedbackTimer);
+            bar._pksFeedbackTimer = setTimeout(() => {
+                fb.hidden = true;
+                fb.textContent = '';
+            }, 2600);
+        }
+
+        function copyText(text, bar, copyBtn) {
+            const onCopied = () => {
+                if (copyBtn) copyBtn.classList.add('is-copied');
+                showFeedback(bar, '✓ প্রোফাইল লিংক কপি হয়েছে!', '✓ Profile link copied!');
+                clearTimeout(bar._pksBtnTimer);
+                bar._pksBtnTimer = setTimeout(() => {
+                    if (copyBtn) copyBtn.classList.remove('is-copied');
+                }, 2600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+                    if (fallbackCopy(text)) onCopied();
+                });
+            } else if (fallbackCopy(text)) {
+                onCopied();
+            }
+        }
+
+        function syncShareLang() {
+            const isEn = document.documentElement.lang.startsWith('en');
+            shareBars.forEach((bar) => {
+                bar.setAttribute('aria-label', isEn ? 'Share Profile' : 'প্রোফাইল শেয়ার');
+                const lbl = bar.querySelector('[data-pks-share-label]');
+                if (lbl) {
+                    const txt = isEn ? lbl.getAttribute('data-en') : lbl.getAttribute('data-bn');
+                    if (txt) lbl.textContent = txt;
+                }
+                bar.querySelectorAll('.pks-share-btn').forEach((btn) => {
+                    const txt = isEn ? btn.getAttribute('data-en') : btn.getAttribute('data-bn');
+                    const span = btn.querySelector('.pks-share-btn-txt');
+                    if (span && txt) span.textContent = txt;
+                });
+            });
+        }
+
+        shareBars.forEach((bar) => {
+            const url = bar.getAttribute('data-pks-share-url') || window.location.href;
+            const title = bar.getAttribute('data-pks-share-title') || document.title;
+            const text = bar.getAttribute('data-pks-share-text') || title;
+            const copyBtn = bar.querySelector('[data-pks-share-copy]');
+            const nativeBtn = bar.querySelector('[data-pks-share-native]');
+
+            if (nativeBtn && typeof navigator.share === 'function') {
+                nativeBtn.hidden = false;
+                nativeBtn.addEventListener('click', () => {
+                    navigator.share({ title, text, url }).catch((err) => {
+                        if (err && err.name !== 'AbortError') {
+                            copyText(url, bar, copyBtn);
+                        }
+                    });
+                });
+            }
+
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    copyText(url, bar, copyBtn);
+                });
+            }
+        });
+
+        syncShareLang();
+        document.addEventListener('pks:langchange', syncShareLang);
+    })();
 })();

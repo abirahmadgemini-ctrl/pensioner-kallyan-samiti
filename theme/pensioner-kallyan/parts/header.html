@@ -7,7 +7,7 @@
 <div class="wp-block-group alignwide header-inner">
 <!-- wp:group {"className":"brand","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"}} -->
 <div class="wp-block-group brand">
-<!-- wp:site-logo {"width":72,"shouldSyncIcon":true} /-->
+<!-- wp:site-logo {"width":54,"shouldSyncIcon":true} /-->
 <!-- wp:group {"className":"brand-text","layout":{"type":"flex","orientation":"vertical","justifyContent":"left"}} -->
 <div class="wp-block-group brand-text">
 <!-- wp:site-title {"level":0} /-->
@@ -16,47 +16,10 @@
 <!-- /wp:group -->
 </div>
 <!-- /wp:group -->
-<!-- wp:group {"className":"header-rafter","layout":{"type":"constrained"}} -->
-<div class="wp-block-group header-rafter">
-<!-- wp:group {"className":"rafter-top","layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap","verticalAlignment":"center"}} -->
-<div class="wp-block-group rafter-top">
-<!-- wp:social-links {"iconColor":"white","iconColorValue":"#FFFFFF","size":"has-normal-icon-size","className":"is-style-logos-only header-socials"} -->
-<ul class="wp-block-social-links has-normal-icon-size has-icon-color is-style-logos-only header-socials">
-<!-- wp:social-link {"url":"/news/","service":"facebook"} /-->
-<!-- wp:social-link {"url":"/video-gallery/","service":"youtube"} /-->
-<!-- wp:social-link {"url":"/contact/","service":"mail"} /-->
-</ul>
-<!-- /wp:social-links -->
-<!-- wp:html -->
-<div class="pks-lang-pill" role="group" aria-label="Language toggle">
-<button type="button" data-pks-lang="bn" class="is-active" aria-pressed="true">বাংলা</button>
-<button type="button" data-pks-lang="en" aria-pressed="false">EN</button>
-</div>
-<button type="button" class="pks-a11y-toggle" data-pks-a11y-open aria-expanded="false" title="প্রদর্শন, ফন্ট ও পড়ার সুবিধা">
-<span class="pks-a11y-icon" aria-hidden="true"></span> <span data-pks-t="Display &amp; Reading">পড়ার সুবিধা</span>
-</button>
-<!-- /wp:html -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"className":"rafter-bottom","layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap","verticalAlignment":"center"}} -->
-<div class="wp-block-group rafter-bottom">
-<!-- wp:buttons {"className":"header-cta-pills"} -->
-<div class="wp-block-buttons header-cta-pills">
-<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/membership/">নতুন সদস্য আবেদন</a></div><!-- /wp:button -->
-<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/members/">সদস্য তালিকা</a></div><!-- /wp:button -->
-<!-- wp:button {"className":"is-style-outline"} --><div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/contact/">যোগাযোগ</a></div><!-- /wp:button -->
-</div>
-<!-- /wp:buttons -->
-<!-- wp:search {"label":"অনুসন্ধান","showLabel":false,"placeholder":"দাবি, নোটিশ, সদস্য বা নথিপত্র খুঁজুন...","buttonText":"খুঁজুন","buttonPosition":"button-inside","buttonUseIcon":true,"className":"header-search-pill"} /-->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-<!-- wp:group {"align":"wide","className":"navigation-bar","layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignwide navigation-bar">
-<!-- wp:navigation {"align":"full","overlayMenu":"mobile","className":"primary-nav","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"nowrap"}} -->
+
+<!-- wp:group {"className":"header-nav-wrap","layout":{"type":"constrained"}} -->
+<div class="wp-block-group header-nav-wrap">
+<!-- wp:navigation {"overlayMenu":"mobile","className":"primary-nav","layout":{"type":"flex","justifyContent":"center","flexWrap":"nowrap"}} -->
 <!-- wp:navigation-submenu {"label":"পরিচিতি ও নথি","url":"/about/"} -->
 <!-- wp:navigation-link {"label":"অর্গানাইজেশন সম্পর্কে","url":"/about/"} /-->
 <!-- wp:navigation-link {"label":"রেজিস্ট্রেশন পেপার ও ডকুমেন্টস","url":"/registration-documents/"} /-->
@@ -71,24 +34,33 @@
 <!-- wp:navigation-link {"label":"ফাউন্ডারস নামের তালিকা","url":"/founders/"} /-->
 <!-- wp:navigation-link {"label":"নির্বাহী কমিটি (২০২৫–২০২৬)","url":"/committee/"} /-->
 <!-- wp:navigation-link {"label":"উপদেষ্টা কমিটি","url":"/advisory-committee/"} /-->
-<!-- wp:navigation-link {"label":"বিভাগীয় কমিটি (৮ বিভাগ)","url":"/divisional-committees/"} /-->
+<!-- wp:navigation-submenu {"label":"বিভাগীয় কমিটি (৮ বিভাগ)","url":"/divisional-committees/"} -->
+<!-- wp:navigation-link {"label":"ঢাকা বিভাগ","url":"/divisional-committees/?division=ঢাকা"} /-->
+<!-- wp:navigation-link {"label":"চট্টগ্রাম বিভাগ","url":"/divisional-committees/?division=চট্টগ্রাম"} /-->
+<!-- wp:navigation-link {"label":"রাজশাহী বিভাগ","url":"/divisional-committees/?division=রাজশাহী"} /-->
+<!-- wp:navigation-link {"label":"খুলনা বিভাগ","url":"/divisional-committees/?division=খুলনা"} /-->
+<!-- wp:navigation-link {"label":"সিলেট বিভাগ","url":"/divisional-committees/?division=সিলেট"} /-->
+<!-- wp:navigation-link {"label":"বরিশাল বিভাগ","url":"/divisional-committees/?division=বরিশাল"} /-->
+<!-- wp:navigation-link {"label":"রংপুর বিভাগ","url":"/divisional-committees/?division=রংপুর"} /-->
+<!-- wp:navigation-link {"label":"ময়মনসিংহ বিভাগ","url":"/divisional-committees/?division=ময়মনসিংহ"} /-->
+<!-- /wp:navigation-submenu -->
 <!-- wp:navigation-link {"label":"জেলা কমিটিসমূহ (৬৪ জেলা)","url":"/branches/"} /-->
-<!-- wp:navigation-link {"label":"সিটি কর্পোরেশন কমিটি","url":"/city-corporation-committees/"} /-->
+<!-- wp:navigation-submenu {"label":"সিটি কর্পোরেশন কমিটি","url":"/city-corporation-committees/"} -->
+<!-- wp:navigation-link {"label":"উত্তর সিটি কর্পোরেশন","url":"/north-city-corporation/"} /-->
+<!-- wp:navigation-link {"label":"দক্ষিণ সিটি কর্পোরেশন","url":"/south-city-corporation/"} /-->
 <!-- /wp:navigation-submenu -->
-<!-- wp:navigation-submenu {"label":"কার্যক্রম ও ১০ দফা","url":"/our-advocacy/"} -->
-<!-- wp:navigation-link {"label":"দশ দফা দাবী","url":"/our-advocacy/"} /-->
-<!-- wp:navigation-link {"label":"স্বতন্ত্র মন্ত্রণালয় ও Same Grade","url":"/ministry-proposal/"} /-->
-<!-- wp:navigation-link {"label":"২৭ জুন জাতীয় পেনশন দিবস","url":"/national-pension-day/"} /-->
-<!-- wp:navigation-link {"label":"কার্যক্রমসমূহ","url":"/activities/"} /-->
-<!-- wp:navigation-link {"label":"বার্ষিক পরিকল্পনা ও রেজুলুশন স্লট","url":"/annual-plan/"} /-->
-<!-- wp:navigation-link {"label":"সেবামূলক কাজ / সোশ্যাল ওয়ার্ক / হেলথ কেয়ার","url":"/social-work/"} /-->
-<!-- /wp:navigation-submenu -->
-<!-- wp:navigation-submenu {"label":"সদস্যবৃন্দ ও ফর্ম","url":"/members/"} -->
-<!-- wp:navigation-link {"label":"মেম্বারদের নামের তালিকা ও প্রোফাইল","url":"/members/"} /-->
 <!-- wp:navigation-link {"label":"সাধারণ সদস্যদের জেলাভিত্তিক তালিকা","url":"/general-members/"} /-->
 <!-- wp:navigation-link {"label":"মেম্বার বেনিফিট ও ফি","url":"/member-benefits/"} /-->
 <!-- wp:navigation-link {"label":"সদস্যপদ নির্দেশিকা ও নিয়মাবলি","url":"/membership-guide/"} /-->
 <!-- wp:navigation-link {"label":"রেজিস্ট্রেশন ফর্ম","url":"/membership/"} /-->
+<!-- /wp:navigation-submenu -->
+<!-- wp:navigation-submenu {"label":"কার্যক্রম ও ১০ দফা","url":"/our-advocacy/"} -->
+<!-- wp:navigation-link {"label":"আমাদের ১০ দফা ন্যায্য দাবীসমূহ","url":"/our-advocacy/"} /-->
+<!-- wp:navigation-link {"label":"পেনশনবিধি-১৯৯৪","url":"/pension-rules/"} /-->
+<!-- wp:navigation-link {"label":"২৭ জুন জাতীয় পেনশন দিবস","url":"/national-pension-day/"} /-->
+<!-- wp:navigation-link {"label":"কার্যক্রমসমূহ","url":"/activities/"} /-->
+<!-- wp:navigation-link {"label":"বার্ষিক পরিকল্পনা ও রেজুলুশন স্লট","url":"/annual-plan/"} /-->
+<!-- wp:navigation-link {"label":"সেবামূলক কাজ / সোশ্যাল ওয়ার্ক / হেলথ কেয়ার","url":"/social-work/"} /-->
 <!-- /wp:navigation-submenu -->
 <!-- wp:navigation-submenu {"label":"সংবাদ, নোটিশ ও গ্যালারি","url":"/news/"} -->
 <!-- wp:navigation-submenu {"label":"নিউজ (News)","url":"/news/"} -->
@@ -105,6 +77,32 @@
 <!-- wp:navigation-link {"label":"হোয়াটসঅ্যাপ কমিউনিটি","url":"/whatsapp-community/"} /-->
 <!-- /wp:navigation-submenu -->
 <!-- /wp:navigation -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"header-rafter","layout":{"type":"constrained"}} -->
+<div class="wp-block-group header-rafter">
+<!-- wp:group {"className":"rafter-top","layout":{"type":"flex","justifyContent":"right","flexWrap":"nowrap","verticalAlignment":"center"}} -->
+<div class="wp-block-group rafter-top">
+<!-- wp:html -->
+<div class="pks-lang-pill is-header-toggle" role="group" aria-label="Language toggle">
+<span class="pks-lang-globe" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+<button type="button" data-pks-lang="bn" class="is-active" aria-pressed="true">বাং</button>
+<button type="button" data-pks-lang="en" aria-pressed="false">EN</button>
+</div>
+<button type="button" class="pks-a11y-toggle" data-pks-a11y-open aria-expanded="false" title="প্রদর্শন, ফন্ট ও পড়ার সুবিধা" aria-label="প্রদর্শন, ফন্ট ও পড়ার সুবিধা">
+<span class="pks-a11y-icon" aria-hidden="true"></span>
+</button>
+<!-- /wp:html -->
+</div>
+<!-- /wp:group -->
+<!-- wp:group {"className":"rafter-bottom","layout":{"type":"flex","justifyContent":"right","flexWrap":"nowrap","verticalAlignment":"center"}} -->
+<div class="wp-block-group rafter-bottom">
+<!-- wp:search {"label":"অনুসন্ধান","showLabel":false,"placeholder":"খুঁজুন...","buttonText":"খুঁজুন","buttonPosition":"button-inside","buttonUseIcon":true,"className":"header-search-pill"} /-->
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->
 </div>
 <!-- /wp:group -->
 </div>

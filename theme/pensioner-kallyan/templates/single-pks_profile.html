@@ -1,22 +1,38 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"}} -->
 <main class="wp-block-group">
-<!-- wp:group {"align":"full","className":"profile-hero-banner","layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignfull profile-hero-banner">
-<!-- wp:columns {"align":"wide","className":"profile-hero-inner","verticalAlignment":"center"} -->
-<div class="wp-block-columns alignwide are-vertically-aligned-center profile-hero-inner">
-<!-- wp:column {"width":"250px","className":"profile-hero-photo-col"} -->
-<div class="wp-block-column is-vertically-aligned-center profile-hero-photo-col" style="flex-basis:250px">
-<!-- wp:post-featured-image {"className":"profile-passport-photo"} /-->
-</div>
-<!-- /wp:column -->
-<!-- wp:column {"className":"profile-hero-meta-col"} -->
-<div class="wp-block-column is-vertically-aligned-center profile-hero-meta-col">
-<!-- wp:paragraph {"className":"eyebrow"} -->
-<p class="eyebrow">MEMBER &amp; COMMITTEE PROFILE</p>
+<!-- wp:cover {"dimRatio":100,"customGradient":"linear-gradient(102deg, rgba(26,28,33,0.88) 0%, rgba(158,19,36,0.68) 44%, rgba(58,34,40,0.28) 76%, rgba(26,28,33,0.16) 100%)","align":"full","className":"subpage-cover pks-profile-top-cover","layout":{"type":"constrained"}} -->
+<div class="wp-block-cover alignfull subpage-cover pks-profile-top-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim wp-block-cover__gradient-background" style="background:linear-gradient(102deg, rgba(26,28,33,0.88) 0%, rgba(158,19,36,0.68) 44%, rgba(58,34,40,0.28) 76%, rgba(26,28,33,0.16) 100%)"></span><div class="wp-block-cover__inner-container"><!-- wp:group {"align":"wide","className":"subpage-cover-content","layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignwide subpage-cover-content"><!-- wp:paragraph {"className":"eyebrow"} -->
+<p class="eyebrow">সদস্য ও নেতৃত্ব পরিচিতি · MEMBER PROFILE</p>
 <!-- /wp:paragraph -->
 <!-- wp:post-title {"level":1} /-->
+<!-- wp:post-excerpt {"showMoreOnNewLine":false} /--></div>
+<!-- /wp:group --></div></div>
+<!-- /wp:cover -->
+<!-- wp:group {"align":"full","className":"profile-hero-banner","layout":{"type":"constrained"}} -->
+<div class="wp-block-group alignfull profile-hero-banner">
+<!-- wp:columns {"align":"wide","className":"profile-hero-inner pks-split-profile","verticalAlignment":"stretch"} -->
+<div class="wp-block-columns alignwide are-vertically-aligned-stretch profile-hero-inner pks-split-profile">
+<!-- wp:column {"width":"60%","className":"profile-hero-meta-col"} -->
+<div class="wp-block-column profile-hero-meta-col" style="flex-basis:60%">
+<!-- wp:paragraph {"className":"eyebrow"} -->
+<p class="eyebrow">প্রোফাইল সারসংক্ষেপ · PROFILE OVERVIEW</p>
+<!-- /wp:paragraph -->
+<!-- wp:post-title {"level":2} /-->
 <!-- wp:post-excerpt {"showMoreOnNewLine":false} /-->
+<!-- wp:html -->
+<div class="pks-profile-editorial-body">
+  <div class="pks-profile-info-lines" data-pks-profile-info></div>
+  <div class="pks-profile-sig" data-pks-profile-sig></div>
+</div>
+<!-- /wp:html -->
+<!-- wp:shortcode -->[pks_profile_share]<!-- /wp:shortcode -->
+</div>
+<!-- /wp:column -->
+<!-- wp:column {"width":"40%","className":"profile-hero-photo-col"} -->
+<div class="wp-block-column profile-hero-photo-col" style="flex-basis:40%">
+<!-- wp:post-featured-image {"className":"profile-passport-photo"} /-->
 </div>
 <!-- /wp:column -->
 </div>
