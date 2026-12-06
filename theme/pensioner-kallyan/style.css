@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.6.2
+Version: 2.6.3
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -2568,20 +2568,20 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   }
 
   .homepage-cover .wp-block-cover__image-background {
-    top: 96px !important;
+    top: 0 !important;
     bottom: auto !important;
-    height: 465px !important;
+    height: 565px !important;
     object-position: 28% 12% !important;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
   }
 
   .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background {
-    object-position: 42% 8% !important;
+    object-position: 43% 4% !important;
   }
 
   .pks-hero-slider > .wp-block-cover:nth-child(3) .wp-block-cover__image-background {
-    object-position: 15% 18% !important;
+    object-position: 15% 16% !important;
   }
 
   .homepage-cover .wp-block-cover__background {
@@ -2589,7 +2589,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     bottom: 0 !important;
     height: 100% !important;
     opacity: 1 !important;
-    background: linear-gradient(180deg, rgba(44, 8, 15, 0.36) 0%, rgba(102, 14, 26, 0.48) 28%, rgba(124, 16, 30, 0.68) 48%, rgba(114, 14, 26, 0.88) 76%, rgba(88, 10, 20, 0.94) 100%) !important;
+    background: linear-gradient(180deg, rgba(16, 18, 22, 0.14) 0%, rgba(92, 12, 22, 0.44) 36%, rgba(138, 16, 30, 0.78) 64%, rgba(110, 14, 24, 0.94) 88%, #730E1B 100%) !important;
   }
 
   .subpage-cover .wp-block-cover__background {
@@ -2597,7 +2597,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     bottom: 0 !important;
     height: 100% !important;
     opacity: 1 !important;
-    background: linear-gradient(180deg, rgba(44, 8, 15, 0.44) 0%, rgba(132, 16, 30, 0.78) 100%) !important;
+    background: linear-gradient(180deg, rgba(16, 18, 22, 0.22) 0%, rgba(132, 16, 30, 0.76) 100%) !important;
   }
 
   .pks-hero-controls {
@@ -3305,12 +3305,16 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
     z-index: 999;
   }
   .wp-site-blocks:has(.homepage-cover, .subpage-cover) .site-header {
-    background: linear-gradient(180deg, rgba(64, 8, 16, 0.56) 0%, rgba(96, 12, 24, 0.22) 72%, rgba(96, 12, 24, 0.0) 100%) !important;
+    background: linear-gradient(180deg, rgba(16, 18, 22, 0.44) 0%, rgba(16, 18, 22, 0.16) 72%, rgba(16, 18, 22, 0.0) 100%) !important;
     border-bottom: 0 !important;
+  }
+  .wp-site-blocks:has(.homepage-cover, .subpage-cover) .site-header .header-inner {
+    padding-block: 0.48rem !important;
+    row-gap: 0.38rem !important;
   }
   .homepage-cover,
   .subpage-cover {
-    padding-top: 10.6rem !important;
+    padding-top: 9.2rem !important;
     padding-bottom: 2.5rem !important;
     min-height: 320px !important;
   }
