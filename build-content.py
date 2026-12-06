@@ -335,17 +335,71 @@ hero_slider = group(
     'full',
 )
 
-# Section 2: Opening Appeal & Strategic Pillars from PDF
-pdf_appeal = section(
+# Section 1b: Full-Width Crimson Ticker Ribbon (Prime Reference Style)
+ribbon_divider = group(
+    block(
+        'html',
+        '<div class="pks-crimson-ribbon-track" aria-label="সংগঠনের মূল বার্তা"><span>পেনশনার কল্যাণ সমিতি, বাংলাদেশ</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>১০ দফা ন্যায্য দাবি</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>২৭ জুন জাতীয় পেনশন দিবস</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>সর্বক্ষেত্রে Same Grade Same Pension ২০২৮</span></div>',
+    ),
+    'pks-crimson-ribbon',
+    'full',
+)
+
+# Section 2: White Spotlight Band with Bold Crimson Portrait Circle + Two-Tone Heading
+spotlight_col_left = '<div class="pks-prime-circle-wrap">' + img('member-m1-cutout', 'সভাপতি — পেনশনার কল্যাণ সমিতি, বাংলাদেশ') + '</div>'
+spotlight_col_right = (
     p('লিফলেটের উদ্বোধনী আহ্বান · PENSIONERS WELFARE ASSOCIATION, BANGLADESH', 'eyebrow')
-    + h('সম্মানিত পেনশনার ভাই ও বোনেরা, আসসালামু আলাইকুম')
-    + p('সারা জীবন শ্রম ও মেধা দিয়ে দেশ ও সমাজের সেবা করার পর শেষ বয়সে মর্যাদার সাথে বেঁচে থাকা প্রতিটি নাগরিকের মৌলিক অধিকার। কিন্তু বর্তমান পেনশন ব্যবস্থায় অমানবিক বৈষম্য, জটিলতা এবং বাজার দরের সাথে অসামঞ্জস্য ভাতার কারণে অবসরপ্রাপ্ত প্রবীণ নাগরিকগণ চরম মানবেতর জীবনযাপন করতেছেন। মানবিক বিবেচনায় অবিলম্বে আমাদের ন্যায্য অধিকার প্রতিষ্ঠা করার জন্য সদাশয় সরকারের প্রতি জোর দাবি জানাচ্ছি।')
-    + stat_strip([
-        ('স্বতন্ত্র মন্ত্রণালয়', 'পেনশনার ও প্রবীণ কল্যাণ মন্ত্রণালয় প্রতিষ্ঠা ও স্বচ্ছ হিসাব সংরক্ষণ', ''),
-        ('২৭ জুন', 'প্রতি বছর ২৭ জুন “জাতীয় পেনশন দিবস” পালনের দাবি', 'is-red'),
-        ('জুলাই ২০২৮', 'সর্বক্ষেত্রে (সামরিক/বেসামরিক) “Same Grade Same Pension” নীতি চালু', 'is-navy'),
-    ]),
+    + h('সম্মানিত পেনশনার ভাই ও বোনেরা, <span class="pks-red-accent">আমাদের ন্যায্য আহ্বান</span>')
+    + p('সারা জীবন শ্রম ও মেধা দিয়ে দেশ ও সমাজের সেবা করার পর শেষ বয়সে মর্যাদার সাথে বেঁচে থাকা প্রতিটি নাগরিকের মৌলিক অধিকার। কিন্তু বর্তমান পেনশন ব্যবস্থায় অমানবিক বৈষম্য, জটিলতা এবং বাজার দরের সাথে অসামঞ্জস্য ভাতার কারণে অবসরপ্রাপ্ত প্রবীণ নাগরিকগণ চরম মানবেতর জীবনযাপন করতেছেন।')
+    + p('মানবিক বিবেচনায় অবিলম্বে ৫০% কর্তনকৃত আনুতোষিক ফেরৎ, পেনশনবিধি-১৯৯৪ পুনরুদ্ধার এবং স্বতন্ত্র প্রবীণ কল্যাণ মন্ত্রণালয় প্রতিষ্ঠার জন্য সদাশয় সরকারের প্রতি জোর দাবি জানাচ্ছি।')
+    + btns(('দশ দফা দাবি দেখুন →', '/our-advocacy/'), ('নতুন সদস্য নিবন্ধন', '/membership/'))
+)
+pdf_appeal = section(
+    columns([spotlight_col_left, spotlight_col_right], 'pks-prime-spotlight-cols', 'wide', ['42%', '58%']),
+    '',
+    'section-band pks-prime-spotlight',
+)
+
+# Full-Width Solid Crimson Stat Strip (Prime Reference +700 Band)
+crimson_stats_band = group(
+    block(
+        'html',
+        '<div class="pks-crimson-stat-grid" aria-label="মূল অর্জন ও লক্ষ্যসমূহ">'
+        '<div class="pks-crimson-stat-item"><span class="pks-crimson-stat-num">৬৪+</span><span class="pks-crimson-stat-lbl">জেলা ও সিটি কর্পোরেশন কমিটি নেটওয়ার্ক</span></div>'
+        '<div class="pks-crimson-stat-item"><span class="pks-crimson-stat-num">১০ দফা</span><span class="pks-crimson-stat-lbl">ন্যায্য দাবি ও ৫০% আনুতোষিক ফেরৎ</span></div>'
+        '<div class="pks-crimson-stat-item"><span class="pks-crimson-stat-num">২৭ জুন</span><span class="pks-crimson-stat-lbl">জাতীয় পেনশন দিবস ও স্বতন্ত্র মন্ত্রণালয়</span></div>'
+        '<div class="pks-crimson-stat-item"><span class="pks-crimson-stat-num">২০২৮</span><span class="pks-crimson-stat-lbl">সর্বক্ষেত্রে Same Grade Same Pension নীতি</span></div>'
+        '</div>',
+    ),
+    'pks-crimson-stat-band',
+    'full',
+)
+
+# Section 2b: Light Grey Vertical 01-05 Process & Roadmap Timeline (Nosso processo Reference)
+timeline_left = (
+    '<span class="pks-process-pill">অধিকার ও সদস্যপদ প্রক্রিয়া</span>'
+    + h('আমাদের <span class="pks-red-accent">কার্যপ্রক্রিয়া ও রোডম্যাপ</span>')
+    + p('ধাপে ধাপে ৬৪ জেলার অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের ঐক্যবদ্ধ করে ন্যায্য পেনশন অধিকার ও প্রবীণ মর্যাদা প্রতিষ্ঠার সুস্পষ্ট কর্মপদ্ধতি।')
+    + btns(('সদস্য নিবন্ধন ফর্ম পূরণ করুন →', '/membership/'))
+)
+timeline_steps_data = [
+    ('০১', 'অনলাইন সদস্যপদ গ্রহণ ও যাচাই', 'মূল ৪-ধাপের অনলাইন ফর্মে নাম, দপ্তর, PPO/ePPO ও পাসপোর্ট ছবিসহ আবেদন এবং অ্যাডমিন অনুমোদনের মাধ্যমে পাবলিক প্রোফাইল প্রাপ্তি।'),
+    ('০২', '১০ দফা ন্যায্য দাবিতে ঐক্যবদ্ধ হওয়া', 'কর্তনকৃত ৫০% আনুতোষিক ফেরৎ, সর্বনিম্ন পেনশন ২০,০০০/- ও চিকিৎসা ভাতা ১৫,০০০/- টাকা আদায়ে সম্মিলিত সমর্থন।'),
+    ('০৩', '৬৪ জেলা ও ৮ বিভাগীয় নেটওয়ার্ক', 'বিভাগ, জেলা ও সিটি কর্পোরেশন সমন্বয় কমিটির মাধ্যমে সারাদেশের পেনশনারদের স্থানীয় সমস্যা সমাধান ও যোগাযোগ।'),
+    ('০৪', '২৭ জুন জাতীয় পেনশন দিবস ও স্বাস্থ্যসেবা', 'প্রতি বছর ২৭ জুন পেনশন দিবস পালন, ফ্রি মেডিকেল ক্যাম্প, প্রবীণ পাঠাগার ও রেশন-যাতায়াত সুবিধা বাস্তবায়ন।'),
+    ('০৫', 'জুলাই ২০২৮: Same Grade Same Pension', 'স্বতন্ত্র প্রবীণ কল্যাণ মন্ত্রণালয় প্রতিষ্ঠাসহ সামরিক ও বেসামরিক সর্বক্ষেত্রে সম-গ্রেড ও সম-পেনশন নীতি চালু।'),
+]
+timeline_right = '<div class="pks-process-steps">' + ''.join(
+    f'<div class="pks-process-step"><span class="pks-process-num" aria-hidden="true">{num}</span>'
+    f'<div class="pks-process-axis" aria-hidden="true"><span class="pks-process-check">✓</span></div>'
+    f'<div class="pks-process-body"><h3>{esc(stitle)}</h3><p>{esc(sdesc)}</p></div></div>'
+    for num, stitle, sdesc in timeline_steps_data
+) + '</div>'
+
+process_timeline = section(
+    columns([timeline_left, block('html', timeline_right)], 'pks-process-grid', 'wide', ['38%', '62%']),
     'cream',
+    'section-band pks-process-timeline-band',
 )
 
 # Section 3: 10 Demands Interactive Multi-Style Showcase (Carousel Swipe default, List & Box Grid)
@@ -397,7 +451,7 @@ demand_cards_html += (
 
 ten_demands_home = section(
     columns([
-        h('আমাদের ১০ দফা ন্যায্য দাবীসমূহ'),
+        h('আমাদের <span class="pks-red-accent">১০ দফা ন্যায্য দাবীসমূহ</span>'),
         btns(('সকল ১০ দফা ও বিস্তারিত', '/our-advocacy/')),
     ], 'section-heading')
     + block('html', demand_cards_html)
@@ -406,13 +460,12 @@ ten_demands_home = section(
 # Section 4: Central Executive Committee Roster Preview (Separate from General Members Page)
 members_home = section(
     columns([
-        h('নির্বাহী কমিটির নামের তালিকা (২০২৫–২০২৬)'),
+        h('নির্বাহী কমিটির <span class="pks-red-accent">নামের তালিকা (২০২৫–২০২৬)</span>'),
         btns(('পূর্ণাঙ্গ নির্বাহী কমিটি', '/committee/'), ('ফাউন্ডারস তালিকা', '/founders/')),
     ], 'section-heading')
     + p('পেনশনার কল্যাণ সমিতি, বাংলাদেশের কেন্দ্রীয় নির্বাহী পরিষদের দায়িত্বশীল সদস্যবৃন্দ। প্রতিটি নামে ক্লিক করলে বিস্তারিত প্রোফাইল দেখা যাবে এবং কার্ড, স্লাইডার, কমপ্যাক্ট গ্রিড ও তালিকা—এই ৪টি ভিউ স্টাইলে দেখতে পারবেন। (সাধারণ ও আজীবন সদস্যদের জেলাভিত্তিক তালিকা “সদস্যবৃন্দ ও ফর্ম” মেনুতে আলাদাভাবে সংরক্ষিত রয়েছে।)')
     + block('shortcode', '[pks_member_table group="committee" default_view="cards" title="কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৫–২০২৬)" kicker="কেন্দ্রীয় নির্বাহী পরিষদ · EXECUTIVE COMMITTEE" per_page="6"]')
     + btns(('উপদেষ্টা কমিটি', '/advisory-committee/'), ('জেলা কমিটিসমূহ (৬৪ জেলা)', '/branches/'), ('নতুন সদস্য নিবন্ধন ফর্ম', '/membership/')),
-    'cream',
 )
 
 # Section 5: Multi-Photo Gallery Preview (Dedicated Pages + Albums + Mixed-Size Safety + Lightbox), Annual Plan & WhatsApp Community
@@ -420,7 +473,7 @@ def gallery_card(slug, cat, tag, is_red, meta, title, desc, photos):
     """Build an accessible gallery entry linking to its dedicated page + quick lightbox zoom."""
     multi = len(photos) > 1
     imgs_html = ''.join(
-        f'<img src="{{{{media:{key}}}}}" alt="{esc(title)} — ছবি {idx+1}" class="{"is-slide-active" if idx == 0 else ""}" loading="lazy">'
+        f'<img src="{{{{media:{key}}}}}" alt="{esc(title)} — ছবি {idx+1}" class="{"is-slide-active" if idx == 0 else ""}"{" loading=\"lazy\"" if idx > 0 else " decoding=\"async\""}>'
         for idx, key in enumerate(photos)
     )
     thumbs_html = ''
@@ -547,7 +600,7 @@ home_album_html = (
 
 gallery_and_community = section(
     columns([
-        h('ফটো গ্যালারি, বাৎসরিক পরিকল্পনা ও কমিউনিটি'),
+        h('ফটো গ্যালারি, <span class="pks-red-accent">বাৎসরিক পরিকল্পনা ও কমিউনিটি</span>'),
         btns(('সম্পূর্ণ ফটো গ্যালারি দেখুন →', '/photo-gallery/')),
     ], 'section-heading')
     + block('html', home_album_html)
@@ -569,23 +622,24 @@ gallery_and_community = section(
     + block(
         'html',
         '<div class="pks-whatsapp-banner"><div><h3>সদস্যদের মতামত ও সরাসরি যোগাযোগ: WhatsApp Community</h3><p>জটিল চ্যাট সিস্টেমের বদলে সহজে সবাই একসাথে মতামত শেয়ার ও জরুরি নোটিশ পেতে আমাদের হোয়াটসঅ্যাপ কমিউনিটিতে যুক্ত থাকুন।</p></div><div><a class="pks-btn-white wp-block-button__link wp-element-button" href="/whatsapp-community/" style="display:inline-block;padding:0.75rem 1.5rem;border-radius:999px;background:#FFFFFF;color:#9E1324;font-weight:800;text-decoration:none;">কমিউনিটি বিস্তারিত →</a></div></div>',
-    )
+    ),
+    'cream',
 )
 
-# Section 6: Dedicated Latest News & Media Section (separate cream band)
+# Section 6: Dedicated Latest News & Media Section (separate light grey band)
 news_section = section(
     columns([
-        h('সর্বশেষ সংবাদ ও মিডিয়া (News)'),
+        h('সর্বশেষ সংবাদ ও <span class="pks-red-accent">মিডিয়া (News)</span>'),
         btns(('টিভি নিউজ', '/tv-news/'), ('নিউজপেপার', '/newspaper/'), ('অনলাইন পোর্টাল', '/online-portal/'), ('সব সংবাদ →', '/news/')),
     ], 'section-heading')
     + query('post', 3, 'cards feature-news', 'news', True, query_id=1, grid_columns=3),
     'cream',
 )
 
-# Section 7: Dedicated Official Notice Board Section (separate white band)
+# Section 2c: Dedicated Official Notice Board Section (High Visibility Band)
 notices_section = section(
     columns([
-        h('নোটিশ বোর্ড (Notice Board)'),
+        h('নোটিশ বোর্ড <span class="pks-red-accent">(Notice Board)</span>'),
         btns(('সকল নোটিশ দেখুন →', '/notices/')),
     ], 'section-heading')
     + group(
@@ -593,7 +647,8 @@ notices_section = section(
         + query('post', 3, 'pks-notice-grid', 'notices', query_id=2),
         'pks-notice-board',
         'wide',
-    )
+    ),
+    'cream',
 )
 
 faq_band = group(
@@ -606,7 +661,7 @@ faq_band = group(
     'full',
 )
 
-add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + pdf_appeal + ten_demands_home + members_home + gallery_and_community + faq_band + news_section + notices_section)
+add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + ribbon_divider + notices_section + ten_demands_home + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
 
 # ---------------------------------------------------------------------------
 # 3. প্রতিটি মেনু ও সাব-মেনুর পূর্ণাঙ্গ বাংলা-প্রধান পেজ

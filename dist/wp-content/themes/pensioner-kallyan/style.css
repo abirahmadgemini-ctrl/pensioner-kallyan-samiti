@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.6.3
+Version: 2.7.0
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -1092,7 +1092,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 }
 
 .section-band.has-cream-background-color {
-  background-color: #EEF5F0 !important;
+  background-color: #F2F3F6 !important;
 }
 
 .content-shell {
@@ -1105,7 +1105,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   overflow: hidden;
   min-height: clamp(270px, 26vw, 350px);
   box-shadow: 0 14px 36px rgba(29, 32, 37, 0.14);
-  border-top: 4px solid var(--wp--preset--color--sage-pine, #1F5E43);
+  border-top: 4px solid #C8192C;
 }
 
 .pks-promo-card .wp-block-cover__inner-container {
@@ -1763,10 +1763,10 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 .pks-notice-board {
   width: 100% !important;
   max-width: min(1240px, 100%) !important;
-  margin-top: 2.25rem;
+  margin-top: 1.25rem;
   margin-inline: auto !important;
   padding: clamp(1.25rem, 2.5vw, 1.85rem);
-  background: linear-gradient(180deg, #FFFFFF 0%, #F5F6F8 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 100%);
   border: 1px solid #D4D8DF;
   border-top: 4px solid #D01B2D;
   border-radius: 22px;
@@ -2002,9 +2002,9 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  background: linear-gradient(180deg, #E8F4EC 0%, #DCECE1 100%);
-  border: 1.5px solid #B0D4BC;
-  border-top: 4px solid #166042;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FA 100%);
+  border: 1.5px solid #D4D8DF;
+  border-top: 4px solid #C8192C;
   border-radius: 18px;
   padding: 1.35rem;
 }
@@ -2020,19 +2020,355 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 }
 
 .pks-stat-card.is-navy {
-  border-top-color: var(--wp--preset--color--deep);
+  border-top-color: #1D2025;
 }
 
 .pks-stat-card.is-navy .pks-stat-num {
-  color: var(--wp--preset--color--deep);
+  color: #1D2025;
 }
 
 .pks-stat-num {
   font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
-  color: #165E40;
+  color: #9E1324;
   line-height: 1.1;
   margin-bottom: 0.35rem;
+}
+
+/* ==========================================================================
+   Prime Reference Design System (Ticker Ribbon, Circle Portrait, Solid Stat Bar & 01-05 Timeline)
+   ========================================================================== */
+.pks-red-accent {
+  color: #C8192C;
+}
+
+.pks-crimson-ribbon {
+  margin-block: 0 !important;
+  padding: clamp(1.05rem, 1.85vw, 1.4rem) 1.25rem !important;
+  background: linear-gradient(90deg, #B8172A 0%, #D01B2D 50%, #B8172A 100%) !important;
+  color: #FFFFFF;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(110, 12, 24, 0.28);
+}
+
+.pks-crimson-ribbon-track {
+  max-width: 1240px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.45rem;
+  font-size: clamp(0.92rem, 1.15vw, 1.02rem);
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.pks-crimson-ribbon-dot {
+  opacity: 0.65;
+}
+
+.pks-prime-spotlight {
+  position: relative;
+  overflow: hidden;
+  background: #FFFFFF !important;
+}
+
+.pks-prime-spotlight::after {
+  content: "";
+  position: absolute;
+  left: -135px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 26px solid #C8192C;
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+  .pks-prime-spotlight::after {
+    display: none;
+  }
+}
+
+.pks-prime-spotlight-cols {
+  align-items: center !important;
+  gap: clamp(1.5rem, 4vw, 3.25rem) !important;
+}
+
+.pks-prime-circle-col {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pks-prime-circle-wrap {
+  position: relative;
+  width: clamp(240px, 24vw, 295px);
+  height: calc(clamp(240px, 24vw, 295px) + 26px);
+  border-radius: 0 0 999px 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-inline: auto;
+}
+
+.pks-prime-circle-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(240px, 24vw, 295px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #E02438 0%, #B8172A 100%);
+  box-shadow: 0 18px 42px rgba(184, 23, 42, 0.22);
+  z-index: 0;
+}
+
+.pks-prime-circle-wrap .wp-block-image {
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  width: 96%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  overflow: visible;
+}
+
+.pks-prime-circle-wrap img {
+  position: relative;
+  z-index: 1;
+  width: 100% !important;
+  max-width: 280px !important;
+  height: clamp(256px, 26vw, 314px) !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  display: block;
+}
+
+.pks-crimson-stat-band {
+  margin-block: 0 !important;
+  background: linear-gradient(90deg, #B8172A 0%, #D01B2D 50%, #B8172A 100%) !important;
+  color: #FFFFFF !important;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem) !important;
+  padding-inline: clamp(1rem, 3vw, 2.25rem) !important;
+}
+
+.pks-crimson-stat-grid {
+  max-width: 1120px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.pks-crimson-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+  position: relative;
+}
+
+@media (min-width: 681px) {
+  .pks-crimson-stat-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -0.62rem;
+    top: 15%;
+    height: 70%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+.pks-crimson-stat-num {
+  font-size: clamp(1.75rem, 3.1vw, 2.45rem);
+  font-weight: 850;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+
+.pks-crimson-stat-lbl {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 680px) {
+  .pks-crimson-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem 0.75rem;
+  }
+}
+
+.pks-process-timeline-band {
+  position: relative;
+  overflow: hidden;
+  background-color: #F2F3F6 !important;
+}
+
+.pks-process-timeline-band::before,
+.pks-process-timeline-band::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.pks-process-timeline-band::before {
+  left: -130px;
+  bottom: -95px;
+  width: 215px;
+  height: 215px;
+  border: 24px solid #C8192C;
+  opacity: 0.85;
+  z-index: 0;
+}
+
+.pks-process-timeline-band::after {
+  right: -120px;
+  top: 12%;
+  width: 225px;
+  height: 225px;
+  border: 28px solid #D01B2D;
+  opacity: 0.88;
+  z-index: 0;
+}
+
+@media (max-width: 1120px) {
+  .pks-process-timeline-band::before,
+  .pks-process-timeline-band::after {
+    display: none;
+  }
+}
+
+.pks-process-grid {
+  position: relative;
+  z-index: 2;
+  align-items: start !important;
+  gap: clamp(1.75rem, 4vw, 3.25rem) !important;
+}
+
+.pks-process-pill {
+  display: inline-block;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #D4D8DF;
+  color: #525862;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.pks-process-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.pks-process-step {
+  display: grid;
+  grid-template-columns: 72px 32px minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem 0.9rem;
+  padding-bottom: 1.5rem;
+  position: relative;
+}
+
+.pks-process-step:last-child {
+  padding-bottom: 0;
+}
+
+.pks-process-num {
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif;
+  font-size: clamp(2.15rem, 3.2vw, 2.75rem);
+  font-weight: 850;
+  line-height: 0.95;
+  color: transparent;
+  -webkit-text-stroke: 1.6px #C4C9D4;
+  user-select: none;
+  text-align: right;
+  padding-top: 0.1rem;
+}
+
+.pks-process-axis {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  min-height: 100%;
+}
+
+.pks-process-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #D01B2D;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  margin-top: 0.22rem;
+}
+
+.pks-process-step:not(:last-child) .pks-process-axis::after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  bottom: -1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: #CFD4DE;
+  z-index: 1;
+}
+
+.pks-process-body h3 {
+  margin: 0 0 0.25rem !important;
+  font-size: 1.1rem !important;
+  color: #1D2025 !important;
+  line-height: 1.3;
+}
+
+.pks-process-body p {
+  margin: 0 !important;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: #525862;
+}
+
+@media (max-width: 680px) {
+  .pks-process-step {
+    grid-template-columns: 46px 26px minmax(0, 1fr);
+    gap: 0.5rem 0.6rem;
+    padding-bottom: 1.25rem;
+  }
+  .pks-process-step:not(:last-child) .pks-process-axis::after {
+    bottom: -1.25rem;
+  }
+  .pks-process-num {
+    font-size: 1.7rem;
+  }
 }
 
 /* ==========================================================================
@@ -2179,6 +2515,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap !important;
+  padding-left: clamp(2.85rem, 4.5vw, 3.85rem);
   padding-right: clamp(0rem, 6vw, 6.25rem);
 }
 
@@ -2190,6 +2527,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     flex-wrap: wrap !important;
     justify-content: center !important;
     text-align: center;
+    padding-left: 0 !important;
     padding-right: 0 !important;
   }
 }

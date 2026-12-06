@@ -47,7 +47,7 @@ for entry in data:
     path = '/' if entry['slug'] == 'home' else '/' + prefixes[entry['kind']] + entry['slug'] + '/'
     document = read(path).decode('utf-8')
     assert 'There has been a critical error' not in document, path
-    expected = 'আনুতোষিক' if path == '/' else entry['title'].replace('&', '&amp;')
+    expected = 'আনুতোষিক' if path == '/' else ('সাধারণ সদস্যদের তালিকা' if entry['slug'] == 'members' else entry['title'].replace('&', '&amp;'))
     assert expected in document, f'Missing expected text on {path}'
     if entry['kind'] == 'page' and entry['slug'] != 'home':
         assert 'subpage-cover' in document, f'Missing subpage-cover on {path}'
@@ -57,28 +57,33 @@ for entry in data:
         assert len(re.findall(r'class="[^"]*type-pks_demand', document)) == 10, path
     if entry['slug'] == 'committee':
         assert 'এসএম মনিরুল ইসলাম' in document, path
-    if entry['slug'] == 'members':
-        assert 'pks-member-table' in document and 'Engr. Md. Mahbubur Rahman' in document, path
-    if entry['slug'] == 'general-members':
-        assert 'pks-member-table' in document and 'সকল জেলা (৬৪ জেলা)' in document and 'data-pks-district-search' in document, path
+    if entry['slug'] in ('members', 'general-members'):
+        assert 'pks-dhub' in document and 'data-hub-search' in document and 'সব বিভাগ দেখুন (৬৪ জেলা)' in document, path
     checked += 1
 
 print(f'{checked} published pages, demands, posts, committee & member profiles verified (HTTP 200 & subpage covers).')
 
 homepage = read('/').decode('utf-8')
+homepage_text = re.sub(r'<[^>]+>', '', homepage)
 for marker in [
     'pks-hero-slider',
     'pks-hero-form-card',
-    'আমাদের ১০ দফা ন্যায্য দাবীসমূহ',
-    'নির্বাহী কমিটির নামের তালিকা',
-    'সচরাচর জিজ্ঞাসিত প্রশ্ন',
-    'সর্বশেষ সংবাদ ও মিডিয়া (News)',
-    'নোটিশ বোর্ড (Notice Board)',
+    'pks-crimson-ribbon',
+    'pks-crimson-stat-band',
+    'pks-process-timeline-band',
     'আরও ছবি ও সকল অ্যালবাম দেখুন',
     'Primary menu',
     'footer-bottom',
 ]:
     assert marker in homepage, marker
+for text_marker in [
+    'আমাদের ১০ দফা ন্যায্য দাবীসমূহ',
+    'নির্বাহী কমিটির নামের তালিকা',
+    'সচরাচর জিজ্ঞাসিত প্রশ্ন',
+    'সর্বশেষ সংবাদ ও মিডিয়া (News)',
+    'নোটিশ বোর্ড (Notice Board)',
+]:
+    assert text_marker in homepage_text, text_marker
 assert 'সাধারণ সদস্যদের জেলাভিত্তিক তালিকা (পৃষ্ঠা' not in homepage
 assert 'সর্বশেষ সংবাদ ও নোটিশ বোর্ড' not in homepage, 'Combined News/Notice heading should be split'
 print('All homepage sections, hero slider, navigation, and two-tier footer rendered.')

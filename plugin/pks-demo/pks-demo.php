@@ -104,6 +104,7 @@ function pks_demo_media() {
         'district-network'        => '৬৪ জেলা ও ৮ বিভাগীয় সাংগঠনিক সমন্বয় নেটওয়ার্ক',
         'hero-cover-1'            => 'সুস্থ ও আনন্দময় অবসর জীবন — পেনশনার দম্পতি',
         'hero-cover-2'            => 'সমিতির কেন্দ্রীয় নির্বাহী পরিষদ ও মতবিনিময় প্যানেল',
+        'member-m1-cutout'        => 'সভাপতি পোর্ট্রেট কাটআউট',
     );
     $media = array();
     foreach ( $labels as $key => $label ) {
@@ -125,6 +126,8 @@ function pks_demo_media() {
             $name = 'logo-bn.png';
         } elseif ( 'logo' === $key && is_readable( __DIR__ . '/media/logo.png' ) ) {
             $name = 'logo.png';
+        } elseif ( str_ends_with( $key, '-cutout' ) && is_readable( __DIR__ . '/media/' . $key . '.png' ) ) {
+            $name = $key . '.png';
         } else {
             $name = $key . '.jpg';
         }
