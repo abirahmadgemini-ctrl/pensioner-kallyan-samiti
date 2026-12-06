@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.6.1
+Version: 2.6.2
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -2531,7 +2531,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     min-height: 580px !important;
     padding-top: 10.6rem !important;
     padding-bottom: 4rem !important;
-    background-color: #7A101E !important;
+    background: linear-gradient(180deg, #640C17 0%, #8C1322 48%, #730E1B 100%) !important;
   }
 
   .homepage-cover:not(:has(.wp-block-cover__image-background)) {
@@ -2568,11 +2568,20 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   }
 
   .homepage-cover .wp-block-cover__image-background {
-    object-position: 28% 14% !important;
+    top: 96px !important;
+    bottom: auto !important;
+    height: 465px !important;
+    object-position: 28% 12% !important;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+  }
+
+  .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background {
+    object-position: 42% 8% !important;
   }
 
   .pks-hero-slider > .wp-block-cover:nth-child(3) .wp-block-cover__image-background {
-    object-position: 14% 15% !important;
+    object-position: 15% 18% !important;
   }
 
   .homepage-cover .wp-block-cover__background {
@@ -2580,7 +2589,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     bottom: 0 !important;
     height: 100% !important;
     opacity: 1 !important;
-    background: linear-gradient(180deg, rgba(38, 10, 15, 0.36) 0%, rgba(102, 14, 26, 0.56) 42%, rgba(138, 16, 30, 0.80) 72%, rgba(88, 10, 20, 0.90) 100%) !important;
+    background: linear-gradient(180deg, rgba(44, 8, 15, 0.36) 0%, rgba(102, 14, 26, 0.48) 28%, rgba(124, 16, 30, 0.68) 48%, rgba(114, 14, 26, 0.88) 76%, rgba(88, 10, 20, 0.94) 100%) !important;
   }
 
   .subpage-cover .wp-block-cover__background {
