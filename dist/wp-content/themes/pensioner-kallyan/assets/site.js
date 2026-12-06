@@ -275,6 +275,12 @@
             }
         });
 
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 960 && mobileNavDrawer.classList.contains('is-menu-open')) {
+                closeMobileDrawer();
+            }
+        });
+
         let mSwipeX = 0;
         let mSwipeY = 0;
         let mSwiping = false;

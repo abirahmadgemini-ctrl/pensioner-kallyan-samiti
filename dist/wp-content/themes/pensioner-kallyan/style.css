@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.5.0
+Version: 2.5.1
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -607,7 +607,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   border-radius: 6px 6px 0 0;
   text-decoration: none;
   white-space: nowrap;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  text-shadow: none;
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
@@ -2300,15 +2300,16 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     min-width: auto;
     min-height: 42px;
     padding: 0.36rem 0.78rem !important;
-    border-radius: 12px !important;
-    background: linear-gradient(135deg, #D01B2D 0%, #9E1324 100%) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+    border-radius: 10px !important;
+    background: #C8192C !important;
+    border: 1.5px solid #FFFFFF !important;
     color: #FFFFFF !important;
     font-family: inherit;
     font-size: 0.86rem;
     font-weight: 800;
     line-height: 1;
-    box-shadow: 0 4px 14px rgba(208, 27, 45, 0.38);
+    box-shadow: none !important;
+    text-shadow: none !important;
     margin-inline-start: auto;
     cursor: pointer;
   }
@@ -2360,12 +2361,16 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     max-width: 100% !important;
   }
 
-  .primary-nav .wp-block-navigation__responsive-container.is-menu-open a:focus,
   .primary-nav .wp-block-navigation__responsive-container.is-menu-open a:focus-visible,
   .primary-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus-visible {
-    outline: 2px solid #9DA4B0 !important;
+    outline: 2px solid #9E1324 !important;
     outline-offset: 2px !important;
     border-radius: 10px !important;
+  }
+
+  .primary-nav .wp-block-navigation__responsive-container.is-menu-open a:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   .primary-nav .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-close {
@@ -2405,13 +2410,15 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     flex: 1 1 0% !important;
     width: auto !important;
     min-width: 0 !important;
-    padding: 0.72rem 0.95rem !important;
+    padding: 0.78rem 1rem !important;
     border-radius: 10px !important;
-    border-left: 4px solid #C8192C !important;
-    background: linear-gradient(90deg, #F2F3F6 0%, #F5F6F8 100%) !important;
-    color: #9E1324 !important;
+    border: 0 !important;
+    background: #B8172A !important;
+    color: #FFFFFF !important;
     font-size: 1.02rem !important;
-    font-weight: 800 !important;
+    font-weight: 750 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
     box-sizing: border-box !important;
   }
 
@@ -2424,21 +2431,24 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: auto;
+    min-height: 46px;
+    align-self: stretch;
     border-radius: 10px;
-    border: 1.5px solid #D4D8DF;
-    background: #FFFFFF;
-    color: #9E1324;
+    border: 0;
+    background: #9E1324;
+    color: #FFFFFF;
     font-size: 1rem;
     font-weight: 800;
+    text-shadow: none !important;
+    box-shadow: none !important;
     cursor: pointer;
     flex-shrink: 0;
   }
 
   .pks-mnav-toggle[aria-expanded="true"] {
-    background: #9E1324;
-    border-color: #9E1324;
+    background: #1D2025;
     color: #FFFFFF;
   }
 
