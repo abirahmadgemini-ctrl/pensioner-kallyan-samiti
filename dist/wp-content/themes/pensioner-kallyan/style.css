@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.5.1
+Version: 2.5.2
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -503,21 +503,21 @@ header.wp-block-template-part {
   color: #9E1324;
 }
 
-/* Single-Row Header & Solid Dark Theme on Inner Pages */
+/* Single-Row Header & Solid Brand Red Theme on Inner Pages */
 body:not(:has(.homepage-cover, .subpage-cover)) .site-header {
-  background: #1C1F24 !important;
+  background: #9E1324 !important;
   border-bottom: 3px solid #D01B2D;
-  box-shadow: 0 8px 24px rgba(20, 22, 27, 0.18);
+  box-shadow: 0 8px 24px rgba(143, 18, 32, 0.22);
 }
 
 body:not(:has(.homepage-cover, .subpage-cover)) .brand .wp-block-site-title,
 body:not(:has(.homepage-cover, .subpage-cover)) .brand .wp-block-site-title a {
-  color: #4AE88E !important;
+  color: #6CFFAC !important;
 }
 
 body:not(:has(.homepage-cover, .subpage-cover)) .brand-tagline,
 body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-name {
-  color: #FF6272 !important;
+  color: #FFE4E7 !important;
 }
 
 body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
@@ -856,7 +856,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   position: relative;
   margin-block-start: 0 !important;
   padding-inline: 0 !important;
-  background: #1C1F24;
+  background: #8F1220;
   overflow: hidden;
 }
 
@@ -886,7 +886,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   margin-block-start: 0 !important;
   min-height: clamp(470px, 46vw, 620px);
   color: var(--wp--preset--color--white);
-  background-color: #1C1F24;
+  background-color: #8F1220;
 }
 
 .homepage-cover .wp-block-cover__image-background {
@@ -2301,9 +2301,9 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     min-height: 42px;
     padding: 0.36rem 0.78rem !important;
     border-radius: 10px !important;
-    background: #C8192C !important;
-    border: 1.5px solid #FFFFFF !important;
-    color: #FFFFFF !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #FFE4E7 !important;
+    color: #9E1324 !important;
     font-family: inherit;
     font-size: 0.86rem;
     font-weight: 800;
@@ -2312,6 +2312,10 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     text-shadow: none !important;
     margin-inline-start: auto;
     cursor: pointer;
+  }
+
+  .primary-nav .wp-block-navigation__responsive-container-open:focus:not(:focus-visible) {
+    outline: none !important;
   }
 
   .primary-nav .wp-block-navigation__responsive-container-open svg {
@@ -2324,7 +2328,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     display: inline-block;
     font-size: 0.84rem;
     font-weight: 800;
-    color: #FFFFFF;
+    color: #9E1324;
     white-space: nowrap;
   }
 
@@ -2526,14 +2530,26 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     min-height: 495px !important;
     padding-top: 232px !important;
     padding-bottom: 3.8rem !important;
-    background-color: #1C1F24 !important;
+    background-color: #8F1220 !important;
   }
 
   .homepage-cover:not(:has(.wp-block-cover__image-background)) {
     min-height: 360px !important;
     padding-top: 2.1rem !important;
     padding-bottom: 3.8rem !important;
-    background: linear-gradient(160deg, #1E2128 0%, #3A111A 100%) !important;
+    background: #8F1220 !important;
+  }
+
+  .homepage-cover .hero-content .wp-block-button:first-child .wp-block-button__link {
+    background: #FFFFFF !important;
+    color: #9E1324 !important;
+    box-shadow: none !important;
+  }
+
+  .homepage-cover .hero-content .wp-block-button:nth-child(2) .wp-block-button__link {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #FFFFFF !important;
+    border-color: rgba(255, 255, 255, 0.85) !important;
   }
 
   .homepage-cover .wp-block-cover__image-background,
@@ -2550,14 +2566,18 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
     top: 0 !important;
     height: 278px !important;
     object-fit: cover !important;
-    object-position: 42% 8% !important;
+    object-position: 24% 10% !important;
+  }
+
+  .pks-hero-slider > .wp-block-cover:nth-child(3) .wp-block-cover__image-background {
+    object-position: 14% 12% !important;
   }
 
   .homepage-cover .wp-block-cover__background {
     height: 280px !important;
     bottom: auto !important;
     opacity: 1 !important;
-    background: linear-gradient(180deg, rgba(28, 31, 36, 0.06) 0%, rgba(28, 31, 36, 0.24) 56%, #1C1F24 100%) !important;
+    background: linear-gradient(180deg, rgba(143, 18, 32, 0.04) 0%, rgba(143, 18, 32, 0.36) 56%, #8F1220 100%) !important;
   }
 
   .pks-hero-controls {
@@ -3236,7 +3256,7 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
     padding-top: clamp(7.25rem, 8.8vw, 8.1rem) !important;
     padding-bottom: 2.25rem !important;
     min-height: clamp(610px, 50vw, 690px) !important;
-    background-color: #1C1F24;
+    background-color: #8F1220;
   }
 
   .homepage-cover::before {
@@ -3258,7 +3278,7 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
 
 @media (max-width: 960px) {
   .wp-site-blocks:has(.homepage-cover, .subpage-cover) .site-header {
-    background: #1C1F24;
+    background: #9E1324 !important;
     border-bottom: 2px solid #D01B2D;
   }
   .site-header {
@@ -3291,7 +3311,8 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
   }
   .wp-site-blocks:has(.homepage-cover, .subpage-cover) .brand .wp-block-site-title,
   .wp-site-blocks:has(.homepage-cover, .subpage-cover) .brand .wp-block-site-title a {
-    color: #54F298 !important;
+    color: #6CFFAC !important;
+    text-shadow: none !important;
   }
   .site-header .brand .wp-block-site-title,
   .site-header .brand .wp-block-site-title a {
@@ -3311,7 +3332,8 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
   }
   .wp-site-blocks:has(.homepage-cover, .subpage-cover) .brand-tagline,
   .wp-site-blocks:has(.homepage-cover, .subpage-cover) .brand-sub-name {
-    color: #FF7E8C !important;
+    color: #FFE4E7 !important;
+    text-shadow: none !important;
   }
   .site-header .brand-sub-name {
     max-width: 100% !important;
@@ -3347,7 +3369,7 @@ html.pks-a11y-no-anim *, html.pks-a11y-no-anim *::before, html.pks-a11y-no-anim 
 }
 
 .pks-top-ribbon {
-  background: linear-gradient(90deg, #D01B2D 0%, #D01B2D 64%, #2B3038 64%, #2B3038 100%) !important;
+  background: linear-gradient(90deg, #7D0D1B 0%, #7D0D1B 64%, #D01B2D 64%, #D01B2D 100%) !important;
 }
 
 .header-socials .wp-social-link a {
