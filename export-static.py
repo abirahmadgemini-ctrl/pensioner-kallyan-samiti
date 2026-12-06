@@ -76,6 +76,7 @@ def strip_admin_bar(text):
 
 def clean_html(raw_html):
     text = raw_html.decode('utf-8', errors='replace')
+    text = re.sub(r'<html\b', '<html data-pks-static="1"', text, count=1)
     text = strip_admin_bar(text)
 
     # Collect local asset URLs (CSS, JS, images, fonts)

@@ -15,7 +15,7 @@
     }
 
     /* ======================================================================
-       1. Auto-Advancing Multi-Slide Hero Cover (no 1,2,3 buttons)
+       1. Auto-Advancing Multi-Slide Hero Cover (Swipe Gesture + Minimal Dots)
        ====================================================================== */
     document.querySelectorAll('.pks-hero-slider').forEach((slider) => {
         const slides = Array.from(slider.querySelectorAll(':scope > .wp-block-cover'));
@@ -26,14 +26,84 @@
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         slider.classList.add('is-enhanced');
 
+        const ctrlBar = document.createElement('div');
+        ctrlBar.className = 'pks-hero-controls';
+        ctrlBar.setAttribute('aria-label', 'স্লাইড নিয়ন্ত্রণ');
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'pks-hero-arrow';
+        prevBtn.setAttribute('aria-label', 'পূর্ববর্তী স্লাইড');
+        prevBtn.textContent = '‹';
+
+        const dotsWrap = document.createElement('div');
+        dotsWrap.className = 'pks-hero-dots';
+
+        const dotBtns = slides.map((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'pks-hero-dot is-dot-pill';
+            dot.setAttribute('aria-label', `স্লাইড ${idx + 1}`);
+            dot.addEventListener('click', () => {
+                goTo(idx);
+                start();
+            });
+            dotsWrap.appendChild(dot);
+            return dot;
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'pks-hero-arrow';
+        nextBtn.setAttribute('aria-label', 'পরবর্তী স্লাইড');
+        nextBtn.textContent = '›';
+
+        ctrlBar.append(prevBtn, dotsWrap, nextBtn);
+        slider.appendChild(ctrlBar);
+
         function goTo(index) {
-            active = index;
+            active = (index + slides.length) % slides.length;
             slides.forEach((s, i) => {
                 const isCurrent = i === active;
                 s.classList.toggle('is-active', isCurrent);
                 s.setAttribute('aria-hidden', isCurrent ? 'false' : 'true');
             });
+            dotBtns.forEach((dot, i) => {
+                dot.classList.toggle('is-active', i === active);
+                dot.setAttribute('aria-current', i === active ? 'true' : 'false');
+            });
         }
+
+        prevBtn.addEventListener('click', () => {
+            goTo(active - 1);
+            start();
+        });
+        nextBtn.addEventListener('click', () => {
+            goTo(active + 1);
+            start();
+        });
+
+        let hTouchX = 0;
+        let hTouchY = 0;
+        let hSwiping = false;
+        slider.addEventListener('touchstart', (e) => {
+            if (!e.touches || !e.touches[0]) return;
+            if (e.target && e.target.closest && e.target.closest('input, select, textarea, button, a, .pks-hero-form-card')) return;
+            hTouchX = e.touches[0].clientX;
+            hTouchY = e.touches[0].clientY;
+            hSwiping = true;
+            stop();
+        }, { passive: true });
+        slider.addEventListener('touchend', (e) => {
+            if (!hSwiping || !e.changedTouches || !e.changedTouches[0]) return;
+            hSwiping = false;
+            const dx = e.changedTouches[0].clientX - hTouchX;
+            const dy = e.changedTouches[0].clientY - hTouchY;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                goTo(dx < 0 ? active + 1 : active - 1);
+            }
+            start();
+        }, { passive: true });
 
         function start() {
             if (reducedMotion || document.documentElement.classList.contains('pks-a11y-no-anim')) return;
@@ -111,9 +181,63 @@
         subParent.insertBefore(btn, subMenu);
     });
 
-    /* Mobile full-screen menu: Android/browser Back button + Right-swipe gesture close */
+    /* Mobile Menu Button Upgrade (Unmistakable 3-bar Icon + মেনু/Menu Label) & Drawer Inline Accordions */
+    const menuOpenBtns = Array.from(document.querySelectorAll('.primary-nav .wp-block-navigation__responsive-container-open'));
+    const MENU_ICON_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="6.5" x2="20.5" y2="6.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/><line x1="3.5" y1="17.5" x2="20.5" y2="17.5"/></svg>';
+    function syncMenuBtnLang() {
+        const isEn = document.documentElement.lang.startsWith('en');
+        menuOpenBtns.forEach((btn) => {
+            const lbl = btn.querySelector('[data-pks-menu-lbl]');
+            if (lbl) lbl.textContent = isEn ? 'Menu' : 'মেনু';
+            btn.setAttribute('aria-label', isEn ? 'Open main navigation menu' : 'প্রধান মেনু খুলুন');
+        });
+    }
+    menuOpenBtns.forEach((btn) => {
+        btn.innerHTML = `${MENU_ICON_SVG}<span class="pks-menu-btn-label" data-pks-menu-lbl>মেনু</span>`;
+    });
+    syncMenuBtnLang();
+    document.addEventListener('pks:langchange', syncMenuBtnLang);
+
     const mobileNavDrawer = document.querySelector('.primary-nav .wp-block-navigation__responsive-container');
     const mobileNavCloseBtn = document.querySelector('.primary-nav .wp-block-navigation__responsive-container-close');
+    if (mobileNavDrawer) {
+        const topMobileItems = Array.from(mobileNavDrawer.querySelectorAll(':scope .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
+        topMobileItems.forEach((item) => {
+            const subMenu = item.querySelector(':scope > .wp-block-navigation__submenu-container');
+            if (!subMenu) return;
+            const linkEl = item.querySelector(':scope > a.wp-block-navigation-item__content');
+            const lblText = linkEl ? linkEl.textContent.trim() : 'মেনু';
+            const togBtn = document.createElement('button');
+            togBtn.type = 'button';
+            togBtn.className = 'pks-mnav-toggle';
+            togBtn.setAttribute('aria-expanded', 'false');
+            togBtn.setAttribute('aria-label', `${lblText} উপ-মেনু খুলুন`);
+            togBtn.textContent = '▾';
+            item.classList.add('is-mnav-collapsed');
+
+            togBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const willExpand = item.classList.contains('is-mnav-collapsed');
+                topMobileItems.forEach((other) => {
+                    other.classList.add('is-mnav-collapsed');
+                    const ob = other.querySelector(':scope > .pks-mnav-toggle');
+                    if (ob) {
+                        ob.setAttribute('aria-expanded', 'false');
+                        ob.textContent = '▾';
+                    }
+                });
+                if (willExpand) {
+                    item.classList.remove('is-mnav-collapsed');
+                    togBtn.setAttribute('aria-expanded', 'true');
+                    togBtn.textContent = '▴';
+                }
+            });
+
+            item.insertBefore(togBtn, subMenu);
+        });
+    }
+
     if (mobileNavDrawer && mobileNavCloseBtn) {
         let pushedNavHistory = false;
         let closingFromPopstate = false;
@@ -1847,6 +1971,7 @@
         }
 
         const staticFallbackUrl = '/wp-json/pks/v1/district-members-static.json';
+        let staticHubOnly = document.documentElement.dataset.pksStatic === '1' || /\.pages\.dev$/i.test(window.location.hostname);
         let staticHubPromise = null;
 
         async function loadStaticHubData() {
@@ -1900,6 +2025,14 @@
             memAbort = new AbortController();
 
             try {
+                if (staticHubOnly) {
+                    const staticData = await queryStaticDistrict(distName, page, q, tier);
+                    memCache.set(cacheKey, staticData);
+                    if (activeDist === distName && currentMemPage === page && currentMemQuery === q && activeTier === tier) {
+                        renderMembersResponse(staticData, distName);
+                    }
+                    return;
+                }
                 const sep = restUrl.includes('?') ? '&' : '?';
                 const url = `${restUrl}${sep}district=${encodeURIComponent(distName)}&page=${page}&per_page=12&q=${encodeURIComponent(q)}&tier=${encodeURIComponent(tier)}`;
                 const res = await fetch(url, { signal: memAbort.signal, headers: { Accept: 'application/json' } });
@@ -1913,6 +2046,7 @@
                 }
             } catch (err) {
                 if (err && err.name === 'AbortError') return;
+                staticHubOnly = true;
                 try {
                     const staticData = await queryStaticDistrict(distName, page, q, tier);
                     memCache.set(cacheKey, staticData);
@@ -2418,10 +2552,15 @@
         });
     });
 
-    /* Modern Multi-Photo Album Gallery, Mixed-Ratio Guard & Accessible Lightbox */
+    /* Modern Multi-Photo Album Gallery, Leaflet/Poster Pinch-Zoom & Accessible Lightbox */
     const galleryFilters = document.querySelector('[data-pks-gallery-filters]');
     const galleryGrids = Array.from(document.querySelectorAll('[data-pks-lightbox-grid]'));
-    if (galleryGrids.length) {
+    const leafletImgs = Array.from(document.querySelectorAll('main .wp-block-image img[src*="leaflet"], main img.pks-leaflet-img'));
+    document.querySelectorAll('main a[href$=".pdf"]').forEach((pdfLink) => {
+        pdfLink.setAttribute('target', '_blank');
+        pdfLink.setAttribute('rel', 'noopener');
+    });
+    if (galleryGrids.length || leafletImgs.length) {
         const bnDigAlbum = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         const toBnAlbum = (n) => String(n).replace(/\d/g, (d) => bnDigAlbum[Number(d)]);
 
@@ -2668,6 +2807,33 @@
             if (e.key === 'ArrowLeft') renderLightbox(lbIdx - 1);
             if (e.key === 'ArrowRight') renderLightbox(lbIdx + 1);
         });
+
+        /* Interactive Tap-to-Zoom & Swipeable Poster Lightbox for Leaflet Pages */
+        if (leafletImgs.length) {
+            const leafletItems = leafletImgs.map((img, i) => ({
+                src: img.currentSrc || img.src,
+                alt: img.alt || `লিফলেট পাতা ${i + 1}`,
+                meta: 'অফিসিয়াল বাংলা লিফলেট · OFFICIAL LEAFLET',
+                title: img.alt || `মূল বাংলা লিফলেট — পাতা ${toBnAlbum(i + 1)}`,
+                desc: 'ভালোভাবে পড়ার জন্য জুম বাটনে ট্যাপ করুন বা দুই আঙুলে পিন্চ-জুম করুন। ডান/বামে সোয়াইপ করে পাতা পরিবর্তন করুন।',
+            }));
+            leafletImgs.forEach((img, idx) => {
+                const figure = img.closest('.wp-block-image') || img.parentElement;
+                if (!figure || figure.classList.contains('pks-leaflet-frame')) return;
+                figure.classList.add('pks-leaflet-frame');
+                const bar = document.createElement('div');
+                bar.className = 'pks-leaflet-zoom-bar';
+                bar.innerHTML = `<span class="pks-leaflet-zoom-hint">লিফলেট পাতা ${toBnAlbum(idx + 1)} — বড় করে পড়তে ট্যাপ করুন</span><button type="button" class="pks-gallery-zoom-btn">🔍 পোস্টার বড় করে দেখুন</button>`;
+                figure.appendChild(bar);
+                const openLeafletAt = () => {
+                    openLightbox(leafletItems, idx);
+                    setLbZoom(window.innerWidth <= 680);
+                };
+                img.addEventListener('click', openLeafletAt);
+                const zBtn = bar.querySelector('button');
+                if (zBtn) zBtn.addEventListener('click', openLeafletAt);
+            });
+        }
     }
 
     /* ======================================================================
