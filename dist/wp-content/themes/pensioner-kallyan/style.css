@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.4.9
+Version: 2.5.0
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -525,6 +525,30 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 }
 
 /* Clean Inline Navigation with Vertical Dropdown + Nested Sub-Dropdown */
+.pks-mnav-toggle,
+.pks-menu-btn-label {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  .pks-mnav-toggle,
+  .pks-menu-btn-label {
+    display: none !important;
+  }
+  .site-header .brand {
+    flex: 0 0 auto !important;
+  }
+  .site-header .header-nav-wrap {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex;
+    justify-content: center;
+  }
+  .site-header .header-rafter {
+    flex: 0 0 auto !important;
+  }
+}
+
 .primary-nav {
   color: #FFFFFF;
   min-height: 40px;
@@ -538,11 +562,11 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   width: 100%;
   justify-content: center;
   align-items: center;
-  gap: clamp(0.32rem, 0.85vw, 1.05rem);
+  gap: clamp(0.45rem, 1.05vw, 1.25rem);
   flex-wrap: nowrap;
 }
 
-@media (max-width: 1200px) and (min-width: 961px) {
+@media (max-width: 1240px) and (min-width: 961px) {
   .header-inner {
     flex-wrap: wrap !important;
     row-gap: 0.45rem !important;
