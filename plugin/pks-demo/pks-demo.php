@@ -1244,9 +1244,8 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
                     <span class="pks-dhub-step-pill">ধাপ ১ · বিভাগ নির্বাচন করুন</span>
                     <span class="pks-dhub-status" data-hub-status>বর্তমানে ঢাকা বিভাগের ১৩টি জেলা দেখানো হচ্ছে</span>
                 </div>
-                <button type="button" role="tab" class="pks-dhub-all-btn" data-hub-div="all" aria-selected="false">সব বিভাগ দেখুন (৬৪ জেলা)</button>
             </div>
-            <div class="pks-dhub-tabs" role="tablist" aria-label="৮টি বিভাগ">
+            <div class="pks-dhub-tabs" role="tablist" aria-label="৮টি বিভাগ ও সব বিভাগ">
                 <?php foreach ( $div_map as $div_name => $d_list ) :
                     $is_init = ( $div_name === $first_div );
                     ?>
@@ -1255,6 +1254,10 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
                         <span><?php echo esc_html( pks_bn_digits( count( $d_list ) ) . ' জেলা' ); ?></span>
                     </button>
                 <?php endforeach; ?>
+                <button type="button" role="tab" class="pks-dhub-tab is-all-tab" data-hub-div="all" aria-selected="false">
+                    <strong>সব বিভাগ দেখুন (৬৪ জেলা)</strong>
+                    <span>একসাথে ৮ বিভাগের সব জেলা</span>
+                </button>
             </div>
         </div>
 

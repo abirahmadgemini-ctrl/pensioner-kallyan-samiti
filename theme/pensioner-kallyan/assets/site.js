@@ -2172,7 +2172,10 @@
                 loadDistrictMembers(distName, 1, '');
             }
             if (scrollIntoView && spotEl) {
-                spotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const sr = spotEl.getBoundingClientRect();
+                if (sr.top > window.innerHeight - 60 || sr.bottom < 0) {
+                    spotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
             }
         }
 

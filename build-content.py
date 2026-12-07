@@ -480,9 +480,6 @@ def gallery_card(slug, cat, tag, is_red, meta, title, desc, photos):
     nav_html = ''
     count_html = ''
     if multi:
-        bn_nums = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
-        cnt_bn = str(len(photos)).translate(bn_nums)
-        count_html = f'<span class="pks-gallery-count-badge" data-album-badge>১ / {cnt_bn} ছবি</span>'
         nav_html = (
             '<div class="pks-album-arrows">'
             '<button type="button" class="pks-album-arrow" data-album-prev aria-label="পূর্ববর্তী ছবি">‹</button>'
@@ -495,14 +492,12 @@ def gallery_card(slug, cat, tag, is_red, meta, title, desc, photos):
             for idx, key in enumerate(photos)
         )
         thumbs_html = f'<div class="pks-album-thumbs" aria-label="এই এন্ট্রির সকল ছবি">{t_btns}</div>'
-    tag_cls = ' is-red' if is_red else ''
     url = f'/{slug}/'
     return (
         f'<article class="pks-gallery-card{" is-multi-photo" if multi else ""}" data-gcat="{cat}">'
         f'<div class="pks-gallery-media" data-pks-album>'
         f'<div class="pks-album-stage">{imgs_html}</div>'
-        f'<span class="pks-gallery-tag{tag_cls}">{esc(tag)}</span>'
-        f'{count_html}{nav_html}'
+        f'{nav_html}'
         f'</div>'
         f'{thumbs_html}'
         f'<div class="pks-gallery-body">'
@@ -519,7 +514,7 @@ def gallery_card(slug, cat, tag, is_red, meta, title, desc, photos):
 gallery_albums = [
     (
         'gallery-auditorium-summit', 'seminar', 'মতবিনিময় ও দাবি', False,
-        'ঢাকা কেন্দ্রীয় অডিটোরিয়াম · ৪টি ছবি (ভিন্ন সাইজসহ)',
+        'ঢাকা কেন্দ্রীয় অডিটোরিয়াম · ৪টি ছবি',
         'কেন্দ্রীয় অডিটোরিয়ামে ১০ দফা দাবি, সংবর্ধনা ও জাতীয় মতবিনিময় সভা',
         'অবসরপ্রাপ্ত সামরিক ও বেসামরিক পেনশনারদের মহাসমাবেশ, ফুলেল সংবর্ধনা, মূল মুদ্রিত লিফলেট (লম্বা পোর্ট্রেট ফরম্যাট) এবং আলোচনা সভার মুহূর্তসমূহ।',
         ['gallery-auditorium', 'gallery-bouquet-honor', 'seminar-pdf', 'leaflet'],
@@ -535,7 +530,7 @@ gallery_albums = [
     ),
     (
         'gallery-sports-badminton-carrom', 'district', 'ক্রীড়া ও প্রবীণ ক্লাব', False,
-        'ব্যাডমিন্টন, ক্যারম ও ভ্রমণ · ৩টি ছবি (১৬:৯ ও ৪:৩)',
+        'ব্যাডমিন্টন, ক্যারম ও ভ্রমণ · ৩টি ছবি',
         'প্রবীণ ব্যাডমিন্টন, ক্যারম প্রতিযোগিতা ও প্রাতঃভ্রমণ ক্লাব',
         'শীতকালীন সকালে ব্যাডমিন্টন খেলা, ইনডোর ক্যারম প্রতিযোগিতা এবং নদীর পাড়ে দলগত প্রাতঃভ্রমণের চমৎকার মুহূর্ত।',
         ['gallery-sports-badminton', 'gallery-carrom-club', 'gallery-morning-walk'],
@@ -543,7 +538,7 @@ gallery_albums = [
     ),
     (
         'gallery-health-digital-camp', 'welfare', 'স্বাস্থ্য ও ডিজিটাল সেবা', True,
-        'মেডিকেল ও প্রশিক্ষণ · ৪টি ছবি (১৬:৯ ও ৪:৩)',
+        'মেডিকেল ও প্রশিক্ষণ · ৪টি ছবি',
         '৬৫+ প্রবীণ স্বাস্থ্য ক্যাম্প, ওষুধ ও ডিজিটাল মোবাইল প্রশিক্ষণ',
         'বিনামূল্যে রক্তচাপ-ডায়াবেটিস পরীক্ষা, ওষুধ বিতরণ, পিপিও সহায়তা ও স্মার্টফোন-অনলাইন পেনশন কর্মশালা।',
         ['gallery-healthcheck', 'gallery-medicine', 'gallery-digital-literacy', 'hero-3'],
@@ -583,9 +578,9 @@ gallery_albums = [
     ),
     (
         'gallery-three-gen-legal-aid', 'welfare', 'আইনি সহায়তা ও নথি', True,
-        'মানবিক ও আইনি সহায়তা · ২টি ছবি (লম্বা/ভিন্ন সাইজ)',
+        'মানবিক ও আইনি সহায়তা · ২টি ছবি',
         '৩ প্রজন্ম পর্যন্ত পেনশন ও দাপ্তরিক নথিপত্র (পাতা ২)',
-        'বিশেষ চাহিদাসম্পন্ন নির্ভরশীল সন্তানদের অধিকার ও মূল লিফলেট-পাতা ২ (ভিন্ন অনুপাতের ছবি না কেটে প্রদর্শিত)।',
+        'বিশেষ চাহিদাসম্পন্ন নির্ভরশীল সন্তানদের অধিকার ও মূল লিফলেট-পাতা ২।',
         ['leaflet-p2', 'notes'],
         'বিশেষ চাহিদাসম্পন্ন সন্তান ও নির্ভরশীলদের জন্য ৩ প্রজন্ম পর্যন্ত পেনশন নীতিমালার দাবি এবং মূল বাংলা লিফলেটের পাতা-২ ও দাপ্তরিক নথিপত্রের পূর্ণাঙ্গ আর্কাইভ।',
     ),
