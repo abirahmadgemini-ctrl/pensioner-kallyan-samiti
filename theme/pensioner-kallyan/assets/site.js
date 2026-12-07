@@ -3177,4 +3177,49 @@
         syncShareLang();
         document.addEventListener('pks:langchange', syncShareLang);
     })();
+
+    /* Smart Smooth Re-triggering Scroll Reveal Animations */
+    (function initScrollReveals() {
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const targets = Array.from(document.querySelectorAll(
+            'main .section-band, main .pks-crimson-stats-band, main .pks-process-timeline-band, main .pks-faq-band'
+        ));
+        if (!targets.length) return;
+
+        const directions = ['pks-rev-up', 'pks-rev-right', 'pks-rev-up', 'pks-rev-left'];
+        targets.forEach((el, idx) => {
+            if (el.querySelector('.pks-dhub')) {
+                el.classList.add('pks-rev', 'pks-rev-up');
+            } else {
+                el.classList.add('pks-rev', directions[idx % directions.length]);
+            }
+            const r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight * 0.94 && r.bottom > 40) {
+                el.classList.add('is-revealed');
+            }
+        });
+
+        document.documentElement.classList.add('pks-anim-ready');
+
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const el = entry.target;
+                if (entry.isIntersecting) {
+                    el.classList.add('is-revealed');
+                } else {
+                    const r = entry.boundingClientRect;
+                    if (r.top > window.innerHeight * 0.9 || r.bottom < 0) {
+                        el.classList.remove('is-revealed');
+                    }
+                }
+            });
+        }, {
+            threshold: 0.06,
+            rootMargin: '0px 0px -32px 0px',
+        });
+
+        targets.forEach((el) => io.observe(el));
+    })();
 })();

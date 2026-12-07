@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.7.14
+Version: 2.7.15
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -8576,4 +8576,46 @@ html.pks-a11y-high-contrast .pks-share-btn {
 
 html.pks-a11y-high-contrast .pks-share-feedback {
   color: #8CF5BA;
+}
+
+/* ==========================================================================
+   Smart Smooth Re-triggering Scroll Reveal Animations
+   ========================================================================== */
+.wp-site-blocks,
+.wp-site-blocks > main {
+  overflow-x: clip;
+}
+
+html.pks-anim-ready .pks-rev {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.pks-anim-ready .pks-rev.pks-rev-up {
+  transform: translate3d(0, 26px, 0);
+}
+
+html.pks-anim-ready .pks-rev.pks-rev-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+html.pks-anim-ready .pks-rev.pks-rev-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+html.pks-anim-ready .pks-rev.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.pks-anim-ready .pks-rev,
+  html.pks-anim-ready .pks-rev.pks-rev-up,
+  html.pks-anim-ready .pks-rev.pks-rev-left,
+  html.pks-anim-ready .pks-rev.pks-rev-right {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
