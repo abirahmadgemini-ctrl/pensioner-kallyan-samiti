@@ -3196,7 +3196,7 @@
                 el.classList.add('pks-rev', directions[idx % directions.length]);
             }
             const r = el.getBoundingClientRect();
-            if (r.top < window.innerHeight * 0.94 && r.bottom > 40) {
+            if (r.top < window.innerHeight * 0.85 && r.bottom > 60) {
                 el.classList.add('is-revealed');
             }
         });
@@ -3210,14 +3210,14 @@
                     el.classList.add('is-revealed');
                 } else {
                     const r = entry.boundingClientRect;
-                    if (r.top > window.innerHeight * 0.9 || r.bottom < 0) {
+                    if (r.top > window.innerHeight * 0.88 || r.bottom < 0) {
                         el.classList.remove('is-revealed');
                     }
                 }
             });
         }, {
-            threshold: 0.06,
-            rootMargin: '0px 0px -32px 0px',
+            threshold: 0,
+            rootMargin: '-60px 0px -16% 0px',
         });
 
         targets.forEach((el) => io.observe(el));

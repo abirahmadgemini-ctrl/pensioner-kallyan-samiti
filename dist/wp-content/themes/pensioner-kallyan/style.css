@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.7.15
+Version: 2.7.16
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -8589,25 +8589,75 @@ html.pks-a11y-high-contrast .pks-share-feedback {
 html.pks-anim-ready .pks-rev {
   opacity: 0;
   will-change: opacity, transform;
-  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 860ms cubic-bezier(0.16, 1, 0.3, 1), transform 920ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html.pks-anim-ready .pks-rev.pks-rev-up {
-  transform: translate3d(0, 26px, 0);
+  transform: translate3d(0, 56px, 0) scale(0.975);
 }
 
 html.pks-anim-ready .pks-rev.pks-rev-left {
-  transform: translate3d(-28px, 0, 0);
+  transform: translate3d(-64px, 0, 0);
 }
 
 html.pks-anim-ready .pks-rev.pks-rev-right {
-  transform: translate3d(28px, 0, 0);
+  transform: translate3d(64px, 0, 0);
 }
 
 html.pks-anim-ready .pks-rev.is-revealed {
   opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Staggered child cascade inside revealed sections so entrance is clearly visible */
+html.pks-anim-ready .pks-rev .section-heading,
+html.pks-anim-ready .pks-rev .pks-notice-grid .wp-block-post,
+html.pks-anim-ready .pks-rev .pks-gallery-card,
+html.pks-anim-ready .pks-rev .cards .wp-block-post,
+html.pks-anim-ready .pks-rev .pks-step-card,
+html.pks-anim-ready .pks-rev .pks-stat-card {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition: opacity 760ms cubic-bezier(0.16, 1, 0.3, 1), transform 820ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.pks-anim-ready .pks-rev.is-revealed .section-heading {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition-delay: 60ms;
+}
+
+html.pks-anim-ready .pks-rev.is-revealed .pks-notice-grid .wp-block-post,
+html.pks-anim-ready .pks-rev.is-revealed .pks-gallery-card,
+html.pks-anim-ready .pks-rev.is-revealed .cards .wp-block-post,
+html.pks-anim-ready .pks-rev.is-revealed .pks-step-card,
+html.pks-anim-ready .pks-rev.is-revealed .pks-stat-card {
+  opacity: 1;
   transform: translate3d(0, 0, 0);
 }
+
+html.pks-anim-ready .pks-rev.is-revealed .pks-notice-grid .wp-block-post:nth-child(1),
+html.pks-anim-ready .pks-rev.is-revealed .pks-gallery-card:nth-child(1),
+html.pks-anim-ready .pks-rev.is-revealed .cards .wp-block-post:nth-child(1),
+html.pks-anim-ready .pks-rev.is-revealed .pks-step-card:nth-child(1),
+html.pks-anim-ready .pks-rev.is-revealed .pks-stat-card:nth-child(1) { transition-delay: 140ms; }
+
+html.pks-anim-ready .pks-rev.is-revealed .pks-notice-grid .wp-block-post:nth-child(2),
+html.pks-anim-ready .pks-rev.is-revealed .pks-gallery-card:nth-child(2),
+html.pks-anim-ready .pks-rev.is-revealed .cards .wp-block-post:nth-child(2),
+html.pks-anim-ready .pks-rev.is-revealed .pks-step-card:nth-child(2),
+html.pks-anim-ready .pks-rev.is-revealed .pks-stat-card:nth-child(2) { transition-delay: 250ms; }
+
+html.pks-anim-ready .pks-rev.is-revealed .pks-notice-grid .wp-block-post:nth-child(3),
+html.pks-anim-ready .pks-rev.is-revealed .pks-gallery-card:nth-child(3),
+html.pks-anim-ready .pks-rev.is-revealed .cards .wp-block-post:nth-child(3),
+html.pks-anim-ready .pks-rev.is-revealed .pks-step-card:nth-child(3),
+html.pks-anim-ready .pks-rev.is-revealed .pks-stat-card:nth-child(3) { transition-delay: 360ms; }
+
+html.pks-anim-ready .pks-rev.is-revealed .pks-step-card:nth-child(4),
+html.pks-anim-ready .pks-rev.is-revealed .pks-stat-card:nth-child(4) { transition-delay: 460ms; }
+
+html.pks-anim-ready .pks-rev.is-revealed .pks-step-card:nth-child(5) { transition-delay: 560ms; }
 
 @media (prefers-reduced-motion: reduce) {
   html.pks-anim-ready .pks-rev,
