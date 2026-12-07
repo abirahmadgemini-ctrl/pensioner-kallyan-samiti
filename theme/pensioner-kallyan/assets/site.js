@@ -3209,10 +3209,7 @@
                 if (entry.isIntersecting) {
                     el.classList.add('is-revealed');
                 } else {
-                    const r = entry.boundingClientRect;
-                    if (r.top > window.innerHeight * 0.88 || r.bottom < 0) {
-                        el.classList.remove('is-revealed');
-                    }
+                    el.classList.remove('is-revealed');
                 }
             });
         }, {
