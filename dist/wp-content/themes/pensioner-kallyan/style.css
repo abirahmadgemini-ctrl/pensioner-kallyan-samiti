@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.7.17
+Version: 2.7.18
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -810,6 +810,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 @media (max-width: 960px) {
   .wp-block-navigation.primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item.has-child {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: space-between !important;
