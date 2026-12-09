@@ -273,18 +273,17 @@ quick_reg_card = block('shortcode', '[pks_quick_reg]')
 
 def hero_slide(image_key, eyebrow_txt, heading_txt, lead_txt, primary_cta, secondary_cta, heading_level=1, include_form=False):
     src = '{{media:' + image_key + '}}'
-    gradient = 'linear-gradient(15deg, rgba(24,26,31,0.92) 0%, rgba(138,16,30,0.80) 26%, rgba(58,34,40,0.20) 48%, rgba(26,28,33,0.0) 64%)'
-    left_copy = group(
-        p(esc(eyebrow_txt), 'eyebrow')
-        + h(heading_txt, heading_level)
-        + p(esc(lead_txt))
-        + btns(primary_cta, secondary_cta),
-        'hero-content',
+    gradient = 'linear-gradient(180deg, rgba(16,18,22,0.34) 0%, rgba(16,18,22,0.48) 50%, rgba(16,18,22,0.56) 100%)'
+    tag = 'h1' if heading_level == 1 else 'p'
+    inner = (
+        '<div class="pks-cover-brand-wrap">'
+        '<div class="pks-cover-brand-block">'
+        f'<{tag} class="pks-cover-title-bn">পেনশনার কল্যাণ সমিতি, বাংলাদেশ</{tag}>'
+        '<p class="pks-cover-title-en">Pensioners Welfare Association, Bangladesh</p>'
+        '<p class="pks-cover-reg">গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সমাজসেবা অধিদপ্তর কর্তৃক নিবন্ধনপ্রাপ্ত</p>'
+        '</div>'
+        '</div>'
     )
-    if include_form:
-        inner = columns([left_copy, quick_reg_card], 'pks-hero-grid', 'wide', ['56%', '44%'])
-    else:
-        inner = left_copy
     return block(
         'cover',
         '<div class="wp-block-cover alignfull homepage-cover">'
@@ -335,11 +334,18 @@ hero_slider = group(
     'full',
 )
 
+reg_section = group(
+    group(quick_reg_card, 'pks-reg-section-inner', 'wide'),
+    'section-band pks-reg-section',
+    'full',
+)
+
 # Section 1b: Full-Width Crimson Ticker Ribbon (Prime Reference Style)
+_ribbon_track = '<div class="pks-crimson-ribbon-track"><span>পেনশনার কল্যাণ সমিতি, বাংলাদেশ</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>১০ দফা ন্যায্য দাবি</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>২৭ জুন জাতীয় পেনশন দিবস</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>সর্বক্ষেত্রে Same Grade Same Pension ২০২৮</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span></div>'
 ribbon_divider = group(
     block(
         'html',
-        '<div class="pks-crimson-ribbon-track" aria-label="সংগঠনের মূল বার্তা"><span>পেনশনার কল্যাণ সমিতি, বাংলাদেশ</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>১০ দফা ন্যায্য দাবি</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>২৭ জুন জাতীয় পেনশন দিবস</span><span class="pks-crimson-ribbon-dot" aria-hidden="true">•</span><span>সর্বক্ষেত্রে Same Grade Same Pension ২০২৮</span></div>',
+        '<div class="pks-crimson-ribbon-marquee">' + _ribbon_track + (_ribbon_track.replace('<div class="pks-crimson-ribbon-track">', '<div class="pks-crimson-ribbon-track" aria-hidden="true">') * 3) + '</div>',
     ),
     'pks-crimson-ribbon',
     'full',
@@ -656,7 +662,7 @@ faq_band = group(
     'full',
 )
 
-add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + ribbon_divider + ten_demands_home + notices_section + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
+add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + reg_section + ribbon_divider + ten_demands_home + notices_section + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
 
 # ---------------------------------------------------------------------------
 # 3. প্রতিটি মেনু ও সাব-মেনুর পূর্ণাঙ্গ বাংলা-প্রধান পেজ
@@ -1805,12 +1811,17 @@ for item in data:
     if item.get('status') == 'pending':
         continue
     url = '/' if item['slug'] == 'home' else '/' + prefixes[item['kind']] + item['slug'] + '/'
-    search_idx.append({
+    img_key = item.get('image') or ''
+    avatar_url = f'/wp-content/uploads/2026/12/{img_key}.jpg' if img_key.startswith('member-') else ''
+    entry = {
         'title': item['title'],
         'summary': item['summary'],
         'type': type_labels.get(item['kind'], 'পাতা'),
         'url': url,
-    })
+    }
+    if avatar_url:
+        entry['avatar'] = avatar_url
+    search_idx.append(entry)
 (ROOT / 'search-index.json').write_text(json.dumps(search_idx, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 (ROOT / 'theme/pensioner-kallyan/assets/search-index.json').write_text(json.dumps(search_idx, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(f'Generated {len(data)} entries in plugin/pks-demo/content.json and {len(search_idx)} items in search-index.json')

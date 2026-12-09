@@ -585,19 +585,266 @@
         return [];
     }
 
-    function createSearchPanel(host) {
-        if (!host) return null;
-        const panel = document.createElement('div');
-        panel.className = 'pks-search-panel';
-        panel.hidden = true;
-        host.appendChild(panel);
-        return panel;
+    const SMART_ALIASES = {
+        president: 'সভাপতি sovapoti sobhapoti',
+        'সভাপতি': 'president sovapoti sobhapoti',
+        sovapoti: 'সভাপতি president',
+        secretary: 'সম্পাদক সাধারণ সম্পাদক sompadok',
+        'সম্পাদক': 'secretary sompadok',
+        'সাধারণ': 'general sadharon',
+        advisor: 'উপদেষ্টা upodeshta',
+        advisory: 'উপদেষ্টা পরিষদ',
+        'উপদেষ্টা': 'advisor advisory upodeshta',
+        founder: 'প্রতিষ্ঠাতা ফাউন্ডার protishthata',
+        'প্রতিষ্ঠাতা': 'founder ফাউন্ডার',
+        'ফাউন্ডার': 'founder প্রতিষ্ঠাতা',
+        executive: 'নির্বাহী nirbahi',
+        'নির্বাহী': 'executive committee nirbahi',
+        coordinator: 'সমন্বয়ক somonnoyok',
+        'সমন্বয়ক': 'coordinator somonnoyok',
+        treasurer: 'অর্থ সম্পাদক finance',
+        'অর্থ': 'finance treasurer',
+        committee: 'কমিটি পরিষদ comittee komiti',
+        'কমিটি': 'committee পরিষদ comittee',
+        member: 'সদস্য সদ্যস্য মেম্বার sodossyo',
+        members: 'সদস্যবৃন্দ সাধারণ সদস্য',
+        'সদস্য': 'member members sodossyo',
+        life: 'আজীবন ajibon',
+        'আজীবন': 'life ajibon',
+        female: 'নারী মহিলা বেগম মিসেস begum mrs lady woman',
+        woman: 'নারী মহিলা বেগম মিসেস female',
+        women: 'নারী মহিলা বেগম female',
+        lady: 'নারী মহিলা বেগম female',
+        'নারী': 'female woman lady মহিলা বেগম মিসেস',
+        'মহিলা': 'female woman lady নারী বেগম মিসেস',
+        male: 'পুরুষ মোঃ md purush man',
+        man: 'পুরুষ মোঃ md male',
+        'পুরুষ': 'male man মোঃ md',
+        military: 'সামরিক সেনা নৌ বিমান army navy airforce',
+        army: 'সামরিক সেনাবাহিনী military',
+        navy: 'সামরিক নৌবাহিনী কমান্ডার military',
+        'সামরিক': 'military army navy',
+        civilian: 'বেসামরিক প্রকৌশলী সচিব প্রশাসন',
+        'বেসামরিক': 'civilian',
+        division: 'বিভাগ বিভাগীয় bivag',
+        'বিভাগ': 'division divisional bivag',
+        district: 'জেলা jela zila',
+        'জেলা': 'district jela zila',
+        dhaka: 'ঢাকা daka',
+        'ঢাকা': 'dhaka daka',
+        chattogram: 'চট্টগ্রাম চট্রগ্রাম chittagong ctg',
+        chittagong: 'চট্টগ্রাম চট্রগ্রাম chattogram ctg',
+        'চট্টগ্রাম': 'chattogram chittagong ctg',
+        rajshahi: 'রাজশাহী rajshai',
+        'রাজশাহী': 'rajshahi',
+        khulna: 'খুলনা khulna',
+        'খুলনা': 'khulna',
+        sylhet: 'সিলেট silet silhet',
+        'সিলেট': 'sylhet silhet',
+        barishal: 'বরিশাল barisal borishal',
+        barisal: 'বরিশাল barishal borishal',
+        'বরিশাল': 'barishal barisal borishal',
+        rangpur: 'রংপুর rongpur',
+        'রংপুর': 'rangpur rongpur',
+        mymensingh: 'ময়মনসিংহ ময়মনসিং mymensing',
+        'ময়মনসিংহ': 'mymensingh mymensing',
+        gazipur: 'গাজীপুর গাজিপুর',
+        'গাজীপুর': 'gazipur',
+        narayanganj: 'নারায়ণগঞ্জ নারায়নগঞ্জ',
+        'নারায়ণগঞ্জ': 'narayanganj',
+        cumilla: 'কুমিল্লা comilla',
+        comilla: 'কুমিল্লা cumilla',
+        'কুমিল্লা': 'cumilla comilla',
+        bogura: 'বগুড়া bogra',
+        bogra: 'বগুড়া bogura',
+        'বগুড়া': 'bogura bogra',
+        jashore: 'যশোর jessore',
+        jessore: 'যশোর jashore',
+        'যশোর': 'jashore jessore',
+        tangail: 'টাঙ্গাইল tangail',
+        'টাঙ্গাইল': 'tangail',
+        noakhali: 'নোয়াখালী noakhali',
+        'নোয়াখালী': 'noakhali',
+        coxsbazar: 'কক্সবাজার coxs bazar',
+        'কক্সবাজার': 'coxsbazar',
+        city: 'সিটি কর্পোরেশন মহানগর',
+        north: 'উত্তর uttor',
+        south: 'দক্ষিণ dokkhin',
+        'উত্তর': 'north uttor',
+        'দক্ষিণ': 'south dokkhin',
+        pension: 'পেনশন পেনশনার penson',
+        'পেনশন': 'pension penson',
+        gratuity: 'আনুতোষিক ৫০%',
+        'আনুতোষিক': 'gratuity',
+        medical: 'চিকিৎসা ভাতা স্বাস্থ্য',
+        'চিকিৎসা': 'medical health'
+    };
+
+    function normalizeSmartText(str) {
+        let s = String(str || '').toLowerCase().trim();
+        // Bangla spelling normalization for typo tolerance
+        s = s
+            .replace(/[\u09BC\u09CD]/g, '') // nukta & hasanta
+            .replace(/ী/g, 'ি')
+            .replace(/ূ/g, 'ু')
+            .replace(/[শষ]/g, 'স')
+            .replace(/য/g, 'জ')
+            .replace(/ণ/g, 'ন')
+            .replace(/ড়/g, 'র')
+            .replace(/ঢ়/g, 'র')
+            .replace(/য়/g, 'অ')
+            .replace(/ং/g, 'ঙ')
+            .replace(/[ঁঃ]/g, '');
+        // English phonetic normalization
+        s = s
+            .replace(/ph/g, 'f')
+            .replace(/bh/g, 'v')
+            .replace(/ee/g, 'i')
+            .replace(/oo/g, 'u')
+            .replace(/([a-z])\1+/g, '$1');
+        return s.replace(/[^\p{L}\p{N}\s.-]/gu, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    const rafter = document.querySelector('.header-rafter');
-    const footerSearchWrap = document.querySelector('.footer-search-pill');
-    const headerPanel = createSearchPanel(rafter);
-    const footerPanel = createSearchPanel(footerSearchWrap);
+    function editDistance(a, b) {
+        if (a === b) return 0;
+        const m = a.length, n = b.length;
+        if (!m) return n;
+        if (!n) return m;
+        if (Math.abs(m - n) > 2) return 99;
+        const prev = new Array(n + 1);
+        const curr = new Array(n + 1);
+        for (let j = 0; j <= n; j++) prev[j] = j;
+        for (let i = 1; i <= m; i++) {
+            curr[0] = i;
+            let rowMin = i;
+            for (let j = 1; j <= n; j++) {
+                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+                if (curr[j] < rowMin) rowMin = curr[j];
+            }
+            if (rowMin > 2) return 99;
+            for (let j = 0; j <= n; j++) prev[j] = curr[j];
+        }
+        return prev[n];
+    }
+
+    const FEMALE_HINTS = /(বেগম|মিসেস|তাহমিনা|সালমা|রেহানা|রওশন|দিলরুবা|আক্তার|সুলতানা|খাতুন|পারভীন|নাসরিন|ফাতেমা|begum|mrs|tahmina|salma|rehana|rowshan|dilruba|akhter|sultana|khatun)/i;
+    const DIV_BY_DIST = {
+        'ঢাকা': 'ঢাকা বিভাগ', 'গাজীপুর': 'ঢাকা বিভাগ', 'নারায়ণগঞ্জ': 'ঢাকা বিভাগ', 'টাঙ্গাইল': 'ঢাকা বিভাগ',
+        'নরসিংদী': 'ঢাকা বিভাগ', 'মুন্সীগঞ্জ': 'ঢাকা বিভাগ', 'মানিকগঞ্জ': 'ঢাকা বিভাগ', 'কিশোরগঞ্জ': 'ঢাকা বিভাগ',
+        'ফরিদপুর': 'ঢাকা বিভাগ', 'গোপালগঞ্জ': 'ঢাকা বিভাগ', 'মাদারীপুর': 'ঢাকা বিভাগ', 'রাজবাড়ী': 'ঢাকা বিভাগ', 'শরীয়তপুর': 'ঢাকা বিভাগ',
+        'চট্টগ্রাম': 'চট্টগ্রাম বিভাগ', 'কুমিল্লা': 'চট্টগ্রাম বিভাগ', 'কক্সবাজার': 'চট্টগ্রাম বিভাগ', 'নোয়াখালী': 'চট্টগ্রাম বিভাগ',
+        'রাজশাহী': 'রাজশাহী বিভাগ', 'বগুড়া': 'রাজশাহী বিভাগ',
+        'খুলনা': 'খুলনা বিভাগ', 'যশোর': 'খুলনা বিভাগ',
+        'সিলেট': 'সিলেট বিভাগ', 'বরিশাল': 'বরিশাল বিভাগ', 'রংপুর': 'রংপুর বিভাগ', 'ময়মনসিংহ': 'ময়মনসিংহ বিভাগ'
+    };
+
+    let unifiedSearchData = null;
+    let unifiedSearchPromise = null;
+
+    async function getUnifiedSearchData() {
+        if (unifiedSearchData) return unifiedSearchData;
+        if (unifiedSearchPromise) return unifiedSearchPromise;
+
+        unifiedSearchPromise = (async () => {
+            const [indexItems, districtData] = await Promise.all([
+                getSearchIndex(),
+                fetch('/wp-json/pks/v1/district-members-static.json', { headers: { Accept: 'application/json' } })
+                    .then((r) => (r.ok ? r.json() : fetch('/wp-json/pks/v1/district-members', { headers: { Accept: 'application/json' } }).then((r2) => (r2.ok ? r2.json() : null))))
+                    .catch(() => fetch('/wp-json/pks/v1/district-members', { headers: { Accept: 'application/json' } }).then((r2) => (r2.ok ? r2.json() : null)).catch(() => null)),
+            ]);
+
+            const byUrl = new Map();
+            const records = [];
+
+            const addOrMerge = (rec) => {
+                if (!rec || !rec.url) return;
+                const key = rec.url.replace(/\/+$/, '') || '/';
+                const existing = byUrl.get(key);
+                if (existing) {
+                    existing.avatar = existing.avatar || rec.avatar || '';
+                    existing.name_en = existing.name_en || rec.name_en || '';
+                    existing.mno = existing.mno || rec.mno || '';
+                    existing.district = existing.district || rec.district || '';
+                    existing.division = existing.division || rec.division || '';
+                    existing.tier = existing.tier || rec.tier || '';
+                    existing.service = existing.service || rec.service || '';
+                    existing.roles = existing.roles && existing.roles.length ? existing.roles : (rec.roles || []);
+                    existing.summary = existing.summary || rec.summary || '';
+                    existing.gender = existing.gender || rec.gender || '';
+                    existing._isMember = existing._isMember || rec._isMember;
+                    return;
+                }
+                byUrl.set(key, rec);
+                records.push(rec);
+            };
+
+            (indexItems || []).forEach((item) => {
+                const isMember = (item.url || '').includes('/profile/') || /সদস্য|প্রোফাইল|প্রতিষ্ঠাতা|উপদেষ্টা|নির্বাহী|কমিটি/i.test(item.type || '');
+                const fullText = `${item.title || ''} ${item.summary || ''}`;
+                const gender = isMember ? (FEMALE_HINTS.test(fullText) ? 'নারী মহিলা female woman' : 'পুরুষ male man') : '';
+                addOrMerge({
+                    title: item.title || '',
+                    name_en: '',
+                    summary: item.summary || '',
+                    type: item.type || 'পাতা',
+                    url: item.url,
+                    avatar: item.avatar || '',
+                    mno: '',
+                    district: '',
+                    division: '',
+                    tier: '',
+                    service: '',
+                    roles: [],
+                    gender,
+                    _isMember: isMember,
+                    _cat: isMember ? 'members' : (/সংবাদ|নোটিশ|টিভি|নিউজ|news|notice/i.test(item.type || '') ? 'news' : 'docs'),
+                });
+            });
+
+            if (districtData && districtData.districts) {
+                Object.entries(districtData.districts).forEach(([distName, list]) => {
+                    if (!Array.isArray(list)) return;
+                    const divName = DIV_BY_DIST[distName] || '';
+                    list.forEach((m) => {
+                        const rolesStr = Array.isArray(m.roles) ? m.roles.join(' · ') : '';
+                        const fullText = `${m.name_bn || ''} ${m.name_en || ''} ${rolesStr}`;
+                        const gender = FEMALE_HINTS.test(fullText) ? 'নারী মহিলা female woman' : 'পুরুষ male man';
+                        const summaryParts = [rolesStr, m.employer, m.present_addr, distName, divName, m.mno, m.service].filter(Boolean);
+                        addOrMerge({
+                            title: m.name_bn || m.name_en || 'সদস্য',
+                            name_en: m.name_en || '',
+                            summary: summaryParts.join(' · '),
+                            type: m.tier || 'সদস্য',
+                            url: m.url || '/general-members/',
+                            avatar: m.avatar || '',
+                            mno: m.mno || '',
+                            district: distName,
+                            division: divName,
+                            tier: m.tier || '',
+                            service: m.service || '',
+                            roles: m.roles || [],
+                            gender,
+                            _isMember: true,
+                            _cat: 'members',
+                        });
+                    });
+                });
+            }
+
+            records.forEach((rec) => {
+                const rawHay = `${rec.title} ${rec.name_en} ${rec.summary} ${rec.type} ${rec.district} ${rec.division} ${rec.tier} ${rec.service} ${rec.mno} ${rec.gender} ${(rec.roles || []).join(' ')} ${rec.url}`;
+                rec._rawHay = rawHay.toLowerCase();
+                rec._normHay = normalizeSmartText(rawHay);
+                rec._normWords = Array.from(new Set(rec._normHay.split(' ').filter((w) => w.length >= 2)));
+            });
+
+            unifiedSearchData = records;
+            return records;
+        })();
+
+        return unifiedSearchPromise;
+    }
 
     function escapeHtml(s) {
         return String(s || '')
@@ -620,144 +867,84 @@
         return safe;
     }
 
-    function showQuickSearchSuggestions(input, targetPanel) {
-        if (!targetPanel) return;
-        const lang = document.documentElement.lang && document.documentElement.lang.startsWith('en') ? 'en' : 'bn';
-        const chips = lang === 'en'
-            ? ['Gratuity', 'Pension', 'Medical', 'Member List', 'Committee', 'Registration']
-            : ['আনুতোষিক', 'পেনশন', 'চিকিৎসা', 'সদস্য তালিকা', 'কমিটি', 'লিফলেট'];
-        const titleTxt = lang === 'en' ? 'Popular Searches' : 'জনপ্রিয় অনুসন্ধান';
-        targetPanel.innerHTML =
-            `<div class="pks-search-head"><span>${titleTxt}</span><button type="button" class="pks-search-close" aria-label="Close search">✕</button></div>` +
-            `<div class="pks-search-chips">${chips.map((c) => `<button type="button" class="pks-search-chip" data-suggest="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>`;
-        targetPanel.hidden = false;
-        const closeBtn = targetPanel.querySelector('.pks-search-close');
-        if (closeBtn) closeBtn.addEventListener('click', () => { targetPanel.hidden = true; });
-        targetPanel.querySelectorAll('.pks-search-chip').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                input.value = btn.dataset.suggest || '';
-                runSearch(input.value, targetPanel);
-                input.focus();
-            });
-        });
-    }
+    // Full-Screen Smart Search Overlay
+    let ssModal = null;
+    let activeSearchCat = 'all';
 
-    async function runSearch(query, targetPanel) {
-        const rawQ = (query || '').trim();
-        const q = rawQ.toLowerCase();
-        if (!q || !targetPanel) {
-            if (targetPanel) targetPanel.hidden = true;
-            return;
-        }
+    function ensureSmartSearchModal() {
+        if (ssModal) return ssModal;
+        ssModal = document.createElement('div');
+        ssModal.id = 'pks-smart-search-modal';
+        ssModal.className = 'pks-ss-modal';
+        ssModal.setAttribute('role', 'dialog');
+        ssModal.setAttribute('aria-modal', 'true');
+        ssModal.setAttribute('aria-label', 'স্মার্ট অনুসন্ধান');
+        ssModal.hidden = true;
+        ssModal.innerHTML =
+            '<div class="pks-ss-backdrop" data-ss-close></div>' +
+            '<div class="pks-ss-shell">' +
+            '<div class="pks-ss-top">' +
+            '<div class="pks-ss-input-wrap">' +
+            '<svg class="pks-ss-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>' +
+            '<input type="search" class="pks-ss-input" data-ss-input placeholder="নাম, পদবি, কমিটি, জেলা, বিভাগ, লিঙ্গ (নারী/পুরুষ) বা ভুল বানানেও খুঁজুন...">' +
+            '<button type="button" class="pks-ss-clear" data-ss-clear hidden aria-label="মুছুন">✕</button>' +
+            '</div>' +
+            '<button type="button" class="pks-ss-close" data-ss-close>বন্ধ করুন (Esc)</button>' +
+            '</div>' +
+            '<div class="pks-ss-tabs" role="tablist">' +
+            '<button type="button" class="pks-ss-tab is-active" data-ss-cat="all">সব ফলাফল</button>' +
+            '<button type="button" class="pks-ss-tab" data-ss-cat="members">সদস্য ও কমিটি</button>' +
+            '<button type="button" class="pks-ss-tab" data-ss-cat="docs">১০ দফা ও নথি</button>' +
+            '<button type="button" class="pks-ss-tab" data-ss-cat="news">সংবাদ ও নোটিশ</button>' +
+            '</div>' +
+            '<div class="pks-ss-body" data-ss-body></div>' +
+            '</div>';
+        document.body.appendChild(ssModal);
 
-        const tokens = q.split(/\s+/).filter(Boolean);
-        const expandedTerms = new Set(tokens);
-        tokens.forEach((tok) => {
-            if (SEARCH_ALIASES[tok]) {
-                SEARCH_ALIASES[tok].split(/\s+/).forEach((alt) => expandedTerms.add(alt));
-            }
-        });
+        const ssInput = ssModal.querySelector('[data-ss-input]');
+        const ssClear = ssModal.querySelector('[data-ss-clear]');
 
-        const indexItems = await getSearchIndex();
-        const preliminary = indexItems.filter((item) => {
-            const hay = `${item.title || ''} ${item.summary || ''} ${item.type || ''} ${item.url || ''}`.toLowerCase();
-            return hay.includes(q) || Array.from(expandedTerms).some((term) => hay.includes(term));
-        });
-        const wpRestItems = preliminary.length < 3
-            ? await fetch(`/wp-json/wp/v2/search?search=${encodeURIComponent(rawQ)}&per_page=5`)
-                .then((r) => (r.ok ? r.json() : []))
-                .catch(() => [])
-            : [];
-
-        const scored = [];
-        const seenUrls = new Set();
-
-        indexItems.forEach((item) => {
-            const hay = `${item.title || ''} ${item.summary || ''} ${item.type || ''} ${item.url || ''}`.toLowerCase();
-            let score = 0;
-            if (hay.includes(q)) score += 10;
-            expandedTerms.forEach((term) => {
-                if (hay.includes(term)) score += 3;
-            });
-            if (score > 0 && item.url && !seenUrls.has(item.url)) {
-                seenUrls.add(item.url);
-                scored.push({ ...item, _score: score });
-            }
-        });
-
-        if (Array.isArray(wpRestItems)) {
-            wpRestItems.forEach((r) => {
-                if (!r || !r.url || !r.title) return;
-                let pathUrl = r.url;
-                try {
-                    const parsed = new URL(r.url, window.location.origin);
-                    pathUrl = parsed.pathname + parsed.search;
-                } catch (e) {}
-                if (!seenUrls.has(pathUrl)) {
-                    seenUrls.add(pathUrl);
-                    scored.push({
-                        title: r.title,
-                        summary: '',
-                        type: r.subtype || r.type || 'Page',
-                        url: pathUrl,
-                        _score: 6
-                    });
-                }
-            });
-        }
-
-        scored.sort((a, b) => b._score - a._score);
-        const matches = scored.slice(0, 8);
-
-        const lang = document.documentElement.lang && document.documentElement.lang.startsWith('en') ? 'en' : 'bn';
-        const headerTxt = lang === 'bn'
-            ? `"${escapeHtml(rawQ)}"-এর ফলাফল (${matches.length}টি)`
-            : `Search results for "${escapeHtml(rawQ)}" (${matches.length})`;
-
-        let html = `<div class="pks-search-head"><span>${headerTxt}</span><button type="button" class="pks-search-close" aria-label="Close search">✕</button></div>`;
-        if (!matches.length) {
-            html += `<p style="margin:0.5rem 0;font-size:0.9rem;">${lang === 'bn' ? 'কোনো তথ্য পাওয়া যায়নি। "আনুতোষিক", "পেনশন", "সদস্য", "চিকিৎসা", "ফর্ম" বা "member" লিখে চেষ্টা করুন।' : 'No matches found. Try searching "gratuity", "pension", "medical", "member", or "form".'}</p>`;
-        } else {
-            matches.forEach((m) => {
-                const displayTitle = lang === 'en' && EN_MAP[m.title] ? EN_MAP[m.title] : m.title;
-                const displaySummary = lang === 'en' && EN_MAP[m.summary] ? EN_MAP[m.summary] : m.summary;
-                html += `<a class="pks-search-item" href="${escapeHtml(m.url)}"><span class="pks-search-badge">${escapeHtml(m.type)}</span><span class="pks-search-title">${highlightTerm(displayTitle, expandedTerms)}</span>${displaySummary ? `<span class="pks-search-summary">${highlightTerm(displaySummary, expandedTerms)}</span>` : ''}</a>`;
-            });
-        }
-        targetPanel.innerHTML = html;
-        targetPanel.hidden = false;
-        const closeBtn = targetPanel.querySelector('.pks-search-close');
-        if (closeBtn) closeBtn.addEventListener('click', () => { targetPanel.hidden = true; });
-    }
-
-    document.querySelectorAll('.wp-block-search').forEach((form) => {
-        const input = form.querySelector('input[type="search"]');
-        const panel = footerSearchWrap && footerSearchWrap.contains(form) ? footerPanel : headerPanel;
-        if (!input || !panel) return;
-
-        let debounceTimer = null;
-        input.addEventListener('focus', () => {
-            if (!input.value.trim()) {
-                showQuickSearchSuggestions(input, panel);
-            } else {
-                runSearch(input.value, panel);
-            }
-        });
-        input.addEventListener('input', () => {
-            clearTimeout(debounceTimer);
-            const val = input.value.trim();
-            if (val.length >= 1) {
-                debounceTimer = setTimeout(() => runSearch(val, panel), 110);
-            } else {
-                showQuickSearchSuggestions(input, panel);
-            }
-        });
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                panel.hidden = true;
+        ssModal.addEventListener('click', (e) => {
+            if (e.target.closest('[data-ss-close]')) {
+                closeSmartSearch();
                 return;
             }
-            const items = Array.from(panel.querySelectorAll('.pks-search-item'));
+            const tab = e.target.closest('[data-ss-cat]');
+            if (tab) {
+                activeSearchCat = tab.dataset.ssCat || 'all';
+                ssModal.querySelectorAll('[data-ss-cat]').forEach((t) => t.classList.toggle('is-active', t === tab));
+                renderSmartSearch(ssInput.value);
+                return;
+            }
+            const chip = e.target.closest('[data-ss-suggest]');
+            if (chip) {
+                ssInput.value = chip.dataset.ssSuggest || '';
+                ssClear.hidden = !ssInput.value;
+                renderSmartSearch(ssInput.value);
+                ssInput.focus();
+            }
+        });
+
+        ssClear.addEventListener('click', () => {
+            ssInput.value = '';
+            ssClear.hidden = true;
+            renderSmartSearch('');
+            ssInput.focus();
+        });
+
+        let timer = null;
+        ssInput.addEventListener('input', () => {
+            ssClear.hidden = !ssInput.value;
+            clearTimeout(timer);
+            timer = setTimeout(() => renderSmartSearch(ssInput.value), 90);
+        });
+
+        ssInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSmartSearch();
+                return;
+            }
+            const items = Array.from(ssModal.querySelectorAll('.pks-ss-item'));
             if (!items.length) return;
             const idx = items.findIndex((el) => el.classList.contains('is-kb-active'));
             if (e.key === 'ArrowDown') {
@@ -777,24 +964,161 @@
                 items[idx].click();
             }
         });
+
+        return ssModal;
+    }
+
+    function openSmartSearch(initialQuery = '') {
+        const modal = ensureSmartSearchModal();
+        const ssInput = modal.querySelector('[data-ss-input]');
+        const ssClear = modal.querySelector('[data-ss-clear]');
+        modal.hidden = false;
+        document.documentElement.classList.add('pks-ss-open');
+        ssInput.value = initialQuery;
+        ssClear.hidden = !initialQuery;
+        renderSmartSearch(initialQuery);
+        setTimeout(() => ssInput.focus(), 30);
+    }
+
+    function closeSmartSearch() {
+        if (!ssModal) return;
+        ssModal.hidden = true;
+        document.documentElement.classList.remove('pks-ss-open');
+    }
+
+    async function renderSmartSearch(query) {
+        const modal = ensureSmartSearchModal();
+        const bodyEl = modal.querySelector('[data-ss-body]');
+        const rawQ = (query || '').trim();
+        const qLow = rawQ.toLowerCase();
+
+        if (!rawQ) {
+            const suggestions = [
+                'সভাপতি', 'সাধারণ সম্পাদক', 'উপদেষ্টা', 'প্রতিষ্ঠাতা',
+                'ঢাকা', 'চট্টগ্রাম', 'গাজীপুর', 'আজীবন সদস্য',
+                'নারী / মহিলা', 'সামরিক', '১০ দফা', 'পেনশনবিধি-১৯৯৪',
+                'President', 'Dhaka', 'Female', 'Founder'
+            ];
+            bodyEl.innerHTML =
+                `<div class="pks-ss-empty-intro">` +
+                `<p class="pks-ss-hint">যেকোনো বাংলা বা ইংরেজি শব্দে খুঁজুন — নাম, পদবি, কমিটি, জেলা, বিভাগ, লিঙ্গ বা ভুল বানানেও সঠিক ফলাফল আসবে:</p>` +
+                `<div class="pks-ss-chips">${suggestions.map((c) => `<button type="button" class="pks-ss-chip" data-ss-suggest="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>` +
+                `</div>`;
+            return;
+        }
+
+        bodyEl.innerHTML = `<div class="pks-ss-loading">স্মার্ট অনুসন্ধান চলছে...</div>`;
+        const records = await getUnifiedSearchData();
+
+        const rawTokens = qLow.split(/\s+/).filter(Boolean);
+        const expandedTerms = new Set(rawTokens);
+        rawTokens.forEach((tok) => {
+            if (SEARCH_ALIASES[tok]) SEARCH_ALIASES[tok].split(/\s+/).forEach((a) => expandedTerms.add(a));
+            if (SMART_ALIASES[tok]) SMART_ALIASES[tok].split(/\s+/).forEach((a) => expandedTerms.add(a));
+            const normTok = normalizeSmartText(tok);
+            Object.entries(SMART_ALIASES).forEach(([k, val]) => {
+                if (normalizeSmartText(k) === normTok) {
+                    val.split(/\s+/).forEach((a) => expandedTerms.add(a));
+                }
+            });
+        });
+
+        const normTokens = rawTokens.map(normalizeSmartText).filter(Boolean);
+        const normExpanded = Array.from(expandedTerms).map(normalizeSmartText).filter((t) => t.length >= 2);
+        const normFullQ = normalizeSmartText(rawQ);
+
+        const scored = [];
+        records.forEach((rec) => {
+            if (activeSearchCat !== 'all' && rec._cat !== activeSearchCat) return;
+            let score = 0;
+
+            if (rec._rawHay.includes(qLow)) score += 25;
+            if (normFullQ && rec._normHay.includes(normFullQ)) score += 18;
+            if (normalizeSmartText(rec.title).includes(normFullQ) || normalizeSmartText(rec.name_en).includes(normFullQ)) {
+                score += 15;
+            }
+
+            // Expanded & normalized token matching
+            normExpanded.forEach((term) => {
+                if (rec._normHay.includes(term)) score += 5;
+            });
+
+            // Fuzzy typo tolerance per query token
+            normTokens.forEach((nt) => {
+                if (rec._normHay.includes(nt)) {
+                    score += 8;
+                    return;
+                }
+                const maxDist = nt.length >= 6 ? 2 : (nt.length >= 3 ? 1 : 0);
+                if (maxDist > 0) {
+                    let best = 99;
+                    for (const w of rec._normWords) {
+                        if (Math.abs(w.length - nt.length) > maxDist) continue;
+                        const d = editDistance(nt, w);
+                        if (d < best) best = d;
+                        if (best === 1) break;
+                    }
+                    if (best <= maxDist) {
+                        score += best === 1 ? 6 : 3;
+                    }
+                }
+            });
+
+            if (score > 0) {
+                if (rec._isMember) score += 2;
+                scored.push({ rec, score });
+            }
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        const top = scored.slice(0, 36);
+
+        const countHtml = `<div class="pks-ss-meta"><span>"${escapeHtml(rawQ)}" — মোট <strong>${top.length}</strong>টি ফলাফল পাওয়া গেছে</span></div>`;
+        if (!top.length) {
+            bodyEl.innerHTML = countHtml + `<div class="pks-ss-nores">কোনো ফলাফল পাওয়া যায়নি। অন্য নাম, পদবি, জেলা বা ইংরেজি/বাংলা শব্দ দিয়ে চেষ্টা করুন।</div>`;
+            return;
+        }
+
+        const cardsHtml = top.map(({ rec }) => {
+            const titleHtml = highlightTerm(rec.title, expandedTerms);
+            const enHtml = rec.name_en ? `<div class="pks-ss-en">${highlightTerm(rec.name_en, expandedTerms)}</div>` : '';
+            const sumHtml = rec.summary ? `<div class="pks-ss-sum">${highlightTerm(rec.summary, expandedTerms)}</div>` : '';
+            const avatarHtml = rec.avatar
+                ? `<img class="pks-ss-ava" src="${escapeHtml(rec.avatar)}" alt="${escapeHtml(rec.title)}" loading="lazy">`
+                : `<div class="pks-ss-ava is-placeholder">${rec._isMember ? '👤' : '📄'}</div>`;
+            return `<a class="pks-ss-item ${rec._isMember ? 'is-member' : ''}" href="${escapeHtml(rec.url)}">` +
+                avatarHtml +
+                `<div class="pks-ss-info">` +
+                `<div class="pks-ss-row-top"><span class="pks-ss-badge">${escapeHtml(rec.type)}</span>${rec.district ? `<span class="pks-ss-dist">${escapeHtml(rec.district)}</span>` : ''}</div>` +
+                `<div class="pks-ss-title">${titleHtml}</div>` +
+                enHtml +
+                sumHtml +
+                `</div>` +
+                `</a>`;
+        }).join('');
+
+        bodyEl.innerHTML = countHtml + `<div class="pks-ss-grid">${cardsHtml}</div>`;
+    }
+
+    document.querySelectorAll('.wp-block-search').forEach((form) => {
+        const input = form.querySelector('input[type="search"]');
+        if (!input) return;
+
+        input.addEventListener('focus', () => {
+            openSmartSearch(input.value.trim());
+        });
+        input.addEventListener('click', () => {
+            openSmartSearch(input.value.trim());
+        });
         form.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (input.value.trim()) {
-                runSearch(input.value, panel);
-                panel.scrollIntoView({ block: 'nearest' });
-            } else {
-                showQuickSearchSuggestions(input, panel);
-                input.focus();
-            }
+            openSmartSearch(input.value.trim());
         });
     });
 
-    document.addEventListener('click', (e) => {
-        if (headerPanel && !headerPanel.hidden && rafter && !rafter.contains(e.target)) {
-            headerPanel.hidden = true;
-        }
-        if (footerPanel && !footerPanel.hidden && footerSearchWrap && !footerSearchWrap.contains(e.target)) {
-            footerPanel.hidden = true;
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && ssModal && !ssModal.hidden) {
+            closeSmartSearch();
         }
     });
 
@@ -3218,5 +3542,213 @@
         });
 
         targets.forEach((el) => io.observe(el));
+    })();
+
+    (function initCompactRosterPages() {
+        if (document.querySelector('main .homepage-cover')) return;
+        const container = document.querySelector('main .pks-roster') || document.querySelector('main .pks-dhub');
+        if (!container) return;
+        const coverHeading = document.querySelector('main .subpage-cover h1');
+        const headEl = container.querySelector('.pks-roster-head, .pks-dhub-head');
+        if (coverHeading && headEl && !headEl.querySelector('.pks-roster-page-title')) {
+            const h1 = document.createElement('h1');
+            h1.className = 'pks-roster-page-title';
+            h1.textContent = coverHeading.textContent.trim();
+            headEl.insertBefore(h1, headEl.firstChild);
+        }
+
+        const sectionBand = container.closest('.section-band');
+        if (sectionBand && !sectionBand.querySelector('.pks-member-stats-bar')) {
+            const toBn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+            const path = window.location.pathname;
+            const rowCount = container.querySelectorAll('.pks-roster-row, .pks-card-general').length;
+
+            let card1Num = rowCount > 0 ? `${toBn(rowCount)} জন` : '৬৪ জেলা';
+            let card1Label = 'তালিকাভুক্ত সদস্য';
+            if (path.includes('/founders')) {
+                card1Label = 'মূল প্রতিষ্ঠাতা সদস্য';
+            } else if (path.includes('/committee')) {
+                card1Label = 'কেন্দ্রীয় নির্বাহী সদস্য';
+            } else if (path.includes('/advisory-committee')) {
+                card1Label = 'উপদেষ্টা পরিষদ সদস্য';
+            } else if (path.includes('/divisional-committees')) {
+                card1Num = '৮ বিভাগ';
+                card1Label = 'বিভাগীয় সমন্বয় কমিটি';
+            } else if (path.includes('/branches')) {
+                card1Num = '৬৪ জেলা';
+                card1Label = 'জেলা শাখা নেটওয়ার্ক';
+            } else if (path.includes('city-corporation')) {
+                card1Label = 'সিটি কর্পোরেশন প্রতিনিধি';
+            } else if (path.includes('/general-members')) {
+                card1Num = '৬৪ জেলা';
+                card1Label = 'জেলাভিত্তিক সদস্য ডিরেক্টরি';
+            }
+
+            const icons = {
+                users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+                map: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+                shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+                doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+            };
+
+            const stats = [
+                { num: card1Num, label: card1Label, tone: 'is-red', icon: icons.users },
+                { num: '৬৪ জেলা', label: 'দেশব্যাপী সাংগঠনিক বিস্তার', tone: 'is-green', icon: icons.map },
+                { num: '৮ বিভাগ', label: 'সামরিক ও বেসামরিক ঐক্য', tone: 'is-dark', icon: icons.shield },
+                { num: '১০ দফা', label: 'ন্যায্য পেনশন ও মর্যাদা দাবি', tone: 'is-red', icon: icons.doc },
+            ];
+
+            const bar = document.createElement('div');
+            bar.className = 'pks-member-stats-bar alignwide';
+            bar.setAttribute('aria-label', 'সদস্য ও সংগঠনের পরিসংখ্যান');
+            bar.innerHTML = stats.map((s) =>
+                `<div class="pks-mstat-card ${s.tone}">` +
+                `<div class="pks-mstat-icon">${s.icon}</div>` +
+                `<div class="pks-mstat-body">` +
+                `<div class="pks-mstat-num">${s.num}</div>` +
+                `<div class="pks-mstat-lbl">${s.label}</div>` +
+                `</div>` +
+                `</div>`
+            ).join('');
+
+            container.parentNode.insertBefore(bar, container);
+        }
+    })();
+
+    (function initMemberCardActions() {
+        const cardSelector = 'article.pks-roster-row, article.pks-card-general, article.pks-dhub-lead';
+
+        function enhanceCards() {
+            document.querySelectorAll(cardSelector).forEach((card) => {
+                if (card.dataset.pksActionsDone === '1') return;
+                const link = card.querySelector('a[href*="/profile/"]') || card.querySelector('a[href]');
+                if (!link) return;
+
+                const href = link.getAttribute('href');
+                if (!href) return;
+
+                const nameEl = card.querySelector('.pks-exec-name, .pks-bdg-name, .pks-flt-name, .pks-g-name, h3, h4, .pks-member-row-link');
+                const imgEl = card.querySelector('img[alt]');
+                const title = (nameEl ? nameEl.textContent : (imgEl ? imgEl.getAttribute('alt') : '') || 'সদস্য প্রোফাইল').trim();
+
+                card.querySelectorAll('.pks-flt-bar, .pks-bdg-tag, .pks-card-actions').forEach((el) => el.remove());
+
+                const actions = document.createElement('div');
+                actions.className = 'pks-card-actions';
+
+                const profileBtn = document.createElement('a');
+                profileBtn.className = 'pks-card-btn pks-card-btn-profile';
+                profileBtn.href = href;
+                profileBtn.textContent = 'প্রোফাইল দেখুন';
+
+                const shareBtn = document.createElement('button');
+                shareBtn.type = 'button';
+                shareBtn.className = 'pks-card-btn pks-card-btn-share';
+                shareBtn.dataset.shareUrl = href;
+                shareBtn.dataset.shareTitle = title;
+                shareBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>শেয়ার</span>';
+
+                actions.appendChild(profileBtn);
+                actions.appendChild(shareBtn);
+                card.appendChild(actions);
+                card.dataset.pksActionsDone = '1';
+            });
+        }
+
+        function openShareModal(fullUrl, title) {
+            let modal = document.getElementById('pks-share-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'pks-share-modal';
+                modal.className = 'pks-share-modal';
+                modal.setAttribute('role', 'dialog');
+                modal.setAttribute('aria-modal', 'true');
+                modal.setAttribute('aria-label', 'প্রোফাইল শেয়ার করুন');
+                modal.innerHTML =
+                    '<div class="pks-share-backdrop" data-pks-share-close></div>' +
+                    '<div class="pks-share-dialog">' +
+                    '<div class="pks-share-head">' +
+                    '<h3 class="pks-share-heading" data-pks-share-heading>শেয়ার করুন</h3>' +
+                    '<button type="button" class="pks-share-close" data-pks-share-close aria-label="বন্ধ করুন">✕</button>' +
+                    '</div>' +
+                    '<div class="pks-share-grid">' +
+                    '<a class="pks-share-opt is-wa" data-share-net="wa" target="_blank" rel="noopener">WhatsApp</a>' +
+                    '<a class="pks-share-opt is-fb" data-share-net="fb" target="_blank" rel="noopener">Facebook</a>' +
+                    '<a class="pks-share-opt is-tg" data-share-net="tg" target="_blank" rel="noopener">Telegram</a>' +
+                    '<a class="pks-share-opt is-x" data-share-net="x" target="_blank" rel="noopener">X / Twitter</a>' +
+                    '<a class="pks-share-opt is-mail" data-share-net="mail">ই-মেইল</a>' +
+                    '<button type="button" class="pks-share-opt is-copy" data-pks-copy-link>লিংক কপি করুন</button>' +
+                    '</div>' +
+                    '</div>';
+                document.body.appendChild(modal);
+
+                modal.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-pks-share-close]') || !e.target.closest('.pks-share-dialog')) {
+                        modal.classList.remove('is-open');
+                        return;
+                    }
+                    const copyBtn = e.target.closest('[data-pks-copy-link]');
+                    if (copyBtn) {
+                        const url = modal.dataset.currentUrl || window.location.href;
+                        const done = () => {
+                            copyBtn.textContent = 'কপি হয়েছে ✓';
+                            setTimeout(() => { copyBtn.textContent = 'লিংক কপি করুন'; }, 1800);
+                        };
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(url).then(done).catch(() => {
+                                prompt('লিংকটি কপি করুন:', url);
+                            });
+                        } else {
+                            prompt('লিংকটি কপি করুন:', url);
+                        }
+                    }
+                });
+            }
+
+            modal.dataset.currentUrl = fullUrl;
+            const encUrl = encodeURIComponent(fullUrl);
+            const encTitle = encodeURIComponent(title);
+            const heading = modal.querySelector('[data-pks-share-heading]');
+            if (heading) heading.textContent = title;
+
+            modal.querySelector('[data-share-net="wa"]').href = 'https://wa.me/?text=' + encTitle + '%20' + encUrl;
+            modal.querySelector('[data-share-net="fb"]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encUrl;
+            modal.querySelector('[data-share-net="tg"]').href = 'https://t.me/share/url?url=' + encUrl + '&text=' + encTitle;
+            modal.querySelector('[data-share-net="x"]').href = 'https://twitter.com/intent/tweet?url=' + encUrl + '&text=' + encTitle;
+            modal.querySelector('[data-share-net="mail"]').href = 'mailto:?subject=' + encTitle + '&body=' + encTitle + '%0A' + encUrl;
+
+            modal.classList.add('is-open');
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.pks-card-btn-share');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const rawUrl = btn.dataset.shareUrl || window.location.href;
+            const fullUrl = new URL(rawUrl, window.location.origin).href;
+            const title = btn.dataset.shareTitle || document.title;
+
+            if (navigator.share) {
+                navigator.share({ title, text: title, url: fullUrl }).catch((err) => {
+                    if (err && err.name !== 'AbortError') {
+                        openShareModal(fullUrl, title);
+                    }
+                });
+            } else {
+                openShareModal(fullUrl, title);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('pks-share-modal');
+                if (modal) modal.classList.remove('is-open');
+            }
+        });
+
+        enhanceCards();
+        const obs = new MutationObserver(() => enhanceCards());
+        obs.observe(document.body, { childList: true, subtree: true });
     })();
 })();

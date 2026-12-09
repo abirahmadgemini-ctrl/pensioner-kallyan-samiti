@@ -441,480 +441,560 @@
     "title": "সভাপতি — লেঃ কমান্ডার এসএম মনিরুল ইসলাম (অব: বি এন)",
     "summary": "কেন্দ্রীয় নীতিনির্ধারণ, নির্বাহী পরিষদের সভাপতিত্ব ও জাতীয় প্রতিনিধিত্ব। মোবাইল: 01316-XXXXXX",
     "type": "প্রোফাইল",
-    "url": "/profile/president/"
+    "url": "/profile/president/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "সাধারণ সম্পাদক — প্রকৌশলী এমএইচ রশিদ",
     "summary": "কেন্দ্রীয় দপ্তর পরিচালনা, পরিপত্র ও সদস্য যোগাযোগ সমন্বয়। মোবাইল: 01711-XXXXXX",
     "type": "প্রোফাইল",
-    "url": "/profile/general-secretary/"
+    "url": "/profile/general-secretary/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "সাংগঠনিক সম্পাদক",
     "summary": "৬৪ জেলা, বিভাগীয় ও সিটি কর্পোরেশন কমিটি সমন্বয় ও সদস্য সংগ্রহ। মোবাইল: 01718-XXXXXX",
     "type": "প্রোফাইল",
-    "url": "/profile/organising-secretary/"
+    "url": "/profile/organising-secretary/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "অর্থ সম্পাদক",
     "summary": "সদস্য ফি হিসাব, বাজেট স্বচ্ছতা ও কল্যাণ তহবিল তত্ত্বাবধান। মোবাইল: 01711-XXXXXX",
     "type": "প্রোফাইল",
-    "url": "/profile/finance-secretary/"
+    "url": "/profile/finance-secretary/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "প্রচার ও প্রকাশনা সম্পাদক",
     "summary": "লিফলেট, ওয়েবসাইট বিজ্ঞপ্তি ও গণমাধ্যম যোগাযোগ। মোবাইল: 01307-XXXXXX",
     "type": "প্রোফাইল",
-    "url": "/profile/publicity-secretary/"
+    "url": "/profile/publicity-secretary/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "প্রবীণ ও পারিবারিক কল্যাণ সমন্বয়ক",
     "summary": "৬৫+ প্রবীণ সদস্যদের স্বাস্থ্যসেবা ও পারিবারিক পেনশন পরামর্শ ডেস্ক।",
     "type": "প্রোফাইল",
-    "url": "/profile/senior-welfare-coordinator/"
+    "url": "/profile/senior-welfare-coordinator/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "লেঃ কমান্ডার এসএম মনিরুল ইসলাম (অব: বি এন)",
     "summary": "প্রতিষ্ঠাতা ও কেন্দ্রীয় সভাপতি · বাংলাদেশ নৌবাহিনী (অবসরপ্রাপ্ত)",
     "type": "প্রোফাইল",
-    "url": "/profile/founder-president/"
+    "url": "/profile/founder-president/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "প্রকৌশলী এমএইচ রশিদ",
     "summary": "প্রতিষ্ঠাতা ও সাধারণ সম্পাদক · অবসরপ্রাপ্ত প্রকৌশলী",
     "type": "প্রোফাইল",
-    "url": "/profile/founder-general-secretary/"
+    "url": "/profile/founder-general-secretary/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "ব্রিগেডিয়ার জেনারেল (অব:) ও জ্যেষ্ঠ প্রতিনিধি (স্লট)",
     "summary": "সহ-প্রতিষ্ঠাতা ও নীতি সমন্বয়ক · বাংলাদেশ সশস্ত্র বাহিনী ও বেসামরিক প্রশাসন",
     "type": "প্রোফাইল",
-    "url": "/profile/founder-co-founder/"
+    "url": "/profile/founder-co-founder/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "সাবেক মহাপরিচালক ও হিসাব কর্মকর্তা (স্লট)",
     "summary": "প্রতিষ্ঠাতা অর্থ ও নিরীক্ষা উপদেষ্টা · মহাহিসাব নিরীক্ষক ও নিয়ন্ত্রক কার্যালয়",
     "type": "প্রোফাইল",
-    "url": "/profile/founder-finance-advisor/"
+    "url": "/profile/founder-finance-advisor/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "প্রধান উপদেষ্টা (প্রাক্তন সচিব / বিচারপতি স্লট)",
     "summary": "বাংলাদেশ সিভিল সার্ভিস / বিচার বিভাগ (অবসরপ্রাপ্ত) · পেনশনবিধি-১৯৯৪ ও রাষ্ট্রীয় নীতিনির্ধারণ",
     "type": "প্রোফাইল",
-    "url": "/profile/advisor-chief/"
+    "url": "/profile/advisor-chief/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "প্রতিরক্ষা ও সামরিক পেনশন উপদেষ্টা",
     "summary": "বাংলাদেশ সশস্ত্র বাহিনী (অবসরপ্রাপ্ত জ্যেষ্ঠ কর্মকর্তা) · Same Grade Same Pension সমন্বয়",
     "type": "প্রোফাইল",
-    "url": "/profile/advisor-defence/"
+    "url": "/profile/advisor-defence/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "স্বাস্থ্য ও প্রবীণ কল্যাণ উপদেষ্টা",
     "summary": "সাবেক অধ্যাপক / মেডিসিন ও কার্ডিওলজি বিশেষজ্ঞ · ৬৫+ চিকিৎসা ভাতা ১৫,০০০/- ও হেলথ ক্যাম্প",
     "type": "প্রোফাইল",
-    "url": "/profile/advisor-health/"
+    "url": "/profile/advisor-health/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "আইন, নিরীক্ষা ও পারিবারিক পেনশন উপদেষ্টা",
     "summary": "সিনিয়র অ্যাডভোকেট / অডিট ও অ্যাকাউন্টস বিভাগ · ২০ বছরের পারিবারিক পেনশন ও ৩ প্রজন্ম সুরক্ষা",
     "type": "প্রোফাইল",
-    "url": "/profile/advisor-legal/"
+    "url": "/profile/advisor-legal/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "মোঃ কামাল উদ্দিন আহমেদ",
     "summary": "বিভাগীয় সমন্বয়ক · ঢাকা বিভাগ (১৩ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-dhaka/"
+    "url": "/profile/div-dhaka/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "অধ্যাপক ডাঃ রফিকুল আলম",
     "summary": "বিভাগীয় সমন্বয়ক · চট্টগ্রাম বিভাগ (১১ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-chattogram/"
+    "url": "/profile/div-chattogram/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "প্রকৌশলী মোঃ আনিসুর রহমান",
     "summary": "বিভাগীয় সমন্বয়ক · রাজশাহী বিভাগ (৮ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-rajshahi/"
+    "url": "/profile/div-rajshahi/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "মিসেস হোসনেয়ারা চৌধুরী",
     "summary": "বিভাগীয় সমন্বয়ক · খুলনা বিভাগ (১০ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-khulna/"
+    "url": "/profile/div-khulna/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "কর্ণেল (অব.) মোঃ নজরুল ইসলাম",
     "summary": "বিভাগীয় সমন্বয়ক · সিলেট বিভাগ (৪ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-sylhet/"
+    "url": "/profile/div-sylhet/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "মিসেস রেহানা পারভীন",
     "summary": "বিভাগীয় সমন্বয়ক · বরিশাল বিভাগ (৬ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-barishal/"
+    "url": "/profile/div-barishal/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "মোঃ মোস্তাফিজুর রহমান",
     "summary": "বিভাগীয় সমন্বয়ক · রংপুর বিভাগ (৮ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-rangpur/"
+    "url": "/profile/div-rangpur/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "ডাঃ জাকিয়া সুলতানা",
     "summary": "বিভাগীয় সমন্বয়ক · ময়মনসিংহ বিভাগ (৪ জেলা)",
     "type": "প্রোফাইল",
-    "url": "/profile/div-mymensingh/"
+    "url": "/profile/div-mymensingh/",
+    "avatar": "/wp-content/uploads/2026/12/member-f3.jpg"
   },
   {
     "title": "মোঃ সাইফুল ইসলাম খান",
     "summary": "জেলা সমন্বয়ক · ঢাকা জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-dhaka/"
+    "url": "/profile/dist-dhaka/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "মোঃ সিরাজুল ইসলাম মোল্লা",
     "summary": "জেলা সমন্বয়ক · গাজীপুর জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-gazipur/"
+    "url": "/profile/dist-gazipur/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "মোঃ মোশাররফ হোসেন ভূঁইয়া",
     "summary": "জেলা সমন্বয়ক · নারায়ণগঞ্জ জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-narayanganj/"
+    "url": "/profile/dist-narayanganj/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "মেজর (অব.) মোঃ কামরুজ্জামান",
     "summary": "জেলা সমন্বয়ক · টাঙ্গাইল জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-tangail/"
+    "url": "/profile/dist-tangail/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "ডাঃ এ.কে.এম. মোজাম্মেল হক",
     "summary": "জেলা সমন্বয়ক · চট্টগ্রাম জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-chattogram/"
+    "url": "/profile/dist-chattogram/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "অধ্যাপক মোঃ মজিবুর রহমান",
     "summary": "জেলা সমন্বয়ক · কুমিল্লা জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-cumilla/"
+    "url": "/profile/dist-cumilla/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "মিসেস রোকেয়া খাতুন",
     "summary": "জেলা সমন্বয়ক · নোয়াখালী জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-noakhali/"
+    "url": "/profile/dist-noakhali/",
+    "avatar": "/wp-content/uploads/2026/12/member-f3.jpg"
   },
   {
     "title": "লেঃ কর্নেল (অব.) এ.এস.এম. মুস্তাফিজ",
     "summary": "জেলা সমন্বয়ক · কক্সবাজার জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-coxsbazar/"
+    "url": "/profile/dist-coxsbazar/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "অধ্যাপক মোঃ শামসুল আলম",
     "summary": "জেলা সমন্বয়ক · রাজশাহী জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-rajshahi/"
+    "url": "/profile/dist-rajshahi/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "প্রকৌশলী মোঃ আব্দুল হাই",
     "summary": "জেলা সমন্বয়ক · বগুড়া জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-bogura/"
+    "url": "/profile/dist-bogura/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "মোঃ মতিউর রহমান শেখ",
     "summary": "জেলা সমন্বয়ক · খুলনা জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-khulna/"
+    "url": "/profile/dist-khulna/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "মিসেস রাবেয়া খাতুন",
     "summary": "জেলা সমন্বয়ক · যশোর জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-jashore/"
+    "url": "/profile/dist-jashore/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "অধ্যাপক মোঃ তফাজ্জল হোসেন",
     "summary": "জেলা সমন্বয়ক · সিলেট জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-sylhet/"
+    "url": "/profile/dist-sylhet/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "মোঃ শহীদুল হক মৃধা",
     "summary": "জেলা সমন্বয়ক · বরিশাল জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-barishal/"
+    "url": "/profile/dist-barishal/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "মিসেস নাজমা বেগম",
     "summary": "জেলা সমন্বয়ক · রংপুর জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-rangpur/"
+    "url": "/profile/dist-rangpur/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "মোঃ আব্দুল লতিফ আকন্দ",
     "summary": "জেলা সমন্বয়ক · ময়মনসিংহ জেলা",
     "type": "প্রোফাইল",
-    "url": "/profile/dist-mymensingh/"
+    "url": "/profile/dist-mymensingh/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "ব্রিগেডিয়ার জেনারেল (অব.) কে.এম. শফিক",
     "summary": "সমন্বয়ক · উত্তর সিটি কর্পোরেশন (উত্তরা জোন)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccn-uttara-shafiq/"
+    "url": "/profile/ccn-uttara-shafiq/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "মোঃ ফারুক আহমেদ পাটোয়ারী",
     "summary": "সদস্য ও সমন্বয়ক · উত্তর সিটি (মিরপুর জোন)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccn-mirpur-faruque/"
+    "url": "/profile/ccn-mirpur-faruque/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "বেগম রওশন আরা চৌধুরী",
     "summary": "সদস্য ও সমন্বয়ক · উত্তর সিটি (গুলশান-বনানী)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccn-gulshan-rowshan/"
+    "url": "/profile/ccn-gulshan-rowshan/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "ডাঃ হাবিবুর রহমান মোল্লা",
     "summary": "সদস্য · উত্তর সিটি (মোহাম্মদপুর জোন)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccn-mohammadpur-habib/"
+    "url": "/profile/ccn-mohammadpur-habib/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "অধ্যাপক মোঃ নজরুল ইসলাম",
     "summary": "সদস্য · উত্তর সিটি (বাড্ডা-ভাটারা জোন)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccn-badda-nazrul/"
+    "url": "/profile/ccn-badda-nazrul/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "মিসেস সালমা পারভীন",
     "summary": "সদস্য · উত্তর সিটি (কাফরুল ও ক্যান্টনমেন্ট)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccn-kafrul-salma/"
+    "url": "/profile/ccn-kafrul-salma/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "প্রকৌশলী মোঃ মাহমুদুল হাসান",
     "summary": "সমন্বয়ক · দক্ষিণ সিটি কর্পোরেশন (ধানমন্ডি জোন)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccs-dhanmondi-mahmudul/"
+    "url": "/profile/ccs-dhanmondi-mahmudul/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "মোঃ জালাল উদ্দিন খান",
     "summary": "সদস্য ও সমন্বয়ক · দক্ষিণ সিটি (মতিঝিল জোন)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccs-motijheel-jalal/"
+    "url": "/profile/ccs-motijheel-jalal/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "মিসেস দিলরুবা ইয়াসমিন",
     "summary": "সদস্য ও সমন্বয়ক · দক্ষিণ সিটি (রমনা-শাহবাগ)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccs-ramna-dilruba/"
+    "url": "/profile/ccs-ramna-dilruba/",
+    "avatar": "/wp-content/uploads/2026/12/member-f3.jpg"
   },
   {
     "title": "মোঃ আশরাফুল আলম",
     "summary": "সদস্য · দক্ষিণ সিটি (ওয়ারী ও পুরান ঢাকা)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccs-wari-ashraf/"
+    "url": "/profile/ccs-wari-ashraf/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "হাজী মোঃ খোরশেদ আলম",
     "summary": "সদস্য · দক্ষিণ সিটি (লালবাগ-আজিমপুর)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccs-lalbagh-khorshed/"
+    "url": "/profile/ccs-lalbagh-khorshed/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "মিসেস রেহানা সুলতানা",
     "summary": "সদস্য · দক্ষিণ সিটি (খিলগাঁও-সবুজবাগ)",
     "type": "প্রোফাইল",
-    "url": "/profile/ccs-khilgaon-rehana/"
+    "url": "/profile/ccs-khilgaon-rehana/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "মিসেস নাসরিন সুলতানা",
     "summary": "সমন্বয়ক · চট্টগ্রাম সিটি কর্পোরেশন",
     "type": "প্রোফাইল",
-    "url": "/profile/cc-chattogram/"
+    "url": "/profile/cc-chattogram/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "মোঃ জাহাঙ্গীর আলম সরকার",
     "summary": "সমন্বয়ক · গাজীপুর ও নারায়ণগঞ্জ সিটি",
     "type": "প্রোফাইল",
-    "url": "/profile/cc-gazipur-narayanganj/"
+    "url": "/profile/cc-gazipur-narayanganj/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "অধ্যাপক মোঃ বজলুর রহমান",
     "summary": "সমন্বয়ক · রাজশাহী সিটি কর্পোরেশন",
     "type": "প্রোফাইল",
-    "url": "/profile/cc-rajshahi/"
+    "url": "/profile/cc-rajshahi/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "মিসেস তাহমিনা পারভীন",
     "summary": "সমন্বয়ক · খুলনা সিটি কর্পোরেশন",
     "type": "প্রোফাইল",
-    "url": "/profile/cc-khulna/"
+    "url": "/profile/cc-khulna/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "স্কোয়াড্রন লিডার (অব.) কাজী শামীম",
     "summary": "সমন্বয়ক · সিলেট ও কুমিল্লা সিটি",
     "type": "প্রোফাইল",
-    "url": "/profile/cc-sylhet-cumilla/"
+    "url": "/profile/cc-sylhet-cumilla/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "মোঃ আব্দুল ওয়াহাব মণ্ডল",
     "summary": "সমন্বয়ক · বরিশাল, রংপুর ও ময়মনসিংহ সিটি",
     "type": "প্রোফাইল",
-    "url": "/profile/cc-barishal-rangpur-mym/"
+    "url": "/profile/cc-barishal-rangpur-mym/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "Engr. Md. Mahbubur Rahman",
     "summary": "আজীবন সদস্য · মিরপুর-১০, ঢাকা · স্থানীয় সরকার প্রকৌশল অধিদপ্তর (LGED)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-mahbubur-rahman/"
+    "url": "/profile/member-mahbubur-rahman/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "Mrs. Shamsun Nahar Begum",
     "summary": "আজীবন সদস্য · খুলশী, চট্টগ্রাম · মাধ্যমিক ও উচ্চশিক্ষা অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-shamsun-nahar/"
+    "url": "/profile/member-shamsun-nahar/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "Dr. A.K.M. Anwar Hossain",
     "summary": "সাধারণ সদস্য · উপশহর, রাজশাহী · স্বাস্থ্য অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-dr-anwar-hossain/"
+    "url": "/profile/member-dr-anwar-hossain/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "Mrs. Firoza Khatun",
     "summary": "সাধারণ সদস্য · খালিশপুর, খুলনা · বাংলাদেশ রেলওয়ে",
     "type": "প্রোফাইল",
-    "url": "/profile/member-firoza-khatun/"
+    "url": "/profile/member-firoza-khatun/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "Md. Nurul Islam Chowdhury",
     "summary": "আজীবন সদস্য · জিন্দাবাজার, সিলেট · মহাহিসাব নিরীক্ষক ও নিয়ন্ত্রক কার্যালয়",
     "type": "প্রোফাইল",
-    "url": "/profile/member-nurul-islam/"
+    "url": "/profile/member-nurul-islam/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "Mrs. Rehana Akter Banu",
     "summary": "আজীবন সদস্য · বাংলাবাজার, বরিশাল · কৃষি সম্প্রসারণ অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-rehana-akter/"
+    "url": "/profile/member-rehana-akter/",
+    "avatar": "/wp-content/uploads/2026/12/member-f3.jpg"
   },
   {
     "title": "Md. Abdul Majid Talukder",
     "summary": "সাধারণ সদস্য · উত্তরা সেক্টর-১১, ঢাকা · বাংলাদেশ ডাক বিভাগ",
     "type": "প্রোফাইল",
-    "url": "/profile/member-abdul-majid-dhaka/"
+    "url": "/profile/member-abdul-majid-dhaka/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "Mrs. Salma Begum",
     "summary": "সাধারণ সদস্য · জয়দেবপুর, গাজীপুর · প্রাথমিক শিক্ষা অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-salma-begum-gazipur/"
+    "url": "/profile/member-salma-begum-gazipur/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "Sgt. (Retd.) Md. Rafiqul Islam",
     "summary": "সাধারণ সদস্য · আকুরটাকুর পাড়া, টাঙ্গাইল · বাংলাদেশ বিমান বাহিনী (অব.)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-rafiqul-islam-tangail/"
+    "url": "/profile/member-rafiqul-islam-tangail/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "Md. Mosharraf Hossain",
     "summary": "সাধারণ সদস্য · চাষাঢ়া, নারায়ণগঞ্জ · সড়ক ও জনপথ অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-mosharraf-narayanganj/"
+    "url": "/profile/member-mosharraf-narayanganj/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "Mrs. Hosne Ara Begum",
     "summary": "সাধারণ সদস্য · কান্দিরপাড়, কুমিল্লা · সরকারি কলেজ শিক্ষা ক্যাডার",
     "type": "প্রোফাইল",
-    "url": "/profile/member-hosne-ara-cumilla/"
+    "url": "/profile/member-hosne-ara-cumilla/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "WO (Retd.) Md. Zakir Hossain Bhuiyan",
     "summary": "সাধারণ সদস্য · রেসকোর্স, কুমিল্লা · বাংলাদেশ সেনাবাহিনী (অব.)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-zakir-cumilla/"
+    "url": "/profile/member-zakir-cumilla/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "Md. Delwar Hossain Patwary",
     "summary": "সাধারণ সদস্য · মাইজদী কোর্ট, নোয়াখালী · বাংলাদেশ পানি উন্নয়ন বোর্ড",
     "type": "প্রোফাইল",
-    "url": "/profile/member-delwar-noakhali/"
+    "url": "/profile/member-delwar-noakhali/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "Mrs. Nasreen Sultana",
     "summary": "সাধারণ সদস্য · আগ্রাবাদ, চট্টগ্রাম · হিসাবরক্ষণ ও কোষাগার অফিস",
     "type": "প্রোফাইল",
-    "url": "/profile/member-nasreen-chattogram/"
+    "url": "/profile/member-nasreen-chattogram/",
+    "avatar": "/wp-content/uploads/2026/12/member-f3.jpg"
   },
   {
     "title": "Md. Lutfor Rahman",
     "summary": "সাধারণ সদস্য · সাতমাথা, বগুড়া · সমাজসেবা অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-lutfor-bogura/"
+    "url": "/profile/member-lutfor-bogura/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "Md. Shafiqul Alam",
     "summary": "সাধারণ সদস্য · কাচারীপাড়া, পাবনা · ভূমি প্রশাসন ও জরিপ বিভাগ",
     "type": "প্রোফাইল",
-    "url": "/profile/member-shafiqul-pabna/"
+    "url": "/profile/member-shafiqul-pabna/",
+    "avatar": "/wp-content/uploads/2026/12/member-m2.jpg"
   },
   {
     "title": "CPO (Retd.) Md. Harun-or-Rashid",
     "summary": "সাধারণ সদস্য · আরএন রোড, যশোর · বাংলাদেশ নৌবাহিনী (অব.)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-harun-jashore/"
+    "url": "/profile/member-harun-jashore/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "Md. Aminul Haque",
     "summary": "সাধারণ সদস্য · ধাপ এলাকা, রংপুর · সমবায় অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-aminul-rangpur/"
+    "url": "/profile/member-aminul-rangpur/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "Md. Khairul Anam",
     "summary": "সাধারণ সদস্য · বালুবাড়ি, দিনাজপুর · খাদ্য অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-khairul-dinajpur/"
+    "url": "/profile/member-khairul-dinajpur/",
+    "avatar": "/wp-content/uploads/2026/12/member-m1.jpg"
   },
   {
     "title": "Mrs. Monowara Begum",
     "summary": "সাধারণ সদস্য · চরপাড়া, ময়মনসিংহ · নার্সিং ও মিডওয়াইফারি অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-monowara-mymensingh/"
+    "url": "/profile/member-monowara-mymensingh/",
+    "avatar": "/wp-content/uploads/2026/12/member-f1.jpg"
   },
   {
     "title": "Begum Tahmina Akhter",
     "summary": "আজীবন সদস্য · ধানমন্ডি-৭, ঢাকা · জাতীয় রাজস্ব বোর্ড (অব.)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-tahmina-dhaka/"
+    "url": "/profile/member-tahmina-dhaka/",
+    "avatar": "/wp-content/uploads/2026/12/member-f2.jpg"
   },
   {
     "title": "Md. Abul Kashem",
     "summary": "আজীবন সদস্য · কলাতলী রোড, কক্সবাজার · বাংলাদেশ পল্লী বিদ্যুতায়ন বোর্ড (অব.)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-mustafiz-coxsbazar/"
+    "url": "/profile/member-mustafiz-coxsbazar/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   },
   {
     "title": "Md. Azizul Islam",
     "summary": "আজীবন সদস্য · মজমপুর, কুষ্টিয়া · গণপূর্ত অধিদপ্তর",
     "type": "প্রোফাইল",
-    "url": "/profile/member-azizul-kushtia/"
+    "url": "/profile/member-azizul-kushtia/",
+    "avatar": "/wp-content/uploads/2026/12/member-m3.jpg"
   },
   {
     "title": "Sqn. Ldr. (Retd.) Kazi Shamim",
     "summary": "আজীবন সদস্য · উপশহর বি-ব্লক, সিলেট · বাংলাদেশ বিমান বাহিনী (অব.)",
     "type": "প্রোফাইল",
-    "url": "/profile/member-shamim-sylhet/"
+    "url": "/profile/member-shamim-sylhet/",
+    "avatar": "/wp-content/uploads/2026/12/member-m4.jpg"
   }
 ]
