@@ -6826,9 +6826,9 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box;
-  background: #F5F6F8;
-  border-bottom: 1px solid #DCE0E6;
-  padding-block: 0.72rem;
+  background: transparent;
+  border-bottom: 0;
+  padding-block: 0.72rem 0.2rem;
   padding-inline: clamp(1rem, 3vw, 2.25rem);
   margin-block: 0 !important;
   margin-inline: 0 !important;
