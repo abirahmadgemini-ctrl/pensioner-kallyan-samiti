@@ -239,6 +239,7 @@ function pks_install_demo( $force = false ) {
     $cat_defs = array(
         'news'          => 'News and activities',
         'notices'       => 'Notices',
+        'govt-notices'  => 'সরকারি নোটিশ (Government Notices)',
         'tv-news'       => 'টিভি নিউজ (TV News)',
         'newspaper'     => 'নিউজপেপার (Newspaper)',
         'online-portal' => 'অনলাইন পোর্টাল (Online Portal)',
@@ -1455,7 +1456,6 @@ add_shortcode( 'pks_quick_reg', function () {
     <div class="pks-hero-form-card" aria-labelledby="pks-quick-reg-title">
       <div class="pks-hero-form-head">
         <h2 id="pks-quick-reg-title">সদস্য নিবন্ধন ফর্ম</h2>
-        <span class="pks-hero-form-badge">সিনিয়র-বান্ধব</span>
       </div>
       <p class="pks-hero-form-sub">ফর্মের প্রথম ধাপ অনুযায়ী প্রাথমিক তথ্য দিয়ে পরবর্তী ধাপে পূর্ণাঙ্গ আবেদন সম্পন্ন করুন।</p>
       <form class="pks-quick-form" data-pks-quick-reg action="/membership/" method="get">

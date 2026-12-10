@@ -344,6 +344,13 @@
         el.innerHTML = DISPLAY_ICON_SVG;
     });
 
+    const regFab = document.createElement('a');
+    regFab.href = '/membership/';
+    regFab.className = 'pks-reg-fab';
+    regFab.setAttribute('aria-label', 'সদস্য নিবন্ধন ফর্ম (Member Registration)');
+    regFab.setAttribute('title', 'সদস্য নিবন্ধন ফর্ম (Registration)');
+    regFab.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span class="pks-reg-fab-tip">নিবন্ধন</span>';
+
     const fab = document.createElement('button');
     fab.type = 'button';
     fab.className = 'pks-a11y-fab';
@@ -425,7 +432,48 @@
         <button type="button" class="pks-a11y-reset">Reset Settings</button>
       </div>
     `;
-    document.body.append(fab, drawer);
+    document.body.append(regFab, fab, drawer);
+
+    // Notice Board 2-tab switcher (সমিতির নোটিশ / সরকারি নোটিশ)
+    const noticeBnDigits = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+    document.querySelectorAll('.pks-notice-board').forEach((board) => {
+        const btns = board.querySelectorAll('.pks-ntab-btn[data-ntab]');
+        const panels = board.querySelectorAll('.pks-notice-panel');
+        if (!btns.length || !panels.length) return;
+
+        // Sync real post count badge per tab (0 -> ০ if empty)
+        btns.forEach((btn) => {
+            const key = btn.getAttribute('data-ntab');
+            const panel = board.querySelector(`.pks-notice-panel.is-panel-${key}`);
+            const countEl = btn.querySelector('.pks-ntab-count');
+            if (countEl) {
+                const count = panel ? panel.querySelectorAll('.wp-block-post').length : 0;
+                countEl.textContent = noticeBnDigits(count);
+            }
+        });
+
+        const activateTab = (target) => {
+            btns.forEach((b) => {
+                const active = b.getAttribute('data-ntab') === target;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            panels.forEach((p) => {
+                const match = p.classList.contains(`is-panel-${target}`);
+                p.hidden = !match;
+                p.classList.toggle('is-active', match);
+                if (match) {
+                    p.classList.add('is-revealed');
+                    p.querySelectorAll('.pks-rev, .wp-block-post').forEach((el) => el.classList.add('is-revealed'));
+                }
+            });
+        };
+
+        activateTab('samiti');
+        btns.forEach((btn) => {
+            btn.addEventListener('click', () => activateTab(btn.getAttribute('data-ntab')));
+        });
+    });
 
     function applyPrefs() {
         const html = document.documentElement;

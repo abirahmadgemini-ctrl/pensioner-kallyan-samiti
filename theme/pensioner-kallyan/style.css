@@ -3266,6 +3266,166 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 /* ==========================================================================
    Full Accessibility Adjustments Drawer + Floating Button + Active Modes
    ========================================================================== */
+.pks-reg-fab {
+  position: fixed;
+  bottom: calc(1rem + 52px);
+  left: 1rem;
+  z-index: 1200;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid #FFFFFF;
+  background: #246B4D;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgba(29, 32, 37, 0.28);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.pks-reg-fab:hover,
+.pks-reg-fab:focus-visible {
+  background: #1B543B;
+  border-color: #96D8EB;
+  color: #FFFFFF;
+}
+
+.pks-reg-fab-tip {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #1D2025;
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.pks-reg-fab:hover .pks-reg-fab-tip,
+.pks-reg-fab:focus-visible .pks-reg-fab-tip {
+  opacity: 1;
+}
+
+.pks-notice-tabs-wrap {
+  margin: 0.9rem 0 1.25rem;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.pks-notice-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  padding: 6px;
+  background: #EEF2F6;
+  border: 1.5px solid #D4DCE4;
+  border-radius: 16px;
+  max-width: 100%;
+}
+
+.pks-ntab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1.5px solid #D4DCE4;
+  background: #FFFFFF;
+  color: #1F2429;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.68rem 1.35rem;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(20, 22, 27, 0.06);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pks-ntab-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pks-ntab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: #E8EEF3;
+  color: #1F2429;
+}
+
+.pks-ntab-btn:hover {
+  border-color: #246B4D;
+  color: #246B4D;
+  background: #F4FAF7;
+}
+
+.pks-ntab-btn.is-active {
+  background: #246B4D;
+  border-color: #1B543B;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(36, 107, 77, 0.25);
+}
+
+.pks-ntab-btn.is-active .pks-ntab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+  .pks-notice-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pks-ntab-btn {
+    padding: 0.62rem 0.7rem;
+    font-size: 0.9rem;
+    gap: 0.38rem;
+  }
+}
+
+.pks-notice-panel[hidden],
+.pks-notice-panel:not(.is-active) {
+  display: none !important;
+}
+
+.pks-notice-board .pks-notice-grid .wp-block-post {
+  height: 318px;
+  min-height: 318px;
+}
+
+.pks-notice-board .pks-notice-grid .wp-block-post-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pks-notice-board .pks-notice-grid .wp-block-post-excerpt__excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .pks-a11y-fab {
   position: fixed;
   bottom: 1rem;
@@ -8945,6 +9105,21 @@ body:has(.pks-header-shell) .homepage-cover {
   opacity: 1 !important;
 }
 
+/* Zoom & reframe slides 2 and 3 so the sharp subjects fill the full cover without the right-side blurry zone */
+@media (min-width: 769px) {
+  .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background {
+    object-position: 20% 18% !important;
+    transform: scale(1.62) !important;
+    transform-origin: 16% 22% !important;
+  }
+
+  .pks-hero-slider > .wp-block-cover:nth-child(3) .wp-block-cover__image-background {
+    object-position: 15% 24% !important;
+    transform: scale(1.78) !important;
+    transform-origin: 12% 28% !important;
+  }
+}
+
 /* Cover 3-Line Brand Block (Centered, Single Line per Row) */
 .pks-cover-brand-wrap {
   width: 100%;
@@ -9076,10 +9251,18 @@ body:has(.pks-crimson-ribbon) .pks-a11y-fab {
   z-index: 9999 !important;
 }
 
+body:has(.pks-crimson-ribbon) .pks-reg-fab {
+  bottom: calc(62px + 52px) !important;
+  z-index: 9999 !important;
+}
+
 @media (max-width: 660px) {
   body:has(.pks-crimson-ribbon) .pks-scroll-top,
   body:has(.pks-crimson-ribbon) .pks-a11y-fab {
     bottom: 58px !important;
+  }
+  body:has(.pks-crimson-ribbon) .pks-reg-fab {
+    bottom: calc(58px + 50px) !important;
   }
 }
 
@@ -9259,8 +9442,7 @@ html body .wp-site-blocks:not(:has(.homepage-cover)) .site-header {
   box-shadow: 0 8px 24px rgba(112, 14, 28, 0.22) !important;
 }
 
-main .subpage-cover:not(.pks-keep-cover),
-body:not(:has(.homepage-cover, .pks-keep-cover)) .pks-back-bar {
+main .subpage-cover:not(.pks-keep-cover) {
   display: none !important;
 }
 
@@ -9333,10 +9515,7 @@ html[lang^="en"] .brand .wp-block-site-title a {
   color: #181A1F !important;
 }
 
-body:has(.pks-roster, .pks-dhub):not(:has(.homepage-cover)) .pks-back-bar,
-main:has(.pks-roster, .pks-dhub):not(:has(.homepage-cover)) .pks-back-bar {
-  display: none !important;
-}
+/* Back bar kept visible on all subpages */
 
 main:has(.pks-roster, .pks-dhub):not(:has(.homepage-cover)) .section-band:not(:has(.pks-roster, .pks-dhub)) {
   display: none !important;
@@ -9653,7 +9832,6 @@ main:has(.pks-dhub):not(:has(.homepage-cover)) .pks-dhub-title-wrap,
 /* Remove step summary cards, 4-step indicator bar & extra non-essential text on Membership Registration Form */
 
 main:has(.pks-membership) .subpage-cover,
-body:has(.pks-membership) .pks-back-bar,
 main:has(.pks-membership) .pks-stat-strip,
 .pks-membership .pks-steps,
 .pks-membership-head .eyebrow,
