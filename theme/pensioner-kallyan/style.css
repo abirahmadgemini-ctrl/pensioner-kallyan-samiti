@@ -615,22 +615,32 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover,
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open,
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within {
-    background: rgba(255, 255, 255, 0.12) !important;
-    border-radius: 8px 8px 0 0;
+    background: #FFFFFF !important;
+    border-radius: 10px 10px 0 0 !important;
+    box-shadow: 0 -2px 10px rgba(20, 22, 27, 0.14) !important;
+    position: relative;
+    z-index: 1002;
+  }
+
+  .pks-header-menubar .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover,
+  .pks-header-menubar .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open,
+  .pks-header-menubar .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within {
+    padding-bottom: 6px !important;
+    margin-bottom: -6px !important;
   }
 
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation-item__content,
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation-item__content,
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation-item__content {
     background: transparent !important;
-    color: #FFFFFF !important;
-    border-bottom-color: #D01B2D !important;
+    color: #9E1324 !important;
+    border-bottom-color: transparent !important;
   }
 
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:hover > .wp-block-navigation__submenu-icon,
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item.is-pks-open > .wp-block-navigation__submenu-icon,
   .primary-nav .wp-block-navigation__container > .wp-block-navigation-item:focus-within > .wp-block-navigation__submenu-icon {
-    color: #FF8A96 !important;
+    color: #9E1324 !important;
     transform: rotate(180deg);
   }
 }
@@ -645,7 +655,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
 /* Vertical Dropdown Panel directly below each menu item (NO horizontal mega-grid) */
 .wp-block-navigation.primary-nav .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation__submenu-container {
   position: absolute !important;
-  top: calc(100% + 4px) !important;
+  top: 100% !important;
   left: 0 !important;
   right: auto !important;
   inset-inline-start: 0 !important;
@@ -656,9 +666,9 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   margin: 0 !important;
   background-color: #FFFFFF !important;
   color: var(--wp--preset--color--ink) !important;
-  border: 1px solid #D4D8DF !important;
-  border-top: 3px solid #D01B2D !important;
-  border-radius: 12px !important;
+  border: 1px solid #E2E5EB !important;
+  border-top: 0 !important;
+  border-radius: 0 12px 12px 12px !important;
   padding: 0.45rem !important;
   display: flex !important;
   flex-direction: column !important;
@@ -677,6 +687,7 @@ body:not(:has(.homepage-cover, .subpage-cover)) .brand-sub-estd {
   right: 0 !important;
   inset-inline-start: auto !important;
   inset-inline-end: 0 !important;
+  border-radius: 12px 0 12px 12px !important;
 }
 
 .wp-block-navigation.primary-nav .wp-block-navigation-item.is-pks-open > .wp-block-navigation__submenu-container,
