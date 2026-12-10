@@ -128,6 +128,48 @@
     });
 
     /* ======================================================================
+       1a. Active Page Top-Menu Highlight (.is-pks-current)
+       ====================================================================== */
+    const normPath = (raw) => {
+        try {
+            const u = new URL(raw, window.location.origin);
+            let p = u.pathname.replace(/\/+$/, '') || '/';
+            return p === '/' ? '/' : p + '/';
+        } catch (e) {
+            return '';
+        }
+    };
+    const curPath = normPath(window.location.href);
+    if (curPath && curPath !== '/') {
+        const topNavItems = Array.from(document.querySelectorAll('.primary-nav .wp-block-navigation__container > .wp-block-navigation-item'));
+        let matched = false;
+        topNavItems.forEach((li) => {
+            const links = Array.from(li.querySelectorAll('a[href]'));
+            const hit = links.find((a) => normPath(a.getAttribute('href')) === curPath);
+            if (hit) {
+                li.classList.add('is-pks-current');
+                hit.classList.add('is-pks-current-link');
+                matched = true;
+            }
+        });
+        if (!matched) {
+            const fallbackParent =
+                curPath.startsWith('/demand/') ? '/about/' :
+                curPath.startsWith('/profile/') || curPath.startsWith('/member-group/') ? '/committee/' :
+                curPath.startsWith('/updates/') ? '/news/' :
+                curPath.startsWith('/gallery') ? '/gallery/' : '';
+            if (fallbackParent) {
+                topNavItems.forEach((li) => {
+                    const topA = li.querySelector(':scope > a[href]');
+                    if (topA && normPath(topA.getAttribute('href')) === fallbackParent) {
+                        li.classList.add('is-pks-current');
+                    }
+                });
+            }
+        }
+    }
+
+    /* ======================================================================
        1b. Mega-Menu Hover-Intent (keeps dropdown open while moving cursor down)
        ====================================================================== */
     const navItems = Array.from(document.querySelectorAll('.primary-nav .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
@@ -348,8 +390,8 @@
     regFab.href = '/membership/';
     regFab.className = 'pks-reg-fab';
     regFab.setAttribute('aria-label', 'সদস্য নিবন্ধন ফর্ম (Member Registration)');
-    regFab.setAttribute('title', 'সদস্য নিবন্ধন ফর্ম (Registration)');
-    regFab.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span class="pks-reg-fab-tip">নিবন্ধন</span>';
+    regFab.setAttribute('title', 'সদস্য নিবন্ধন ফর্ম');
+    regFab.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span class="pks-reg-fab-tip">সদস্য নিবন্ধন ফর্ম</span>';
 
     const fab = document.createElement('button');
     fab.type = 'button';
@@ -1362,9 +1404,9 @@
         'ফর্মের প্রথম ধাপ অনুযায়ী প্রাথমিক তথ্য দিয়ে পরবর্তী ধাপে পূর্ণাঙ্গ আবেদন সম্পন্ন করুন।': 'Enter your initial details following Step 1 of the official form to continue.',
         '১. পেনশনভোগীর পূর্ণ নাম (বাংলা) *': '1. Full Name of Pensioner (Bangla) *',
         '২. পেনশনভোগীর পূর্ণ নাম (ইংরেজি) *': '2. Full Name of Pensioner (English) *',
-        '৬. মোবাইল / হোয়াটসঅ্যাপ *': '6. Mobile / WhatsApp *',
-        '৭. ই-মেইল ঠিকানা *': '7. Email Address *',
-        '৮. বর্তমান ডাকযোগাযোগের ঠিকানা *': '8. Present Postal Address *',
+        '৩. মোবাইল / হোয়াটসঅ্যাপ *': '3. Mobile / WhatsApp *',
+        '৪. ই-মেইল ঠিকানা *': '4. Email Address *',
+        '৫. বর্তমান ডাকযোগাযোগের ঠিকানা *': '5. Present Postal Address *',
         'পরবর্তী ধাপ ও পূর্ণ ফর্ম →': 'Continue to Full Form →',
         'অথবা সরাসরি দেখুন: সদস্য ফি ও সুবিধা (১,৫০০/-) · সদস্য নামের তালিকা': 'Or view directly: <a href="/member-benefits/">Member Benefits &amp; Fees (1,500/-)</a> · <a href="/general-members/">Member Name List</a>',
 
@@ -3513,6 +3555,39 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+    /* Bottom-of-Page Share Bar on every non-homepage page (হোমপেজ বাদে সব পেজের নিচে শেয়ার বাটন) */
+    if (!isLandingHome && mainEl && !document.querySelector('[data-pks-page-share]')) {
+        const pageUrl = window.location.href;
+        const pageTitle = document.title;
+        const encPageUrl = encodeURIComponent(pageUrl);
+        const encPageTitle = encodeURIComponent(pageTitle);
+        const shareWrap = document.createElement('section');
+        shareWrap.className = 'pks-page-share-wrap alignwide';
+        shareWrap.setAttribute('data-pks-page-share', '1');
+        shareWrap.innerHTML =
+            '<div class="pks-profile-share pks-page-share-bar" data-pks-share data-pks-share-url="' + escapeHtml(pageUrl) + '" data-pks-share-title="' + escapeHtml(pageTitle) + '">' +
+            '<span class="pks-share-label" data-pks-share-label data-bn="এই পাতাটি শেয়ার করুন:" data-en="Share this page:">এই পাতাটি শেয়ার করুন:</span>' +
+            '<div class="pks-share-actions">' +
+            '<a class="pks-share-btn is-whatsapp" href="https://wa.me/?text=' + encPageTitle + '%20' + encPageUrl + '" target="_blank" rel="noopener noreferrer" data-bn="হোয়াটসঅ্যাপ" data-en="WhatsApp"><span class="pks-share-btn-txt">হোয়াটসঅ্যাপ</span></a>' +
+            '<a class="pks-share-btn is-facebook" href="https://www.facebook.com/sharer/sharer.php?u=' + encPageUrl + '" target="_blank" rel="noopener noreferrer" data-bn="ফেসবুক" data-en="Facebook"><span class="pks-share-btn-txt">ফেসবুক</span></a>' +
+            '<button type="button" class="pks-share-btn is-copy" data-pks-share-copy data-bn="লিংক কপি" data-en="Copy Link"><span class="pks-share-btn-txt">লিংক কপি</span></button>' +
+            '<button type="button" class="pks-share-btn is-native pks-card-btn-share" data-share-url="' + escapeHtml(pageUrl) + '" data-share-title="' + escapeHtml(pageTitle) + '" data-bn="শেয়ার (সব প্ল্যাটফর্ম)" data-en="Share (All)"><span class="pks-share-btn-txt">শেয়ার (সব প্ল্যাটফর্ম)</span></button>' +
+            '</div>' +
+            '<span class="pks-share-feedback" data-pks-share-feedback hidden></span>' +
+            '</div>';
+        mainEl.appendChild(shareWrap);
+    }
+
+    // Older contact pages may still contain the demo form until their blocks are refreshed.
+    document.querySelectorAll('[data-pks-contact-slot], [data-pks-contact-form]').forEach((element) => {
+        if (!element.isConnected) return;
+        const link = document.createElement('a');
+        link.href = 'mailto:info@pensionerkallyansamiti.org';
+        link.textContent = 'ইমেইল খুলুন';
+        element.replaceChildren(link);
+        if (element.matches('form')) element.replaceWith(link);
+    });
+
     /* Single Profile Share Bar (WhatsApp, Facebook, Copy Link & Native Share) */
     (function initProfileShareBars() {
         const shareBars = Array.from(document.querySelectorAll('[data-pks-share]'));
@@ -3553,7 +3628,12 @@
         function copyText(text, bar, copyBtn) {
             const onCopied = () => {
                 if (copyBtn) copyBtn.classList.add('is-copied');
-                showFeedback(bar, '✓ প্রোফাইল লিংক কপি হয়েছে!', '✓ Profile link copied!');
+                const isPageBar = bar.classList.contains('pks-page-share-bar');
+                showFeedback(
+                    bar,
+                    isPageBar ? '✓ পেজের লিংক কপি হয়েছে!' : '✓ প্রোফাইল লিংক কপি হয়েছে!',
+                    isPageBar ? '✓ Page link copied!' : '✓ Profile link copied!'
+                );
                 clearTimeout(bar._pksBtnTimer);
                 bar._pksBtnTimer = setTimeout(() => {
                     if (copyBtn) copyBtn.classList.remove('is-copied');

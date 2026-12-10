@@ -261,7 +261,7 @@ for slug, title, short, img_key, lead, point_tag, point_heading, bullets in agen
             h(point_heading)
             + p(esc(lead))
             + ''.join(p(esc(item)) for item in bullets)
-            + btns(('সব ১০ দফা দেখুন', '/our-advocacy/'), ('রেজিস্ট্রেশন ফর্ম', '/membership/'), ('মূল লিফলেট (PDF)', '/leaflet/'))
+            + btns(('সব ১০ দফা দেখুন', '/our-advocacy/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/'), ('মূল লিফলেট (PDF)', '/leaflet/'))
         )
     )
     add(slug, title, short, body, 'pks_demand', image=img_key)
@@ -315,7 +315,7 @@ hero_slider = group(
         'স্থাপিত: ২০২৬ · ৬৪ জেলায় সাংগঠনিক বিস্তার',
         'সর্বক্ষেত্রে <span class="has-sky-color">Same Grade Same Pension</span> ২০২৮',
         'প্রতি বছর ২৭ জুন জাতীয় পেনশন দিবস পালন ও পেনশনারদের ন্যায্য অধিকার প্রতিষ্ঠায় সারা বাংলাদেশের অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের সম্মিলিত উদ্যোগ।',
-        ('নিবন্ধন ফর্ম পূরণ করুন', '/membership/'),
+        ('সদস্য নিবন্ধন ফর্ম', '/membership/'),
         ('নির্বাহী কমিটি ২০২৫–২৬', '/committee/'),
         heading_level=2,
         include_form=True,
@@ -331,6 +331,20 @@ hero_slider = group(
         include_form=True,
     ),
     'pks-hero-slider',
+    'full',
+)
+
+cover_stats_card = group(
+    block(
+        'html',
+        '<div class="pks-cover-stats-grid">'
+        '<a class="pks-cstat-card is-red" href="/divisional-committees/"><span class="pks-cstat-num">৮টি</span><span class="pks-cstat-label">বিভাগ</span><span class="pks-cstat-sub">৮টি প্রশাসনিক বিভাগীয় কমিটি</span></a>'
+        '<a class="pks-cstat-card is-green" href="/branches/"><span class="pks-cstat-num">৬৪টি</span><span class="pks-cstat-label">জেলা</span><span class="pks-cstat-sub">সারা দেশের ৬৪ জেলা শাখা</span></a>'
+        '<a class="pks-cstat-card is-navy" href="/upazila-committees/"><span class="pks-cstat-num">৪৯৫টি</span><span class="pks-cstat-label">উপজেলা</span><span class="pks-cstat-sub">৪৯৫টি উপজেলা পর্যায়ের নেটওয়ার্ক</span></a>'
+        '<a class="pks-cstat-card is-red" href="/our-advocacy/"><span class="pks-cstat-num">১০ দফা</span><span class="pks-cstat-label">ন্যায্য দাবি</span><span class="pks-cstat-sub">Same Grade Same Pension ২০২৮</span></a>'
+        '</div>',
+    ),
+    'section-band pks-cover-stats-band',
     'full',
 )
 
@@ -358,7 +372,7 @@ spotlight_col_right = (
     + h('সম্মানিত পেনশনার ভাই ও বোনেরা, <span class="pks-red-accent">আমাদের ন্যায্য আহ্বান</span>')
     + p('সারা জীবন শ্রম ও মেধা দিয়ে দেশ ও সমাজের সেবা করার পর শেষ বয়সে মর্যাদার সাথে বেঁচে থাকা প্রতিটি নাগরিকের মৌলিক অধিকার। কিন্তু বর্তমান পেনশন ব্যবস্থায় অমানবিক বৈষম্য, জটিলতা এবং বাজার দরের সাথে অসামঞ্জস্য ভাতার কারণে অবসরপ্রাপ্ত প্রবীণ নাগরিকগণ চরম মানবেতর জীবনযাপন করতেছেন।')
     + p('মানবিক বিবেচনায় অবিলম্বে ৫০% কর্তনকৃত আনুতোষিক ফেরৎ, পেনশনবিধি-১৯৯৪ পুনরুদ্ধার এবং স্বতন্ত্র প্রবীণ কল্যাণ মন্ত্রণালয় প্রতিষ্ঠার জন্য সদাশয় সরকারের প্রতি জোর দাবি জানাচ্ছি।')
-    + btns(('দশ দফা দাবি দেখুন →', '/our-advocacy/'), ('নতুন সদস্য নিবন্ধন', '/membership/'))
+    + btns(('দশ দফা দাবি দেখুন →', '/our-advocacy/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/'))
 )
 pdf_appeal = section(
     columns([spotlight_col_left, spotlight_col_right], 'pks-prime-spotlight-cols', 'wide', ['42%', '58%']),
@@ -386,7 +400,7 @@ timeline_left = (
     '<span class="pks-process-pill">অধিকার ও সদস্যপদ প্রক্রিয়া</span>'
     + h('আমাদের <span class="pks-red-accent">কার্যপ্রক্রিয়া ও রোডম্যাপ</span>')
     + p('ধাপে ধাপে ৬৪ জেলার অবসরপ্রাপ্ত কর্মকর্তা-কর্মচারীদের ঐক্যবদ্ধ করে ন্যায্য পেনশন অধিকার ও প্রবীণ মর্যাদা প্রতিষ্ঠার সুস্পষ্ট কর্মপদ্ধতি।')
-    + btns(('সদস্য নিবন্ধন ফর্ম পূরণ করুন →', '/membership/'))
+    + btns(('সদস্য নিবন্ধন ফর্ম', '/membership/'))
 )
 timeline_steps_data = [
     ('০১', 'অনলাইন সদস্যপদ গ্রহণ ও যাচাই', 'মূল ৪-ধাপের অনলাইন ফর্মে নাম, দপ্তর, PPO/ePPO ও পাসপোর্ট ছবিসহ আবেদন এবং অ্যাডমিন অনুমোদনের মাধ্যমে পাবলিক প্রোফাইল প্রাপ্তি।'),
@@ -471,7 +485,7 @@ members_home = section(
     ], 'section-heading')
     + p('পেনশনার কল্যাণ সমিতি, বাংলাদেশের কেন্দ্রীয় নির্বাহী পরিষদের দায়িত্বশীল সদস্যবৃন্দ। প্রতিটি নামে ক্লিক করলে বিস্তারিত প্রোফাইল দেখা যাবে এবং কার্ড, স্লাইডার, কমপ্যাক্ট গ্রিড ও তালিকা—এই ৪টি ভিউ স্টাইলে দেখতে পারবেন। (সাধারণ ও আজীবন সদস্যদের জেলাভিত্তিক তালিকা “সদস্যবৃন্দ ও ফর্ম” মেনুতে আলাদাভাবে সংরক্ষিত রয়েছে।)')
     + block('shortcode', '[pks_member_table group="committee" default_view="cards" title="কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৫–২০২৬)" kicker="কেন্দ্রীয় নির্বাহী পরিষদ · EXECUTIVE COMMITTEE" per_page="6"]')
-    + btns(('উপদেষ্টা কমিটি', '/advisory-committee/'), ('জেলা কমিটিসমূহ (৬৪ জেলা)', '/branches/'), ('নতুন সদস্য নিবন্ধন ফর্ম', '/membership/')),
+    + btns(('উপদেষ্টা কমিটি', '/advisory-committee/'), ('জেলা কমিটিসমূহ (৬৪ জেলা)', '/branches/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/')),
 )
 
 # Section 5: Multi-Photo Gallery Preview (Dedicated Pages + Albums + Mixed-Size Safety + Lightbox), Annual Plan & WhatsApp Community
@@ -680,7 +694,7 @@ faq_band = group(
     'full',
 )
 
-add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + reg_section + ribbon_divider + ten_demands_home + notices_section + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
+add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + cover_stats_card + reg_section + ribbon_divider + ten_demands_home + notices_section + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
 
 # ---------------------------------------------------------------------------
 # 3. প্রতিটি মেনু ও সাব-মেনুর পূর্ণাঙ্গ বাংলা-প্রধান পেজ
@@ -750,7 +764,7 @@ page(
         group(h('ধারা ৪–৬: পরিষদ, তহবিল ও শাখা', 3) + p('দ্বি-বার্ষিক কেন্দ্রীয় নির্বাহী কমিটি, জয়েন্ট-সিগনেটরি স্বচ্ছ ব্যাংক তহবিল ও ৮ বিভাগ ও ৬৪ জেলায় শাখা কমিটি গঠন বিধি।'), 'pks-ice-card'),
     ], 'quick-links')
     + block('html', '<div class="pks-resolution-slot"><strong>চূড়ান্ত অনুমোদিত গঠনতন্ত্র (PDF স্লট):</strong> চূড়ান্ত গঠনতন্ত্রের অনুমোদিত PDF ফাইল বা পূর্ণাঙ্গ ধারা WordPress ব্লক এডিটর থেকে সরাসরি এখানে যুক্ত করুন।</div>')
-    + btns(('নতুন সদস্য আবেদন', '/membership/'), ('লক্ষ্য দেখুন', '/aims/'), ('রেজিস্ট্রেশন ডকুমেন্টস', '/registration-documents/')),
+    + btns(('সদস্য নিবন্ধন ফর্ম', '/membership/'), ('লক্ষ্য দেখুন', '/aims/'), ('রেজিস্ট্রেশন ডকুমেন্টস', '/registration-documents/')),
 )
 
 page(
@@ -771,7 +785,7 @@ page(
         group(h('২. সমগ্রেড সমপেনশন (২০২৮)', 3) + p('সামরিক ও বেসামরিক সর্বক্ষেত্রে ২০২৮ সালের জুলাইয়ের মধ্যে বৈষম্যহীন “Same Grade Same Pension” নীতি কার্যকর করা।'), 'pks-ice-card'),
         group(h('৩. স্বতন্ত্র মন্ত্রণালয় প্রতিষ্ঠা', 3) + p('পেনশনারদের জমাকৃত তহবিলের স্বচ্ছ হিসাব সংরক্ষণ ও কল্যাণের লক্ষ্যে “পেনশনার ও প্রবীণ কল্যাণ মন্ত্রণালয়” গঠন করা।'), 'pks-ice-card'),
     ], 'quick-links')
-    + btns(('ভবিষ্যৎ কর্মপরিকল্পনা', '/future-plan/'), ('দশ দফা দাবী', '/our-advocacy/'), ('সদস্য নিবন্ধন', '/membership/')),
+    + btns(('ভবিষ্যৎ কর্মপরিকল্পনা', '/future-plan/'), ('দশ দফা দাবী', '/our-advocacy/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/')),
 )
 
 page(
@@ -857,7 +871,7 @@ page(
     + h('সমিতির প্রতিষ্ঠাতা (Founders) পর্ষদ')
     + p('সংগঠন প্রতিষ্ঠা, গঠনতন্ত্র প্রণয়ন এবং ১০ দফা আন্দোলনের সূচনাকারী ৪ জন সম্মানিত প্রতিষ্ঠাতা সদস্যকে নিচে পাশাপাশি ৪টি কার্ডে সাজানো হয়েছে। প্রতিটি কার্ডে ক্লিক করে প্রত্যেকের আলাদা প্রোফাইল পেজ দেখুন:')
     + block('shortcode', '[pks_member_table group="founder" design="founder" per_page="12" title="সমিতির প্রতিষ্ঠাতা (Founders) তালিকা" kicker="প্রতিষ্ঠাতা তালিকা · FOUNDERS PROFILES"]')
-    + btns(('নির্বাহী কমিটি ২০২৫–২৬', '/committee/'), ('উপদেষ্টা কমিটি', '/advisory-committee/'), ('নতুন সদস্য আবেদন', '/membership/')),
+    + btns(('নির্বাহী কমিটি ২০২৫–২৬', '/committee/'), ('উপদেষ্টা কমিটি', '/advisory-committee/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/')),
 )
 
 page(
@@ -915,7 +929,7 @@ page(
     h('সারা বাংলাদেশের ৬৪টি জেলা কমিটি')
     + p('সিনিয়র সদস্যদের সুবিধার্থে একসাথে সব জেলা বা হাজার হাজার সদস্য না দেখিয়ে সহজ ৩ ধাপে সাজানো হয়েছে—প্রথমে বিভাগ বেছে নিন বা জেলার নাম লিখুন, তারপর জেলায় ক্লিক করে সমন্বয়ক ও সদস্য তালিকা দেখুন:')
     + block('shortcode', '[pks_district_hub title="বিভাগ ও জেলা অনুযায়ী ৬৪ জেলা কমিটি" kicker="সিনিয়র-বান্ধব ৬৪ জেলা ডিরেক্টরি · 64 DISTRICTS"]')
-    + btns(('উপজেলা কমিটি', '/upazila-committees/'), ('সিটি কর্পোরেশন কমিটি', '/city-corporation-committees/'), ('বিভাগীয় কমিটি', '/divisional-committees/'), ('সকল সদস্যের তালিকা', '/general-members/'), ('নতুন সদস্য আবেদন', '/membership/')),
+    + btns(('উপজেলা কমিটি', '/upazila-committees/'), ('সিটি কর্পোরেশন কমিটি', '/city-corporation-committees/'), ('বিভাগীয় কমিটি', '/divisional-committees/'), ('সকল সদস্যের তালিকা', '/general-members/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/')),
 )
 
 page(
@@ -1180,7 +1194,7 @@ page(
         group(h('দাফন ও মানবিক জরুরি সহায়তা', 3) + p('অস্বচ্ছল ও নিঃসঙ্গ প্রবীণ সদস্যদের আপদকালীন চিকিৎসা ও দাফন সহায়তা তহবিল।'), 'pks-ice-card'),
         group(h('পেনশন ও পারিবারিক আইন সহায়তা ডেস্ক', 3) + p('বিধবা/বিপত্নীক ও প্রতিবন্ধী নির্ভরশীলদের পারিবারিক পেনশন কাগজপত্র প্রসেসিং পরামর্শ।'), 'pks-ice-card'),
     ], 'quick-links')
-    + btns(('MOU সমঝোতা স্মারক', '/mou/'), ('সদস্য হোন', '/membership/')),
+    + btns(('MOU সমঝোতা স্মারক', '/mou/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/')),
 )
 
 page(
@@ -1224,7 +1238,7 @@ page(
     + h('অনুমোদিত সদস্যদের নামের তালিকা (জেলা ও ধরনভিত্তিক ফিল্টার)')
     + p('অ্যাডমিন প্যানেলে যাচাই ও অনুমোদনের পর প্রতিটি সদস্যের নাম স্বয়ংক্রিয়ভাবে নিচের তালিকায় যুক্ত হয়। এখানকার সক্রিয় ও আগ্রহী সদস্যরাই পরবর্তীতে জেলা ও নির্বাহী কমিটির দায়িত্ব গ্রহণ করতে পারেন। ব্যক্তিগত NID, PPO, ফোন ও পেমেন্ট তথ্য সম্পূর্ণ গোপন রাখা হয়েছে।')
     + block('shortcode', '[pks_member_table design="general" per_page="12"]')
-    + btns(('শুধু সাধারণ সদস্য তালিকা', '/general-members/'), ('নতুন সদস্য নিবন্ধন ফর্ম', '/membership/'), ('নির্বাহী কমিটি (২০২৫–২০২৬)', '/committee/'), ('মেম্বার বেনিফিট ও ফি', '/member-benefits/')),
+    + btns(('শুধু সাধারণ সদস্য তালিকা', '/general-members/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/'), ('নির্বাহী কমিটি (২০২৫–২০২৬)', '/committee/'), ('মেম্বার বেনিফিট ও ফি', '/member-benefits/')),
 )
 
 page(
@@ -1241,25 +1255,16 @@ page(
     + h('সাধারণ সদস্যদের ৬৪ জেলাভিত্তিক তালিকা ও প্রোফাইল')
     + p('জেলা কমিটিসমূহের (৬৪ জেলা) মতোই প্রথমে বিভাগ বেছে নিন বা জেলার নাম লিখুন, তারপর জেলায় ক্লিক করে নিচে ওই জেলার সাধারণ ও আজীবন সদস্যদের তালিকা এবং প্রোফাইল দেখুন:')
     + block('shortcode', '[pks_district_hub mode="members" default_tier="all" title="সাধারণ সদস্যদের বিভাগ ও জেলাভিত্তিক তালিকা" kicker="সিনিয়র-বান্ধব ৬৪ জেলা সদস্য ডিরেক্টরি · 3-STEP DIRECTORY"]')
-    + btns(('নতুন সদস্য নিবন্ধন ফর্ম', '/membership/'), ('জেলা কমিটিসমূহ (৬৪ জেলা)', '/branches/'), ('নির্বাহী কমিটি (২০২৫–২০২৬)', '/committee/')),
+    + btns(('সদস্য নিবন্ধন ফর্ম', '/membership/'), ('জেলা কমিটিসমূহ (৬৪ জেলা)', '/branches/'), ('নির্বাহী কমিটি (২০২৫–২০২৬)', '/committee/')),
 )
 
 page(
     'member-benefits',
-    'মেম্বারশিপ ফি & বেনিফিট',
-    'ভর্তি ফি ৫০০/- ও বার্ষিক ফি ১,০০০/- (মোট ১,৫০০/- টাকা) এবং সদস্যদের প্রাপ্য সুবিধাসমূহ।',
-    'মেম্বারশিপ ফি & বেনিফিট · BENEFITS & FEE',
+    'সদস্যদের সুযোগ-সুবিধা',
+    'তথ্য শীঘ্রই যুক্ত করা হবে।',
+    'সদস্য নির্দেশিকা · MEMBER BENEFITS',
     'hero-1',
-    stat_strip([
-        ('৫০০/- টাকা', 'এককালীন সদস্য ভর্তি ফি', ''),
-        ('১,০০০/- টাকা', 'এক বছরের বার্ষিক সদস্য ফি', 'is-navy'),
-        ('১,৫০০/- টাকা', 'সর্বমোট প্রদানযোগ্য পরিচলন ফি', 'is-red'),
-    ])
-    + h('সদস্য হিসেবে যেসব সুবিধা ও অধিকার পাবেন')
-    + p('• অফিসিয়াল সদস্য নম্বর ও ডিজিটাল মেম্বার প্রোফাইল পেজ এবং আইডি কার্ড ইস্যু।')
-    + p('• পেনশনার কল্যাণ সমিতির বিভাগীয়/জেলা ও জাতীয় মতবিনিময় সভায় অংশগ্রহণ ও মতামত প্রদানের সুযোগ।')
-    + p('• পারিবারিক পেনশন, আনুতোষিক হিসাব ও হেলথ কেয়ার/MOU ডিসকাউন্ট সুবিধায় অগ্রাধিকার।')
-    + btns(('সদস্য নিবন্ধন ফর্ম পূরণ করুন →', '/membership/'), ('সদস্য নামের তালিকা', '/general-members/')),
+    p('এই পাতার তথ্য শীঘ্রই যুক্ত করা হবে।'),
 )
 
 page(
@@ -1279,15 +1284,29 @@ page(
 
 page(
     'membership-guide',
-    'সদস্যপদ নির্দেশিকা ও নিয়মাবলি',
-    'নতুন সদস্য ফর্ম পূরণের পূর্বে প্রয়োজনীয় কাগজপত্র, ফি ও পেমেন্ট নির্দেশনা।',
-    'নির্দেশিকা · GUIDE',
+    'সদস্য হওয়ার নিয়মাবলি',
+    'তথ্য শীঘ্রই যুক্ত করা হবে।',
+    'সদস্য নির্দেশিকা · RULES & GUIDE',
     'notes',
-    h('ফর্ম পূরণের সহজ নির্দেশনা')
-    + p('১. আপনার সাম্প্রতিক পাসপোর্ট সাইজ ছবি ও সাদা কাগজে স্বাক্ষরের স্পষ্ট ছবি (JPG/PNG, সর্বোচ্চ ১০ MB) প্রস্তুত রাখুন।')
-    + p('২. NID নম্বর, মোবাইল/হোয়াটসঅ্যাপ নম্বর এবং PPO/ePPO নম্বর ইংরেজি অঙ্কে লিখুন।')
-    + p('৩. ভর্তি ফি ৫০০/- + বার্ষিক ১,০০০/- = সর্বমোট ১,৫০০/- টাকা বিকাশ/রকেট/ব্যাংক/নগদ মাধ্যমে প্রদান করে প্রেরকের নম্বর বা Transaction ID উল্লেখ করুন।')
-    + btns(('ফর্ম পূরণ শুরু করুন', '/membership/'), ('গোপনীয়তা নীতি', '/privacy/')),
+    p('এই পাতার তথ্য শীঘ্রই যুক্ত করা হবে।'),
+)
+
+page(
+    'membership-eligibility',
+    'সদস্য হওয়ার যোগ্যতা',
+    'তথ্য শীঘ্রই যুক্ত করা হবে।',
+    'সদস্য নির্দেশিকা · ELIGIBILITY',
+    'hero-1',
+    p('এই পাতার তথ্য শীঘ্রই যুক্ত করা হবে।'),
+)
+
+page(
+    'membership-fee',
+    'সদস্যপদ ও নবায়ন ফি',
+    'তথ্য শীঘ্রই যুক্ত করা হবে।',
+    'সদস্য নির্দেশিকা · FEE & RENEWAL',
+    'notes',
+    p('এই পাতার তথ্য শীঘ্রই যুক্ত করা হবে।'),
 )
 
 page(
@@ -1455,7 +1474,7 @@ page(
     'gallery-digital-literacy',
     h('সহজ ও সরাসরি মতামত বিনিময় মাধ্যম')
     + p('ওয়েবসাইটের ভেতরে জটিল ফোরাম বা চ্যাট সিস্টেমের বদলে সকল নিবন্ধিত ও আগ্রহী সদস্যের সহজ যোগাযোগের জন্য একটি অফিসিয়াল **WhatsApp Community** চালু করা হয়েছে। এখানে প্রতিটি বিভাগের আলাদা গ্রুপ ও সাধারণ মতামত শেয়ারের সুযোগ থাকবে।')
-    + block('html', '<div class="pks-whatsapp-banner"><div><h3>অফিসিয়াল WhatsApp কমিউনিটিতে যুক্ত হোন</h3><p>রেজিস্ট্রেশন ফর্ম বা হেল্প ডেস্কের মাধ্যমে আপনার হোয়াটসঅ্যাপ নম্বর যাচাই করে কমিউনিটিতে যোগ দিন (ডেমো নম্বর: +880 1711-XXXXXX)।</p></div><div><a class="pks-btn-white wp-block-button__link wp-element-button" href="/membership/" style="display:inline-block;padding:0.75rem 1.5rem;border-radius:999px;background:#FFFFFF;color:#9E1324;font-weight:800;text-decoration:none;">নিবন্ধন ফর্মে যান →</a></div></div>')
+    + block('html', '<div class="pks-whatsapp-banner"><div><h3>অফিসিয়াল WhatsApp কমিউনিটিতে যুক্ত হোন</h3><p>রেজিস্ট্রেশন ফর্ম বা হেল্প ডেস্কের মাধ্যমে আপনার হোয়াটসঅ্যাপ নম্বর যাচাই করে কমিউনিটিতে যোগ দিন (ডেমো নম্বর: +880 1711-XXXXXX)।</p></div><div><a class="pks-btn-white wp-block-button__link wp-element-button" href="/membership/" style="display:inline-block;padding:0.75rem 1.5rem;border-radius:999px;background:#FFFFFF;color:#9E1324;font-weight:800;text-decoration:none;">সদস্য নিবন্ধন ফর্ম</a></div></div>')
     + btns(('যোগাযোগ ও দপ্তর', '/contact/'), ('সদস্য নামের তালিকা', '/members/')),
 )
 
@@ -1471,24 +1490,27 @@ page(
     + faq('ফর্ম জমা দেওয়ার পর সদস্য নম্বর (Member ID) কীভাবে পাবো?', 'কেন্দ্রীয় অ্যাডমিন আপনার আবেদন যাচাই ও অনুমোদন করলে সিস্টেম থেকে স্বয়ংক্রিয়ভাবে ইউনিক সদস্য নম্বর (যেমন: PKS-2026-007) তৈরি হবে এবং আপনার পাবলিক প্রোফাইল পেজ সদস্য তালিকায় যুক্ত হয়ে যাবে।'),
 )
 
-page(
+contact_intro = group(
+    h('যোগাযোগ', 1),
+    'pks-contact-intro', 'wide',
+)
+contact_details = [
+    ('location', 'ঠিকানা', 'বাড়ি ১২, রোড ৪<br>ধানমন্ডি, ঢাকা ১২০৯'),
+    ('phone', 'মোবাইল নাম্বার', '+৮৮০ ১XXX-XXXXXX'),
+    ('email', 'ইমেইল', 'contact@example.org'),
+    ('facebook', 'ফেসবুক পেজ', 'পেনশনার কল্যাণ সমিতি'),
+    ('group', 'ফেসবুক গ্রুপ', 'পেনশনার কল্যাণ কমিউনিটি'),
+    ('whatsapp', 'হোয়াটসঅ্যাপ গ্রুপ', 'সদস্য যোগাযোগ গ্রুপ'),
+]
+contact_channels = group(''.join(
+    group(h(title) + p(value), f'pks-contact-channel pks-contact-{icon}')
+    for icon, title, value in contact_details
+), 'pks-contact-grid', 'wide')
+add(
     'contact',
-    'যোগাযোগ (Contact)',
-    'পেনশনার কল্যাণ সমিতি, বাংলাদেশের ঠিকানা, মোবাইল নাম্বার, ইমেইল, ফেসবুক পেজ, ফেসবুক গ্রুপ ও হোয়াটসঅ্যাপ গ্রুপ।',
-    'যোগাযোগ · CONTACT',
-    'seminar-pdf',
-    h('যোগাযোগের মাধ্যমসমূহ')
-    + columns([
-        group(p('১. ঠিকানা', 'eyebrow') + h('কেন্দ্রীয় দপ্তর, ঢাকা', 3) + p('পেনশনার কল্যাণ সমিতি, বাংলাদেশ — কেন্দ্রীয় সচিবালয়, ঢাকা, বাংলাদেশ।'), 'pks-ice-card'),
-        group(p('২. মোবাইল নাম্বার', 'eyebrow') + h('হটলাইন ও দায়িত্বশীলগণ', 3) + p('সভাপতি: 01316-XXXXXX') + p('সাধারণ সম্পাদক: 01711-XXXXXX') + p('সাংগঠনিক: 01718-XXXXXX · অর্থ: 01711-XXXXXX'), 'pks-ice-card'),
-        group(p('৩. ইমেইল', 'eyebrow') + h('অফিসিয়াল ইমেইল', 3) + p('info@pensionerkallyansamiti.org') + p('দাপ্তরিক নোটিশ, অভিযোগ ও সদস্য যোগাযোগের জন্য।'), 'pks-ice-card'),
-    ], 'quick-links')
-    + columns([
-        group(p('৪. ফেসবুক পেজ', 'eyebrow') + h('অফিসিয়াল ফেসবুক পেজ', 3) + p('পেনশনার কল্যাণ সমিতি, বাংলাদেশ — সর্বশেষ সংবাদ, ঘোষণা ও লাইভ আপডেট।') + btns(('ফেসবুক পেজ দেখুন', 'https://www.facebook.com/')), 'pks-ice-card'),
-        group(p('৫. ফেসবুক গ্রুপ', 'eyebrow') + h('সদস্য ও প্রবীণ ফোরাম', 3) + p('সারা বাংলাদেশের ৬৪ জেলার অবসরপ্রাপ্ত সদস্যদের উন্মুক্ত আলোচনা গ্রুপ।') + btns(('ফেসবুক গ্রুপে যুক্ত হোন', 'https://www.facebook.com/groups/')), 'pks-ice-card'),
-        group(p('৬. হোয়াটসঅ্যাপ গ্রুপ', 'eyebrow') + h('হোয়াটসঅ্যাপ কমিউনিটি ও গ্রুপ', 3) + p('তাৎক্ষণিক নোটিশ, ফর্ম সহায়তা ও জেলা পর্যায়ের সমন্বয়।') + btns(('হোয়াটসঅ্যাপ গ্রুপে যুক্ত হোন', '/whatsapp-community/')), 'pks-ice-card'),
-    ], 'quick-links')
-    + btns(('সদস্য নিবন্ধন ফর্ম', '/membership/'), ('হোমপেজ', '/')),
+    'যোগাযোগ',
+    'পেনশনার কল্যাণ সমিতি, বাংলাদেশের ঠিকানা, মোবাইল, ইমেইল ও সামাজিক যোগাযোগের তথ্য।',
+    section(contact_intro + contact_channels, cls='section-band pks-contact-page'),
 )
 
 page(
@@ -1566,7 +1588,7 @@ for slug, title, summary, category, image, body in entries:
     content = (
         p(cat_label, 'eyebrow')
         + p(esc(body))
-        + btns(('দশ দফা দাবী দেখুন', '/our-advocacy/'), ('মূল লিফলেট (PDF)', '/leaflet/'), ('রেজিস্ট্রেশন ফর্ম', '/membership/'))
+        + btns(('দশ দফা দাবী দেখুন', '/our-advocacy/'), ('মূল লিফলেট (PDF)', '/leaflet/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/'))
     )
     add(slug, title, summary, content, 'post', category, image)
 
@@ -1856,7 +1878,7 @@ for slug, title, summary, image, mno, name_bn, dob, present_addr, district, divi
             + p('<em>নোট: ব্যক্তিগত NID, PPO/ePPO, মোবাইল, ইমেইল, রক্তের গ্রুপ, স্থায়ী ঠিকানা, উত্তরাধিকারী, পেমেন্ট তথ্য ও স্বাক্ষর প্রাইভেসি নীতিমালা অনুযায়ী গোপন রাখা হয়েছে।</em>'),
             'pks-ice-card',
         )
-        + btns(('← সাধারণ সদস্যদের জেলাভিত্তিক তালিকা', '/general-members/'), ('নতুন সদস্য আবেদন', '/membership/'))
+        + btns(('← সাধারণ সদস্যদের জেলাভিত্তিক তালিকা', '/general-members/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/'))
     )
     add(
         slug,

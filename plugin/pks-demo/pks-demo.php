@@ -1469,16 +1469,16 @@ add_shortcode( 'pks_quick_reg', function () {
         </div>
         <div class="pks-quick-row">
           <div>
-            <label for="hq-mobile">৬. মোবাইল / হোয়াটসঅ্যাপ *</label>
+            <label for="hq-mobile">৩. মোবাইল / হোয়াটসঅ্যাপ *</label>
             <input id="hq-mobile" name="mobile" type="tel" required placeholder="017XXXXXXXX">
           </div>
           <div>
-            <label for="hq-email">৭. ই-মেইল ঠিকানা *</label>
+            <label for="hq-email">৪. ই-মেইল ঠিকানা *</label>
             <input id="hq-email" name="email" type="email" required placeholder="name@example.com">
           </div>
         </div>
         <div>
-          <label for="hq-addr">৮. বর্তমান ডাকযোগাযোগের ঠিকানা *</label>
+          <label for="hq-addr">৫. বর্তমান ডাকযোগাযোগের ঠিকানা *</label>
           <input id="hq-addr" name="present_address" type="text" required placeholder="যেমন: মিরপুর-১০, ঢাকা">
         </div>
         <button type="submit" class="pks-quick-submit">পরবর্তী ধাপ ও পূর্ণ ফর্ম →</button>
