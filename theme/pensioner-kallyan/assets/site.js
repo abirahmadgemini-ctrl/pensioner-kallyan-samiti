@@ -3423,7 +3423,6 @@
             '<button type="button" class="pks-back-btn" data-pks-back-btn></button>' +
             '<a class="pks-back-home-link" href="/" data-pks-back-home></a>' +
             '</div>' +
-            '<span class="pks-back-context" data-pks-back-ctx></span>' +
             '</div>';
 
         const coverAnchor = mainEl.querySelector('.subpage-cover, .profile-hero-banner');
@@ -3435,27 +3434,16 @@
 
         const backBtn = backBar.querySelector('[data-pks-back-btn]');
         const homeLink = backBar.querySelector('[data-pks-back-home]');
-        const ctxEl = backBar.querySelector('[data-pks-back-ctx]');
 
         function syncBackBarLang() {
             const isEn = document.documentElement.lang.startsWith('en');
             const targetPath = hasSameOriginRef ? refPath : fallbackHref;
-            const knownPair = routeNames[targetPath];
             if (backBtn) {
                 backBtn.textContent = isEn ? '← Back to Previous Page' : '← আগের পাতায় ফিরুন';
             }
             if (homeLink) {
                 homeLink.textContent = isEn ? '🏠 Home' : '🏠 হোমপেজ';
                 homeLink.style.display = targetPath === '/' ? 'none' : '';
-            }
-            if (ctxEl) {
-                if (knownPair) {
-                    ctxEl.textContent = isEn
-                        ? (hasSameOriginRef ? 'Came from: ' : 'Parent section: ') + knownPair[1]
-                        : (hasSameOriginRef ? 'আগের পাতা: ' : 'সংশ্লিষ্ট পাতা: ') + knownPair[0];
-                } else {
-                    ctxEl.textContent = isEn ? 'Quick Return Navigation' : 'সহজ প্রত্যাবর্তন নেভিগেশন';
-                }
             }
         }
         syncBackBarLang();

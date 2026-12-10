@@ -9487,9 +9487,24 @@ body:has(.pks-header-shell) .homepage-cover {
 }
 
 .pks-reg-section .pks-hero-form-card {
+  width: 100%;
   max-width: 100% !important;
-  margin-inline: auto !important;
-  box-shadow: 0 12px 32px rgba(18, 20, 24, 0.08);
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  border-top: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.pks-reg-section .pks-hero-form-card input,
+.pks-reg-section .pks-hero-form-card select,
+.pks-reg-section .pks-hero-form-card textarea {
+  background: #FFFFFF;
+  border: 1.5px solid #D4DAE3;
 }
 
 /* Fixed Bottom Ticker Bar + Right-to-Left Scrolling Text */
