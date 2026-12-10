@@ -3412,15 +3412,42 @@
         syncBackBarLang();
         document.addEventListener('pks:langchange', syncBackBarLang);
 
-        if (backBtn) {
-            backBtn.addEventListener('click', () => {
-                if (hasSameOriginRef && window.history.length > 1) {
-                    window.history.back();
-                } else {
-                    window.location.href = fallbackHref;
-                }
-            });
+        function goBackAction() {
+            if (hasSameOriginRef && window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = fallbackHref;
+            }
         }
+
+        if (backBtn) {
+            backBtn.addEventListener('click', goBackAction);
+        }
+
+        // Smartphone right-swipe gesture on subpages to return to previous page
+        let swStartX = 0;
+        let swStartY = 0;
+        let swActive = false;
+        document.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            const tgt = e.target;
+            if (tgt && tgt.closest && tgt.closest('input, textarea, select, .pks-hero-slider, .pks-demand-stage, .pks-dhub, .wp-block-navigation__responsive-container.is-menu-open, .pks-ss-modal:not([hidden]), .pks-a11y-drawer:not([hidden])')) {
+                swActive = false;
+                return;
+            }
+            swStartX = e.touches[0].clientX;
+            swStartY = e.touches[0].clientY;
+            swActive = true;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+            if (!swActive || !e.changedTouches || !e.changedTouches[0]) return;
+            swActive = false;
+            const dx = e.changedTouches[0].clientX - swStartX;
+            const dy = Math.abs(e.changedTouches[0].clientY - swStartY);
+            if (dx >= 90 && dy <= 55 && Math.abs(dx) > dy * 1.8) {
+                goBackAction();
+            }
+        }, { passive: true });
     }
 
     const scrollBtn = document.createElement('button');
