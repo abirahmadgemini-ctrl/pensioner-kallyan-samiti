@@ -475,6 +475,55 @@
         });
     });
 
+    // Homepage Notice Card Beside Registration Form (সদস্য নিবন্ধন ফর্মের পাশে জরুরি নোটিশ কার্ড)
+    const regInnerEl = document.querySelector('.pks-reg-section-inner');
+    const heroSliderEl = document.querySelector('.pks-hero-slider');
+    const noticeBoardEl = document.querySelector('.pks-notice-board');
+    const noticeHostEl = regInnerEl || heroSliderEl;
+    if (noticeHostEl && noticeBoardEl && !document.querySelector('.pks-hero-notice-pop')) {
+        const collectItems = (sel) => Array.from(noticeBoardEl.querySelectorAll(`${sel} .wp-block-post`)).slice(0, 3).map((post) => {
+            const a = post.querySelector('.wp-block-post-title a');
+            const dt = post.querySelector('.wp-block-post-date time');
+            return a ? { title: a.textContent.trim(), href: a.getAttribute('href'), date: dt ? dt.textContent.trim() : '' } : null;
+        }).filter(Boolean);
+
+        const samitiList = collectItems('.is-panel-samiti');
+        const govtList = collectItems('.is-panel-govt');
+
+        if (samitiList.length || govtList.length) {
+            const pop = document.createElement('aside');
+            pop.className = 'pks-hero-notice-pop';
+            pop.setAttribute('aria-label', 'সর্বশেষ নোটিশ পপআপ');
+            const renderList = (items) => items.map((it) =>
+                `<li><a href="${escapeHtml(it.href)}"><span class="pks-hnp-dot" aria-hidden="true"></span><span class="pks-hnp-item-title">${escapeHtml(it.title)}</span><span class="pks-hnp-readbtn">বিস্তারিত →</span></a></li>`
+            ).join('');
+
+            pop.innerHTML =
+                `<div class="pks-hnp-head">` +
+                `<span class="pks-hnp-title">📢 জরুরি নোটিশ বোর্ড</span>` +
+                `</div>` +
+                `<div class="pks-hnp-tabs">` +
+                `<button type="button" class="pks-hnp-tab is-active" data-hnp-tab="samiti">সমিতির নোটিশ</button>` +
+                `<button type="button" class="pks-hnp-tab" data-hnp-tab="govt">সরকারি নোটিশ</button>` +
+                `</div>` +
+                `<ul class="pks-hnp-list is-active" data-hnp-list="samiti">${renderList(samitiList)}</ul>` +
+                `<ul class="pks-hnp-list" data-hnp-list="govt" hidden>${renderList(govtList)}</ul>` +
+                `<div class="pks-hnp-foot"><a href="/notices/">সকল নোটিশ দেখুন →</a></div>`;
+
+            noticeHostEl.appendChild(pop);
+
+            pop.querySelectorAll('[data-hnp-tab]').forEach((tabBtn) => {
+                tabBtn.addEventListener('click', () => {
+                    const key = tabBtn.getAttribute('data-hnp-tab');
+                    pop.querySelectorAll('[data-hnp-tab]').forEach((b) => b.classList.toggle('is-active', b === tabBtn));
+                    pop.querySelectorAll('[data-hnp-list]').forEach((ul) => {
+                        ul.hidden = ul.getAttribute('data-hnp-list') !== key;
+                    });
+                });
+            });
+        }
+    }
+
     function applyPrefs() {
         const html = document.documentElement;
         html.style.fontSize = prefs.fontStep === 0 ? '' : `${100 + prefs.fontStep * 8}%`;
