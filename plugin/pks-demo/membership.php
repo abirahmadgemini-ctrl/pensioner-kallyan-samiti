@@ -89,7 +89,7 @@ function pks_generate_next_member_no() {
     return $prefix . str_pad( (string) $next, 3, '0', STR_PAD_LEFT );
 }
 
-function pks_publish_approved_member( $profile_id, $custom_no = '' ) {
+function pks_publish_approved_member( $profile_id, $custom_no = '', $group_slugs = array(), $override_dist = '', $override_upz = '' ) {
     global $wpdb;
     $post = get_post( $profile_id );
     if ( ! $post || 'pks_profile' !== $post->post_type ) {
@@ -111,21 +111,42 @@ function pks_publish_approved_member( $profile_id, $custom_no = '' ) {
         update_post_meta( $profile_id, '_pks_member_tier', $tier );
     }
 
-    if ( ! has_term( array( 'member', 'committee', 'advisory', 'founder' ), 'pks_member_group', $profile_id ) ) {
+    $valid_slugs = function_exists( 'pks_member_group_catalog' )
+        ? array_keys( pks_member_group_catalog() )
+        : array( 'member', 'committee', 'advisory', 'founder', 'divisional', 'district', 'upazila', 'citycorp', 'citycorp-north', 'citycorp-south' );
+
+    if ( ! empty( $group_slugs ) && is_array( $group_slugs ) ) {
+        $chosen = array_values( array_intersect( array_map( 'sanitize_text_field', $group_slugs ), $valid_slugs ) );
+        if ( empty( $chosen ) ) {
+            $chosen = array( 'member' );
+        }
+        wp_set_object_terms( $profile_id, $chosen, 'pks_member_group', false );
+    } elseif ( ! has_term( $valid_slugs, 'pks_member_group', $profile_id ) ) {
         wp_set_object_terms( $profile_id, array( 'member' ), 'pks_member_group', false );
     }
 
     $name_bn      = get_post_meta( $profile_id, '_pks_member_name_bn', true );
     $dob          = get_post_meta( $profile_id, '_pks_member_dob', true );
     $present_addr = get_post_meta( $profile_id, '_pks_member_present_addr', true ) ?: get_post_meta( $profile_id, '_pks_member_district', true );
-    $district     = get_post_meta( $profile_id, '_pks_member_district', true );
+    $district     = trim( sanitize_text_field( (string) $override_dist ) ) ?: get_post_meta( $profile_id, '_pks_member_district', true );
+    $upazila      = trim( sanitize_text_field( (string) $override_upz ) ) ?: get_post_meta( $profile_id, '_pks_member_upazila', true );
+    if ( '' !== $upazila && function_exists( 'pks_resolve_upazila_entry' ) ) {
+        $resolved_u = pks_resolve_upazila_entry( $upazila, $district );
+        $upazila    = $resolved_u['bn'];
+        if ( '' === $district && '' !== $resolved_u['dist'] ) {
+            $district = $resolved_u['dist'];
+        }
+        update_post_meta( $profile_id, '_pks_member_upazila', $upazila );
+    } elseif ( '' !== $override_upz ) {
+        update_post_meta( $profile_id, '_pks_member_upazila', $upazila );
+    }
     if ( '' === $district && function_exists( 'pks_extract_district' ) ) {
         $district = pks_extract_district( '', $present_addr );
-        if ( $district ) {
-            update_post_meta( $profile_id, '_pks_member_district', $district );
-        }
     }
-    if ( $district && ! get_post_meta( $profile_id, '_pks_member_division', true ) && function_exists( 'pks_district_to_division' ) ) {
+    if ( '' !== $district ) {
+        update_post_meta( $profile_id, '_pks_member_district', $district );
+    }
+    if ( $district && function_exists( 'pks_district_to_division' ) ) {
         update_post_meta( $profile_id, '_pks_member_division', pks_district_to_division( $district, $present_addr ) );
     }
     $service_type = get_post_meta( $profile_id, '_pks_member_service_type', true );
@@ -270,9 +291,12 @@ function pks_render_admin_requests_page() {
         $post = get_post( $profile_id );
         if ( $post && 'pks_profile' === $post->post_type ) {
             if ( 'approve' === $_POST['pks_action'] ) {
-                $custom_no = ! empty( $_POST['member_no'] ) ? wp_unslash( $_POST['member_no'] ) : '';
-                $member_no = pks_publish_approved_member( $profile_id, $custom_no );
-                $notice    = 'অনুমোদিত ও প্রকাশিত: "' . esc_html( $post->post_title ) . '" (সদস্যপদ নম্বর: <strong>' . esc_html( $member_no ) . '</strong>)';
+                $custom_no   = ! empty( $_POST['member_no'] ) ? wp_unslash( $_POST['member_no'] ) : '';
+                $group_slugs = ! empty( $_POST['pks_group_slugs'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['pks_group_slugs'] ) ) : array();
+                $ov_dist     = isset( $_POST['pks_req_district'] ) ? sanitize_text_field( wp_unslash( $_POST['pks_req_district'] ) ) : '';
+                $ov_upz      = isset( $_POST['pks_req_upazila'] ) ? sanitize_text_field( wp_unslash( $_POST['pks_req_upazila'] ) ) : '';
+                $member_no   = pks_publish_approved_member( $profile_id, $custom_no, $group_slugs, $ov_dist, $ov_upz );
+                $notice      = 'অনুমোদিত ও প্রকাশিত: "' . esc_html( $post->post_title ) . '" (সদস্যপদ নম্বর: <strong>' . esc_html( $member_no ) . '</strong>)';
             } elseif ( 'trash' === $_POST['pks_action'] ) {
                 wp_trash_post( $profile_id );
                 $notice = 'আবেদনটি বাতিল/ট্র্যাশে পাঠানো হয়েছে: "' . esc_html( $post->post_title ) . '"';
@@ -320,11 +344,13 @@ function pks_render_admin_requests_page() {
                         <th>ব্যক্তিগত যাচাই (NID, মোবাইল, ঠিকানা)</th>
                         <th>চাকরি ও PPO/উত্তরাধিকারী</th>
                         <th>ফি ও পেমেন্ট তথ্য</th>
-                        <th style="width:240px">পদক্ষেপ</th>
+                        <th style="width:320px">অবস্থান ও অনুমোদন</th>
                     </tr>
                 </thead>
                 <tbody>
-                <?php foreach ( $pending as $item ) :
+                <?php
+                $req_catalog = function_exists( 'pks_member_group_catalog' ) ? pks_member_group_catalog() : array();
+                foreach ( $pending as $item ) :
                     $pid     = $item->ID;
                     $name_bn = get_post_meta( $pid, '_pks_member_name_bn', true );
                     $ref     = get_post_meta( $pid, '_pks_member_ref', true );
@@ -333,6 +359,12 @@ function pks_render_admin_requests_page() {
                     $mobile  = get_post_meta( $pid, '_pks_member_mobile', true );
                     $email   = get_post_meta( $pid, '_pks_member_email', true );
                     $paddr   = get_post_meta( $pid, '_pks_member_present_addr', true );
+                    $dist_v  = get_post_meta( $pid, '_pks_member_district', true );
+                    $upz_v   = get_post_meta( $pid, '_pks_member_upazila', true );
+                    $cur_grps = wp_get_object_terms( $pid, 'pks_member_group', array( 'fields' => 'slugs' ) );
+                    if ( is_wp_error( $cur_grps ) || empty( $cur_grps ) ) {
+                        $cur_grps = array( 'member' );
+                    }
                     $srv     = get_post_meta( $pid, '_pks_member_service_type', true );
                     $emp     = get_post_meta( $pid, '_pks_member_employer', true );
                     $desig   = get_post_meta( $pid, '_pks_member_desig', true );
@@ -355,7 +387,24 @@ function pks_render_admin_requests_page() {
                                 <?php wp_nonce_field( 'pks_review_' . $pid ); ?>
                                 <input type="hidden" name="profile_id" value="<?php echo (int) $pid; ?>">
                                 <input type="hidden" name="pks_action" value="approve">
-                                <input type="text" name="member_no" placeholder="খালি রাখলে অটো নম্বর" style="width:150px;margin-bottom:4px;">
+                                <div style="display:flex;gap:4px;margin-bottom:5px;">
+                                    <input type="text" name="pks_req_district" value="<?php echo esc_attr( $dist_v ); ?>" placeholder="জেলা" style="width:48%;font-size:12px;">
+                                    <input type="text" name="pks_req_upazila" value="<?php echo esc_attr( $upz_v ); ?>" placeholder="উপজেলা" style="width:48%;font-size:12px;">
+                                </div>
+                                <?php if ( ! empty( $req_catalog ) ) : ?>
+                                    <details style="margin-bottom:6px;background:#f8fbf9;border:1px solid #d5e5dc;border-radius:4px;padding:4px 6px;">
+                                        <summary style="cursor:pointer;font-size:12px;font-weight:600;color:#0e5e40;">কমিটি ও মেনু অবস্থান নির্বাচন (সাধারণ সদস্য + ...)</summary>
+                                        <div style="display:grid;grid-template-columns:1fr;gap:2px;margin-top:5px;font-size:11.5px;">
+                                            <?php foreach ( $req_catalog as $rslug => $rinfo ) : ?>
+                                                <label style="display:flex;align-items:center;gap:4px;">
+                                                    <input type="checkbox" name="pks_group_slugs[]" value="<?php echo esc_attr( $rslug ); ?>" <?php checked( in_array( $rslug, $cur_grps, true ) ); ?>>
+                                                    <span><?php echo esc_html( $rinfo['label'] ); ?></span>
+                                                </label>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </details>
+                                <?php endif; ?>
+                                <input type="text" name="member_no" placeholder="খালি রাখলে অটো নম্বর" style="width:155px;margin-bottom:4px;">
                                 <?php submit_button( 'Approve & Auto-ID', 'primary small', 'submit', false ); ?>
                             </form>
                             <form method="post" style="display:inline-block;">
@@ -418,7 +467,37 @@ function pks_handle_membership_submission() {
     $email         = $g( 'email', true ) ?: $email_top;
     $present_addr  = $g( 'present_address', false, true );
     $perm_addr     = $g( 'permanent_address', false, true );
-    $district      = $g( 'district' ) ?: 'ঢাকা';
+    $raw_district  = trim( (string) $g( 'district' ) );
+    $raw_upazila   = trim( (string) $g( 'upazila' ) );
+    $addr_combined = trim( $present_addr . ' ' . $perm_addr );
+    $upazila       = $raw_upazila;
+    $district      = $raw_district;
+    if ( '' === $district && function_exists( 'pks_extract_district' ) ) {
+        $district = pks_extract_district( '', $addr_combined );
+    }
+    if ( '' === $upazila && '' !== $addr_combined && function_exists( 'pks_all_upazilas_list' ) ) {
+        foreach ( pks_all_upazilas_list() as $ucand ) {
+            $u_bn   = trim( (string) ( $ucand['bn'] ?? '' ) );
+            $u_dist = trim( (string) ( $ucand['dist'] ?? '' ) );
+            if ( '' !== $u_bn && false !== mb_stripos( $addr_combined, $u_bn ) ) {
+                if ( '' === $district || '' === $u_dist || $district === $u_dist ) {
+                    $upazila = $u_bn;
+                    if ( '' === $district && '' !== $u_dist ) {
+                        $district = $u_dist;
+                    }
+                    break;
+                }
+            }
+        }
+    } elseif ( '' !== $upazila && function_exists( 'pks_resolve_upazila_entry' ) ) {
+        $res_u    = pks_resolve_upazila_entry( $upazila, $district );
+        $upazila  = $res_u['bn'];
+        $district = $district ?: $res_u['dist'];
+    }
+    if ( '' === $district ) {
+        $district = 'ঢাকা';
+    }
+    $division = function_exists( 'pks_district_to_division' ) ? pks_district_to_division( $district, $present_addr ) : '';
     $service_type  = $g( 'service_type' );
     $employer      = $g( 'employer' );
     $desig         = $g( 'designation' );
@@ -472,6 +551,8 @@ function pks_handle_membership_submission() {
             '_pks_member_present_addr' => $present_addr,
             '_pks_member_perm_addr'    => $perm_addr,
             '_pks_member_district'     => $district,
+            '_pks_member_upazila'      => $upazila,
+            '_pks_member_division'     => $division,
             '_pks_member_service_type' => $service_type,
             '_pks_member_employer'     => $employer,
             '_pks_member_desig'        => $desig,
@@ -567,6 +648,8 @@ function pks_render_membership() {
         <noscript><p>ফর্মটি পূরণ করতে দয়া করে ব্রাউজারে JavaScript চালু করুন।</p></noscript>
 
         <form data-flow hidden enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="district" value="<?php echo esc_attr( isset( $_GET['district'] ) ? sanitize_text_field( wp_unslash( $_GET['district'] ) ) : '' ); ?>">
+            <input type="hidden" name="upazila" value="<?php echo esc_attr( isset( $_GET['upazila'] ) ? sanitize_text_field( wp_unslash( $_GET['upazila'] ) ) : '' ); ?>">
             <ol class="pks-steps pks-steps-4" aria-label="আবেদনের ৪টি ধাপ">
                 <?php foreach ( array( 'step1', 'step2', 'step3', 'step4' ) as $idx => $skey ) : ?>
                     <li data-step-indicator <?php echo 0 === $idx ? 'aria-current="step"' : ''; ?>>

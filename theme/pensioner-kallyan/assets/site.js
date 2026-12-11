@@ -2310,8 +2310,9 @@
 
         const restUrl = hub.dataset.restUrl || '/wp-json/pks/v1/district-members';
         const hubMode = hub.dataset.hubMode || 'branches';
+        const showDivisions = hub.dataset.showDivisions !== '0' && !hub.classList.contains('pks-dhub-no-divisions');
         const tierBtns = Array.from(hub.querySelectorAll('[data-hub-tier]'));
-        let activeDiv = hub.dataset.defaultDivision || 'ঢাকা';
+        let activeDiv = showDivisions ? (hub.dataset.defaultDivision || 'ঢাকা') : 'all';
         let activeDist = hub.dataset.defaultDistrict || (tiles[0] && tiles[0].dataset.hubDist) || 'ঢাকা';
         let activeTier = hub.dataset.defaultTier || 'all';
         let currentMemPage = 1;
@@ -2421,9 +2422,13 @@
                 memTitle.textContent = `${distName} জেলার নিবন্ধিত সদস্যবৃন্দ (${toBnDigits(total)} জন)`;
             }
             if (spotSub) {
-                const matchedTile = tiles.find((t) => t.dataset.hubDist === distName);
-                const divNm = (matchedTile && matchedTile.dataset.div) || (activeDiv === 'all' ? 'ঢাকা' : activeDiv);
-                spotSub.textContent = `${divNm} বিভাগ · নিবন্ধিত সদস্য: ${toBnDigits(total)} জন`;
+                if (showDivisions) {
+                    const matchedTile = tiles.find((t) => t.dataset.hubDist === distName);
+                    const divNm = (matchedTile && matchedTile.dataset.div) || (activeDiv === 'all' ? 'ঢাকা' : activeDiv);
+                    spotSub.textContent = `${divNm} বিভাগ · নিবন্ধিত সদস্য: ${toBnDigits(total)} জন`;
+                } else {
+                    spotSub.textContent = `নিবন্ধিত সদস্য: ${toBnDigits(total)} জন`;
+                }
             }
             if (memNote) {
                 memNote.textContent = currentMemQuery
@@ -2622,7 +2627,11 @@
                 cp.hidden = cp.dataset.hubCoordPanel !== distName;
             });
             if (spotTitle) spotTitle.textContent = hubMode === 'members' ? `${distName} জেলার সদস্য তালিকা` : `${distName} জেলা`;
-            if (spotSub) spotSub.textContent = `${matchedDiv} বিভাগ · নিবন্ধিত সদস্য: ${memCount} জন`;
+            if (spotSub) {
+                spotSub.textContent = showDivisions
+                    ? `${matchedDiv} বিভাগ · নিবন্ধিত সদস্য: ${memCount} জন`
+                    : `নিবন্ধিত সদস্য: ${memCount} জন`;
+            }
             if (spotMembersLink) {
                 spotMembersLink.href = (hubMode === 'members' ? '/branches/?district=' : '/general-members/?district=') + encodeURIComponent(distName);
             }
@@ -2635,10 +2644,8 @@
                 loadDistrictMembers(distName, 1, '');
             }
             if (scrollIntoView && spotEl) {
-                const sr = spotEl.getBoundingClientRect();
-                if (sr.top > window.innerHeight - 60 || sr.bottom < 0) {
-                    spotEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
+                const top = spotEl.getBoundingClientRect().top + window.scrollY - 108;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
             }
         }
 
@@ -2659,8 +2666,8 @@
                 const dDiv = tile.dataset.div || '';
                 const dEn = tile.dataset.en || '';
                 const match = q
-                    ? (dName + ' ' + dDiv + ' ' + dEn).toLowerCase().includes(q)
-                    : (activeDiv === 'all' || dDiv === activeDiv);
+                    ? (dName + (showDivisions ? ' ' + dDiv : '') + ' ' + dEn).toLowerCase().includes(q)
+                    : (!showDivisions || activeDiv === 'all' || dDiv === activeDiv);
                 tile.hidden = !match;
                 if (match) {
                     shownCount += 1;
@@ -2672,6 +2679,8 @@
             if (statusEl) {
                 if (q) {
                     statusEl.textContent = `“${searchEl.value.trim()}” অনুযায়ী ${toBnDigits(shownCount)}টি জেলা পাওয়া গেছে`;
+                } else if (!showDivisions) {
+                    statusEl.textContent = `সারা দেশের পূর্ণাঙ্গ ${toBnDigits(shownCount)}টি জেলা দেখানো হচ্ছে`;
                 } else if (activeDiv === 'all') {
                     statusEl.textContent = `সব বিভাগের পূর্ণাঙ্গ ${toBnDigits(shownCount)}টি জেলা দেখানো হচ্ছে`;
                 } else {
@@ -2722,11 +2731,11 @@
             if (urlDist) {
                 const targetTile = tiles.find((t) => t.dataset.hubDist === urlDist);
                 if (targetTile) {
-                    activeDiv = targetTile.dataset.div || activeDiv;
+                    if (showDivisions) activeDiv = targetTile.dataset.div || activeDiv;
                     activeDist = targetTile.dataset.hubDist;
                     hasUrlOverride = true;
                 }
-            } else if (urlDiv && tabs.some((t) => t.dataset.hubDiv === urlDiv)) {
+            } else if (showDivisions && urlDiv && tabs.some((t) => t.dataset.hubDiv === urlDiv)) {
                 activeDiv = urlDiv;
                 hasUrlOverride = true;
             }
@@ -2734,6 +2743,694 @@
 
         renderHub();
         selectDistrict(activeDist, false, !hasUrlOverride);
+    });
+
+    /* Scrollable 495-Upazila Hub (/upazila-committees/) */
+    document.querySelectorAll('[data-pks-upazila-hub]').forEach((uhub) => {
+        const scrollBox = uhub.querySelector('.pks-uhub-scrollbox');
+        const tiles = Array.from(uhub.querySelectorAll('[data-hub-upz-id]'));
+        const searchEl = uhub.querySelector('[data-uhub-search]');
+        const clearBtn = uhub.querySelector('[data-uhub-clear]');
+        const statusEl = uhub.querySelector('[data-uhub-status]');
+        const emptyEl = uhub.querySelector('[data-uhub-empty]');
+        const spotEl = uhub.querySelector('[data-uhub-spotlight]');
+        const spotTitle = uhub.querySelector('[data-uhub-spot-title]');
+        const spotSub = uhub.querySelector('[data-uhub-spot-sub]');
+        const memTitle = uhub.querySelector('[data-uhub-mem-title]');
+        const memGrid = uhub.querySelector('[data-uhub-mem-grid]');
+        const memEmpty = uhub.querySelector('[data-uhub-mem-empty]');
+        const noteTitle = uhub.querySelector('[data-uhub-note-title]');
+        const applyLink = uhub.querySelector('[data-uhub-apply-link]');
+        const jsonEl = uhub.querySelector('[data-uhub-members-json]');
+        let membersByUpz = {};
+        try {
+            if (jsonEl) membersByUpz = JSON.parse(jsonEl.textContent || '{}') || {};
+        } catch (err) {}
+        let activeUpzId = uhub.dataset.defaultUpazilaId || (tiles[0] && tiles[0].dataset.hubUpzId) || '';
+
+        const normText = (s) => (s || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+
+        function buildUpzMemberCard(mem) {
+            const art = document.createElement('article');
+            art.className = `pks-card-general ${mem.is_life ? 'is-life' : 'is-general'}`;
+
+            const media = document.createElement('div');
+            media.className = 'pks-g-media';
+            const photoLink = document.createElement('a');
+            photoLink.className = 'pks-g-photo';
+            photoLink.href = mem.link || '#';
+            photoLink.setAttribute('aria-label', mem.name_bn || '');
+            if (mem.avatar_url) {
+                const img = document.createElement('img');
+                img.className = 'pks-roster-avatar-img';
+                img.src = mem.avatar_url;
+                img.alt = mem.name_bn || '';
+                img.decoding = 'async';
+                photoLink.appendChild(img);
+            } else {
+                const init = document.createElement('span');
+                init.className = 'pks-roster-initials';
+                init.textContent = (mem.name_bn || 'স').slice(0, 1);
+                photoLink.appendChild(init);
+            }
+            const ribbon = document.createElement('span');
+            ribbon.className = `pks-g-ribbon${mem.is_life ? ' is-life' : ''}`;
+            ribbon.textContent = mem.tier || 'সদস্য';
+            media.append(photoLink, ribbon);
+
+            const body = document.createElement('div');
+            body.className = 'pks-g-body';
+            const h4 = document.createElement('h4');
+            h4.className = 'pks-g-name';
+            const nameLink = document.createElement('a');
+            nameLink.className = 'pks-member-row-link';
+            nameLink.href = mem.link || '#';
+            nameLink.textContent = mem.name_bn || '';
+            h4.appendChild(nameLink);
+            body.appendChild(h4);
+
+            if (mem.name_en) {
+                const en = document.createElement('div');
+                en.className = 'pks-g-en';
+                en.textContent = mem.name_en;
+                body.appendChild(en);
+            }
+
+            const bio = document.createElement('p');
+            bio.className = 'pks-g-bio';
+            bio.textContent = (mem.employer || '') + (mem.present_addr ? ' · ' + mem.present_addr : '');
+            body.appendChild(bio);
+
+            const ul = document.createElement('ul');
+            ul.className = 'pks-g-meta';
+            const li1 = document.createElement('li');
+            const s1 = document.createElement('span');
+            s1.textContent = `সদস্য নং: ${mem.mno || ''}`;
+            li1.appendChild(s1);
+            ul.appendChild(li1);
+            body.appendChild(ul);
+            art.append(media, body);
+            return art;
+        }
+
+        function selectUpazila(upzId, scrollSpotIntoView) {
+            const tile = tiles.find((t) => t.dataset.hubUpzId === upzId) || tiles[0];
+            if (!tile) return;
+            activeUpzId = tile.dataset.hubUpzId;
+            const upzBn = tile.dataset.upzBn || '';
+            const memList = Array.isArray(membersByUpz[activeUpzId]) ? membersByUpz[activeUpzId] : [];
+            const cnt = Number(tile.dataset.upzMcount || memList.length || 0);
+
+            tiles.forEach((t) => {
+                const isSel = t.dataset.hubUpzId === activeUpzId;
+                t.classList.toggle('is-selected', isSel);
+                t.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+            });
+
+            if (spotTitle) spotTitle.textContent = `${upzBn} উপজেলা কমিটি`;
+            if (spotSub) spotSub.textContent = `নিবন্ধিত সদস্য: ${toBnDigits(cnt)} জন · উপজেলা পর্যায়ের সমন্বয় ও সদস্য সহায়তা পোর্টাল`;
+            if (memTitle) memTitle.textContent = `${upzBn} উপজেলার নিবন্ধিত সদস্যবৃন্দ (${toBnDigits(cnt)} জন)`;
+            if (applyLink) applyLink.href = `/membership/?upazila=${encodeURIComponent(upzBn)}`;
+
+            if (memGrid) {
+                memGrid.innerHTML = '';
+                memList.forEach((m) => memGrid.appendChild(buildUpzMemberCard(m)));
+                memGrid.hidden = memList.length === 0;
+            }
+            if (memEmpty) memEmpty.hidden = memList.length > 0;
+            if (noteTitle) {
+                noteTitle.textContent = `${upzBn} উপজেলায় এখনো কোনো নিবন্ধিত সদস্য নেই (০ জন)`;
+            }
+
+            if (scrollSpotIntoView && spotEl) {
+                const top = spotEl.getBoundingClientRect().top + window.scrollY - 108;
+                window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+            }
+        }
+
+        function filterUpazilas() {
+            const rawQ = searchEl ? searchEl.value.trim() : '';
+            const q = normText(rawQ).replace(/\s*উপজেলা\s*/g, '').trim();
+            if (clearBtn) clearBtn.hidden = !rawQ;
+
+            let shown = 0;
+            tiles.forEach((tile) => {
+                const bn = normText(tile.dataset.upzBn);
+                const en = normText(tile.dataset.upzEn);
+                const match = !q || bn.includes(q) || en.includes(q);
+                tile.hidden = !match;
+                if (match) shown += 1;
+            });
+
+            if (emptyEl) emptyEl.hidden = shown > 0;
+            if (statusEl) {
+                statusEl.textContent = rawQ
+                    ? `“${rawQ}” অনুযায়ী ${toBnDigits(shown)}টি উপজেলা পাওয়া গেছে`
+                    : `সারা দেশের মোট ${toBnDigits(shown)}টি উপজেলা দেখানো হচ্ছে`;
+            }
+            if (scrollBox && q) scrollBox.scrollTop = 0;
+        }
+
+        tiles.forEach((tile) => {
+            tile.addEventListener('click', () => {
+                selectUpazila(tile.dataset.hubUpzId, true);
+            });
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', () => filterUpazilas());
+        }
+        if (clearBtn && searchEl) {
+            clearBtn.addEventListener('click', () => {
+                searchEl.value = '';
+                filterUpazilas();
+                if (scrollBox) scrollBox.scrollTop = 0;
+            });
+        }
+
+        filterUpazilas();
+        if (activeUpzId) selectUpazila(activeUpzId, false);
+    });
+
+    /* Interactive 3D-Style 64-District Bangladesh Member Map ([pks_member_map]) */
+    document.querySelectorAll('[data-pks-member-map]').forEach((mmap) => {
+        const restUrl = mmap.dataset.restUrl || '/wp-json/pks/v1/district-members';
+        const countsUrl = mmap.dataset.countsUrl || '/wp-json/pks/v1/member-map-counts';
+        const countsEl = mmap.querySelector('[data-mmap-counts]');
+        const stage = mmap.querySelector('[data-mmap-stage]');
+        const viewportEl = mmap.querySelector('[data-mmap-viewport]');
+        const svgEl = mmap.querySelector('[data-mmap-svg]');
+        const tiltG = mmap.querySelector('[data-mmap-tilt]');
+        const zoomLbl = mmap.querySelector('[data-mmap-zoom-lbl]');
+        const paths = Array.from(mmap.querySelectorAll('[data-mmap-dist]'));
+        const pins = Array.from(mmap.querySelectorAll('[data-mmap-pin]'));
+        const searchEl = mmap.querySelector('[data-mmap-search]');
+        const tierBtns = Array.from(mmap.querySelectorAll('[data-mmap-tier]'));
+        const kpiMembers = mmap.querySelector('[data-mmap-kpi-members]');
+        const kpiActive = mmap.querySelector('[data-mmap-kpi-active]');
+        const toggle3dBtn = mmap.querySelector('[data-mmap-toggle-3d]');
+        const togglePinsBtn = mmap.querySelector('[data-mmap-toggle-pins]');
+        const zoomBtns = Array.from(mmap.querySelectorAll('[data-mmap-zoom]'));
+        const tooltip = mmap.querySelector('[data-mmap-tooltip]');
+        const drawerTitle = mmap.querySelector('[data-mmap-drawer-title]');
+        const drawerCount = mmap.querySelector('[data-mmap-drawer-count]');
+        const drawerStatus = mmap.querySelector('[data-mmap-drawer-status]');
+        const drawerList = mmap.querySelector('[data-mmap-drawer-list]');
+        const drawerEmpty = mmap.querySelector('[data-mmap-drawer-empty]');
+        const emptyMsg = mmap.querySelector('[data-mmap-empty-msg]');
+        const drawerSearch = mmap.querySelector('[data-mmap-member-search]');
+        const applyLink = mmap.querySelector('[data-mmap-apply-link]');
+
+        const toBnDigits = (val) => String(val).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+        const geoW = Number((svgEl && svgEl.dataset.geoW) || 1120);
+        const geoH = Number((svgEl && svgEl.dataset.geoH) || 1480);
+        const halfW = geoW * 0.5;
+        const halfH = geoH * 0.5;
+
+        let payload = { counts: { all: {}, general: {}, life: {} }, totals: { all: { members: 0, active: 0 } } };
+        try {
+            if (countsEl) payload = JSON.parse(countsEl.textContent || '{}') || payload;
+        } catch (err) {}
+
+        let activeTier = 'all';
+        let activeDist = mmap.dataset.defaultDistrict || 'ঢাকা';
+        let currentQuery = '';
+        let abortCtrl = null;
+        let searchTimer = null;
+        const cache = new Map();
+
+        let is3D = true;
+        let showAllPins = true;
+        let zoom = 1;
+        let scaleY = 0.86;
+        let skewDeg = -4;
+        let centerX = halfW;
+        let centerY = halfH;
+        let dragging = false;
+        let dragStart = { x: 0, y: 0, cx: halfW, cy: halfH, sk: -4, sy: 0.86 };
+
+        function projectPoint(rawX, rawY) {
+            if (!is3D) return [rawX, rawY];
+            const dx = rawX - halfW;
+            const dy = rawY - halfH;
+            const tanSk = Math.tan((skewDeg * Math.PI) / 180);
+            return [halfW + dx + dy * tanSk, halfH + dy * scaleY];
+        }
+
+        function getViewBoxSize() {
+            const rect = (viewportEl || stage).getBoundingClientRect();
+            const vpW = Math.max(240, rect.width || 700);
+            const vpH = Math.max(240, rect.height || 620);
+            const vpAR = vpW / vpH;
+            const vh = (geoH * 1.15) / zoom;
+            const vw = vh * vpAR;
+            return { vw, vh, vpW, vpH };
+        }
+
+        function applyTransform() {
+            const { vw, vh } = getViewBoxSize();
+            const minCx = zoom <= 1.02 ? halfW - vw * 0.22 : vw * 0.12;
+            const maxCx = zoom <= 1.02 ? halfW + vw * 0.22 : geoW - vw * 0.12;
+            const minCy = zoom <= 1.02 ? halfH - vh * 0.18 : vh * 0.12;
+            const maxCy = zoom <= 1.02 ? halfH + vh * 0.18 : geoH - vh * 0.12;
+            centerX = Math.max(Math.min(minCx, maxCx), Math.min(Math.max(minCx, maxCx), centerX));
+            centerY = Math.max(Math.min(minCy, maxCy), Math.min(Math.max(minCy, maxCy), centerY));
+            const vx = centerX - vw * 0.5;
+            const vy = centerY - vh * 0.5;
+
+            if (stage) {
+                stage.style.touchAction = zoom > 1.05 ? 'none' : 'pan-y';
+            }
+
+            if (tiltG) {
+                tiltG.setAttribute(
+                    'transform',
+                    is3D
+                        ? `translate(${halfW}, ${halfH}) scale(1, ${scaleY.toFixed(3)}) skewX(${skewDeg.toFixed(2)}) translate(${-halfW}, ${-halfH})`
+                        : ''
+                );
+            }
+            if (svgEl) {
+                svgEl.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`);
+            }
+            if (zoomLbl) {
+                zoomLbl.textContent = `${toBnDigits(zoom.toFixed(1))}×`;
+            }
+            pins.forEach((pin) => {
+                const rawX = Number(pin.dataset.cx || 0);
+                const rawY = Number(pin.dataset.cy || 0);
+                const [tx, ty] = projectPoint(rawX, rawY);
+                const leftPct = ((tx - vx) / vw) * 100;
+                const topPct = ((ty - vy) / vh) * 100;
+                pin.style.left = `${leftPct.toFixed(3)}%`;
+                pin.style.top = `${topPct.toFixed(3)}%`;
+                pin.dataset.outOfView = (leftPct < -4 || leftPct > 104 || topPct < -4 || topPct > 104) ? '1' : '0';
+            });
+        }
+
+        function updateMapHeatmap() {
+            const cMap = (payload.counts && payload.counts[activeTier]) || {};
+            const totInfo = (payload.totals && payload.totals[activeTier]) || { members: 0, active: 0 };
+
+            if (kpiMembers) kpiMembers.textContent = `${toBnDigits(totInfo.members || 0)} জন`;
+            if (kpiActive) kpiActive.textContent = `${toBnDigits(totInfo.active || 0)} / ৬৪`;
+
+            paths.forEach((p) => {
+                const dn = p.dataset.mmapDist || '';
+                const cnt = Number(cMap[dn] || 0);
+                const dens = cnt >= 15 ? '3' : (cnt >= 4 ? '2' : (cnt >= 1 ? '1' : '0'));
+                p.dataset.density = dens;
+                p.setAttribute('aria-label', `${dn} জেলা: ${toBnDigits(cnt)} জন সদস্য`);
+                p.classList.toggle('is-selected', dn === activeDist);
+            });
+
+            pins.forEach((pin) => {
+                const dn = pin.dataset.mmapPin || '';
+                const cnt = Number(cMap[dn] || 0);
+                const cntEl = pin.querySelector('.pks-mmap-pin-cnt');
+                if (cntEl) cntEl.textContent = toBnDigits(cnt);
+                pin.classList.toggle('is-active-dist', cnt > 0);
+                pin.classList.toggle('is-zero-dist', cnt === 0);
+                pin.classList.toggle('is-hotspot', cnt >= 15);
+                pin.classList.toggle('is-selected', dn === activeDist);
+                pin.hidden = !showAllPins && cnt === 0 && dn !== activeDist;
+                pin.title = `${dn} জেলা · ${toBnDigits(cnt)} জন`;
+            });
+        }
+
+        const staticUrl = '/wp-json/pks/v1/district-members-static.json';
+        let staticOnly = document.documentElement.dataset.pksStatic === '1' || /\.pages\.dev$/i.test(window.location.hostname);
+        let staticPromise = null;
+
+        function loadStaticJson() {
+            if (!staticPromise) {
+                staticPromise = fetch(staticUrl, { headers: { Accept: 'application/json' } }).then((r) => {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                });
+            }
+            return staticPromise;
+        }
+
+        async function queryStatic(distName, q, tier) {
+            const data = await loadStaticJson();
+            const raw = (data && data.districts && data.districts[distName]) || [];
+            const qLow = (q || '').trim().toLowerCase();
+            const filtered = raw.filter((m) => {
+                if (tier === 'life' && !m.is_life) return false;
+                if (tier === 'general' && m.is_life) return false;
+                if (!qLow) return true;
+                return [m.mno, m.name_bn, m.name_en, m.employer, m.present_addr].filter(Boolean).join(' ').toLowerCase().includes(qLow);
+            });
+            return { district: distName, total: filtered.length, members: filtered.slice(0, 60) };
+        }
+
+        function buildDrawerCard(mem) {
+            const a = document.createElement('a');
+            a.className = 'pks-mmap-mcard';
+            a.href = mem.link || '#';
+
+            const ava = document.createElement('span');
+            ava.className = 'pks-mmap-mava';
+            if (mem.avatar_url) {
+                const img = document.createElement('img');
+                img.src = mem.avatar_url;
+                img.alt = mem.name_bn || '';
+                img.decoding = 'async';
+                ava.appendChild(img);
+            } else {
+                const init = document.createElement('span');
+                init.textContent = (mem.name_bn || 'স').slice(0, 1);
+                ava.appendChild(init);
+            }
+
+            const info = document.createElement('span');
+            info.className = 'pks-mmap-minfo';
+            const st = document.createElement('strong');
+            st.textContent = mem.name_bn || '';
+            info.appendChild(st);
+
+            if (mem.name_en) {
+                const sm = document.createElement('small');
+                sm.textContent = mem.name_en;
+                info.appendChild(sm);
+            }
+
+            const em = document.createElement('em');
+            em.textContent = (mem.employer || '') + (mem.present_addr ? ' · ' + mem.present_addr : '');
+            info.appendChild(em);
+
+            const meta = document.createElement('span');
+            meta.className = 'pks-mmap-mmeta';
+            const tierSpan = document.createElement('span');
+            tierSpan.className = `pks-mmap-mtier${mem.is_life ? ' is-life' : ''}`;
+            tierSpan.textContent = mem.tier || 'সাধারণ সদস্য';
+            const mnoSpan = document.createElement('span');
+            mnoSpan.className = 'pks-mmap-mno';
+            mnoSpan.textContent = mem.mno || '';
+            meta.append(tierSpan, mnoSpan);
+            info.appendChild(meta);
+
+            const arr = document.createElement('span');
+            arr.className = 'pks-mmap-marrow';
+            arr.setAttribute('aria-hidden', 'true');
+            arr.textContent = '›';
+
+            a.append(ava, info, arr);
+            return a;
+        }
+
+        function renderDrawer(data, distName) {
+            const list = Array.isArray(data.members) ? data.members : [];
+            const total = Number(data.total || 0);
+            if (drawerTitle) drawerTitle.textContent = `${distName} জেলা`;
+            if (drawerCount) drawerCount.textContent = `${toBnDigits(total)} জন নিবন্ধিত সদস্য`;
+            if (drawerStatus) {
+                drawerStatus.textContent = currentQuery
+                    ? `“${currentQuery}” অনুযায়ী ${toBnDigits(total)} জন পাওয়া গেছে`
+                    : `${distName} জেলার অনুমোদিত সদস্য তালিকা (${toBnDigits(total)} জন)`;
+            }
+            if (applyLink) applyLink.href = `/membership/?district=${encodeURIComponent(distName)}`;
+            if (drawerList) {
+                drawerList.innerHTML = '';
+                list.forEach((m) => drawerList.appendChild(buildDrawerCard(m)));
+                drawerList.hidden = list.length === 0;
+            }
+            if (drawerEmpty) {
+                drawerEmpty.hidden = list.length > 0;
+                if (emptyMsg) {
+                    emptyMsg.textContent = currentQuery
+                        ? `“${currentQuery}” অনুযায়ী ${distName} জেলায় কোনো সদস্য পাওয়া যায়নি`
+                        : `${distName} জেলায় কোনো সদস্য পাওয়া যায়নি (০ জন)`;
+                }
+            }
+        }
+
+        async function loadDrawerMembers(distName, q, tier) {
+            const key = `${distName}|${q}|${tier}`;
+            if (cache.has(key)) {
+                renderDrawer(cache.get(key), distName);
+                return;
+            }
+            if (drawerStatus) drawerStatus.textContent = `${distName} জেলার সদস্য তথ্য লোড হচ্ছে...`;
+            if (abortCtrl) abortCtrl.abort();
+            abortCtrl = new AbortController();
+
+            try {
+                if (staticOnly) {
+                    const res = await queryStatic(distName, q, tier);
+                    cache.set(key, res);
+                    if (activeDist === distName && currentQuery === q && activeTier === tier) renderDrawer(res, distName);
+                    return;
+                }
+                const sep = restUrl.includes('?') ? '&' : '?';
+                const url = `${restUrl}${sep}district=${encodeURIComponent(distName)}&page=1&per_page=60&q=${encodeURIComponent(q)}&tier=${encodeURIComponent(tier)}`;
+                const r = await fetch(url, { signal: abortCtrl.signal, headers: { Accept: 'application/json' } });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const ct = r.headers.get('content-type') || '';
+                if (!ct.includes('json')) throw new Error('Non-JSON');
+                const data = await r.json();
+                cache.set(key, data);
+                if (activeDist === distName && currentQuery === q && activeTier === tier) renderDrawer(data, distName);
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                staticOnly = true;
+                try {
+                    const res = await queryStatic(distName, q, tier);
+                    cache.set(key, res);
+                    if (activeDist === distName && currentQuery === q && activeTier === tier) renderDrawer(res, distName);
+                } catch (e2) {
+                    if (drawerStatus) drawerStatus.textContent = 'সদস্য তালিকা লোড করা যায়নি।';
+                }
+            }
+        }
+
+        function selectMapDistrict(distName, skipFetch, scrollDrawerOnMobile) {
+            if (!distName) return;
+            activeDist = distName;
+            currentQuery = '';
+            if (drawerSearch) drawerSearch.value = '';
+            const cMap = (payload.counts && payload.counts[activeTier]) || {};
+            const cnt = Number(cMap[distName] || 0);
+
+            if (drawerTitle) drawerTitle.textContent = `${distName} জেলা`;
+            if (drawerCount) drawerCount.textContent = `${toBnDigits(cnt)} জন নিবন্ধিত সদস্য`;
+            if (applyLink) applyLink.href = `/membership/?district=${encodeURIComponent(distName)}`;
+            updateMapHeatmap();
+            if (!skipFetch) loadDrawerMembers(distName, '', activeTier);
+            if (scrollDrawerOnMobile && window.innerWidth <= 980) {
+                const drawerEl = mmap.querySelector('[data-mmap-drawer]');
+                if (drawerEl) {
+                    const top = drawerEl.getBoundingClientRect().top + window.scrollY - 96;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                }
+            }
+        }
+
+        function showTooltip(e, distName) {
+            if (!tooltip || !stage) return;
+            const cMap = (payload.counts && payload.counts[activeTier]) || {};
+            const cnt = Number(cMap[distName] || 0);
+            tooltip.innerHTML = `<strong>${distName} জেলা</strong><span>${toBnDigits(cnt)} জন সদস্য · ক্লিক করে তালিকা দেখুন</span>`;
+            tooltip.hidden = false;
+            const rect = stage.getBoundingClientRect();
+            const x = Math.min(rect.width - 170, Math.max(12, e.clientX - rect.left + 12));
+            const y = Math.max(48, e.clientY - rect.top - 42);
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+        }
+
+        paths.forEach((p) => {
+            p.addEventListener('click', () => selectMapDistrict(p.dataset.mmapDist, false, true));
+            p.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectMapDistrict(p.dataset.mmapDist, false, true);
+                }
+            });
+            p.addEventListener('mousemove', (e) => showTooltip(e, p.dataset.mmapDist));
+            p.addEventListener('mouseleave', () => { if (tooltip) tooltip.hidden = true; });
+        });
+
+        pins.forEach((pin) => {
+            pin.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectMapDistrict(pin.dataset.mmapPin, false, true);
+            });
+            pin.addEventListener('mousemove', (e) => showTooltip(e, pin.dataset.mmapPin));
+            pin.addEventListener('mouseleave', () => { if (tooltip) tooltip.hidden = true; });
+        });
+
+        tierBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                activeTier = btn.dataset.mmapTier || 'all';
+                tierBtns.forEach((b) => {
+                    const on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                updateMapHeatmap();
+                loadDrawerMembers(activeDist, currentQuery, activeTier);
+            });
+        });
+
+        if (searchEl) {
+            searchEl.addEventListener('input', () => {
+                const q = searchEl.value.trim().toLowerCase();
+                if (!q) return;
+                const match = paths.find((p) => {
+                    const bn = (p.dataset.mmapDist || '').toLowerCase();
+                    const en = (p.dataset.mmapEn || '').toLowerCase();
+                    return bn.includes(q) || en.includes(q);
+                });
+                if (match) selectMapDistrict(match.dataset.mmapDist, false);
+            });
+        }
+
+        if (drawerSearch) {
+            drawerSearch.addEventListener('input', () => {
+                window.clearTimeout(searchTimer);
+                searchTimer = window.setTimeout(() => {
+                    currentQuery = drawerSearch.value.trim();
+                    loadDrawerMembers(activeDist, currentQuery, activeTier);
+                }, 180);
+            });
+        }
+
+        if (toggle3dBtn) {
+            toggle3dBtn.addEventListener('click', () => {
+                is3D = !is3D;
+                mmap.classList.toggle('is-3d', is3D);
+                toggle3dBtn.classList.toggle('is-active', is3D);
+                toggle3dBtn.setAttribute('aria-pressed', is3D ? 'true' : 'false');
+                applyTransform();
+            });
+        }
+
+        if (togglePinsBtn) {
+            togglePinsBtn.addEventListener('click', () => {
+                showAllPins = !showAllPins;
+                togglePinsBtn.classList.toggle('is-active', showAllPins);
+                togglePinsBtn.setAttribute('aria-pressed', showAllPins ? 'true' : 'false');
+                togglePinsBtn.textContent = showAllPins ? 'সকল ৬৪ সংখ্যা' : 'শুধু সক্রিয় জেলা';
+                updateMapHeatmap();
+            });
+        }
+
+        zoomBtns.forEach((zb) => {
+            zb.addEventListener('click', () => {
+                const act = zb.dataset.mmapZoom;
+                if (act === 'in') {
+                    zoom = Math.min(10.0, +(zoom * 1.4).toFixed(2));
+                } else if (act === 'out') {
+                    zoom = Math.max(0.85, +(zoom / 1.4).toFixed(2));
+                    if (zoom <= 1.02) {
+                        centerX = halfW;
+                        centerY = halfH;
+                    }
+                } else {
+                    zoom = 1;
+                    scaleY = 0.86;
+                    skewDeg = -4;
+                    centerX = halfW;
+                    centerY = halfH;
+                }
+                applyTransform();
+            });
+        });
+
+        if (stage) {
+            stage.addEventListener('wheel', (e) => {
+                if (!e.ctrlKey) return;
+                if (e.target.closest('.pks-mmap-drawer')) return;
+                e.preventDefault();
+                zoom = e.deltaY < 0
+                    ? Math.min(10.0, +(zoom * 1.2).toFixed(2))
+                    : Math.max(0.85, +(zoom / 1.2).toFixed(2));
+                if (zoom <= 1.02) {
+                    centerX = halfW;
+                    centerY = halfH;
+                }
+                applyTransform();
+            }, { passive: false });
+
+            stage.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button, a, input, [data-mmap-dist], [data-mmap-pin]')) return;
+                dragging = true;
+                dragStart = { x: e.clientX, y: e.clientY, cx: centerX, cy: centerY, sk: skewDeg, sy: scaleY };
+                stage.classList.add('is-dragging');
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                const dx = e.clientX - dragStart.x;
+                const dy = e.clientY - dragStart.y;
+                const { vw, vh, vpW, vpH } = getViewBoxSize();
+                centerX = dragStart.cx - dx * (vw / vpW);
+                centerY = dragStart.cy - dy * (vh / vpH);
+                applyTransform();
+            });
+            window.addEventListener('pointerup', () => {
+                if (dragging) {
+                    dragging = false;
+                    stage.classList.remove('is-dragging');
+                }
+            });
+            window.addEventListener('pointercancel', () => {
+                if (dragging) {
+                    dragging = false;
+                    stage.classList.remove('is-dragging');
+                }
+            });
+        }
+
+        function syncTierButtonCounts() {
+            const totals = (payload && payload.totals) || {};
+            tierBtns.forEach((btn) => {
+                const t = btn.dataset.mmapTier || 'all';
+                const cnt = totals[t] ? Number(totals[t].members || 0) : 0;
+                const prefix = t === 'general' ? 'সাধারণ' : (t === 'life' ? 'আজীবন' : 'সকল');
+                btn.textContent = `${prefix} (${toBnDigits(cnt)})`;
+            });
+        }
+
+        async function refreshLiveCounts() {
+            if (staticOnly || !countsUrl) return;
+            try {
+                const sep = countsUrl.includes('?') ? '&' : '?';
+                const r = await fetch(`${countsUrl}${sep}_=${Date.now()}`, {
+                    cache: 'no-store',
+                    headers: { Accept: 'application/json' },
+                });
+                if (!r.ok) return;
+                const ct = r.headers.get('content-type') || '';
+                if (!ct.includes('json')) return;
+                const fresh = await r.json();
+                if (!fresh || !fresh.counts || !fresh.totals) return;
+                if (JSON.stringify(fresh) !== JSON.stringify(payload)) {
+                    payload = fresh;
+                    cache.clear();
+                    syncTierButtonCounts();
+                    updateMapHeatmap();
+                    loadDrawerMembers(activeDist, currentQuery, activeTier);
+                }
+            } catch (err) {}
+        }
+
+        window.addEventListener('resize', applyTransform);
+        updateMapHeatmap();
+        syncTierButtonCounts();
+        applyTransform();
+        window.requestAnimationFrame(applyTransform);
+
+        if (!staticOnly) {
+            refreshLiveCounts();
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') refreshLiveCounts();
+            });
+            window.setInterval(() => {
+                if (document.visibilityState === 'visible') refreshLiveCounts();
+            }, 25000);
+        }
     });
 
     /* Single Member / Committee Profile Editorial Split Hero Enhancements */
@@ -3769,10 +4466,13 @@
             } else if (path.includes('/branches')) {
                 card1Num = '৬৪ জেলা';
                 card1Label = 'জেলা শাখা নেটওয়ার্ক';
+            } else if (path.includes('/upazila-committees')) {
+                card1Num = '৪৯৫ উপজেলা';
+                card1Label = 'উপজেলা কমিটি নেটওয়ার্ক';
             } else if (path.includes('city-corporation')) {
                 card1Label = 'সিটি কর্পোরেশন প্রতিনিধি';
             } else if (path.includes('/general-members')) {
-                card1Num = '৬৪ জেলা';
+                card1Num = 'সদস্য তালিকা';
                 card1Label = 'জেলাভিত্তিক সদস্য ডিরেক্টরি';
             }
 
@@ -3783,10 +4483,26 @@
                 doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
             };
 
+            const hideDivisions = container.classList.contains('pks-dhub-no-divisions');
+            const isUpazilaHub = container.classList.contains('pks-uhub') || path.includes('/upazila-committees');
+            const card2Stat = isUpazilaHub
+                ? { num: 'সারা দেশ', label: 'উপজেলা পর্যায়ের নেটওয়ার্ক', tone: 'is-green', icon: icons.map }
+                : (path.includes('/branches')
+                    ? { num: '৪৯৫ উপজেলা', label: 'দেশব্যাপী সাংগঠনিক বিস্তার', tone: 'is-green', icon: icons.map }
+                    : { num: '৬৪ জেলা', label: 'দেশব্যাপী সাংগঠনিক বিস্তার', tone: 'is-green', icon: icons.map });
+            const card3Stat = (hideDivisions || isUpazilaHub)
+                ? { num: isUpazilaHub ? 'সমন্বিত ঐক্য' : 'সারা দেশ', label: 'সামরিক ও বেসামরিক ঐক্য', tone: 'is-dark', icon: icons.shield }
+                : { num: '৮ বিভাগ', label: 'সামরিক ও বেসামরিক ঐক্য', tone: 'is-dark', icon: icons.shield };
+            const c1Num = container.dataset.statC1Num || card1Num;
+            const c1Lbl = container.dataset.statC1Lbl || card1Label;
+            const c2Num = container.dataset.statC2Num || card2Stat.num;
+            const c2Lbl = container.dataset.statC2Lbl || card2Stat.label;
+            const c3Num = container.dataset.statC3Num || card3Stat.num;
+            const c3Lbl = container.dataset.statC3Lbl || card3Stat.label;
             const stats = [
-                { num: card1Num, label: card1Label, tone: 'is-red', icon: icons.users },
-                { num: '৬৪ জেলা', label: 'দেশব্যাপী সাংগঠনিক বিস্তার', tone: 'is-green', icon: icons.map },
-                { num: '৮ বিভাগ', label: 'সামরিক ও বেসামরিক ঐক্য', tone: 'is-dark', icon: icons.shield },
+                { num: c1Num, label: c1Lbl, tone: 'is-red', icon: icons.users },
+                { num: c2Num, label: c2Lbl, tone: 'is-green', icon: icons.map },
+                { num: c3Num, label: c3Lbl, tone: 'is-dark', icon: icons.shield },
                 { num: '১০ দফা', label: 'ন্যায্য পেনশন ও মর্যাদা দাবি', tone: 'is-red', icon: icons.doc },
             ];
 

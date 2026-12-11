@@ -23,6 +23,8 @@ for path, required in {
         'pks-demo/membership.css',
         'pks-demo/membership.js',
         'pks-demo/content.json',
+        'pks-demo/upazilas.json',
+        'pks-demo/bd-districts-map.json',
     ],
 }.items():
     with ZipFile(root / path) as z:
@@ -49,7 +51,7 @@ for entry in data:
     assert 'There has been a critical error' not in document, path
     expected = 'আনুতোষিক' if path == '/' else ('সাধারণ সদস্যদের তালিকা' if entry['slug'] == 'members' else entry['title'].replace('&', '&amp;'))
     assert expected in document, f'Missing expected text on {path}'
-    if entry['kind'] == 'page' and entry['slug'] != 'home':
+    if entry['kind'] == 'page' and entry['slug'] not in ('home', 'contact'):
         assert 'subpage-cover' in document, f'Missing subpage-cover on {path}'
     if entry['slug'] == 'membership':
         assert 'data-pks-membership' in document and 'membership.js' in document
@@ -57,8 +59,13 @@ for entry in data:
         assert len(re.findall(r'class="[^"]*type-pks_demand', document)) == 10, path
     if entry['slug'] == 'committee':
         assert 'এসএম মনিরুল ইসলাম' in document, path
-    if entry['slug'] in ('members', 'general-members'):
-        assert 'pks-dhub' in document and 'data-hub-search' in document and 'সব বিভাগ দেখুন (৬৪ জেলা)' in document, path
+    if entry['slug'] in ('members', 'general-members', 'branches'):
+        assert 'pks-dhub' in document and 'data-hub-search' in document and 'pks-dhub-no-divisions' in document and 'pks-dhub-step1' not in document, path
+    if entry['slug'] == 'general-members':
+        assert 'pks-mmap' in document and 'data-mmap-dist="ঢাকা"' in document and 'data-mmap-drawer-list' in document, path
+    if entry['slug'] == 'upazila-committees':
+        uhub_sec = document.split('data-pks-upazila-hub', 1)[1].split('</section>', 1)[0]
+        assert 'pks-uhub' in document and 'data-uhub-search' in uhub_sec and 'pks-uhub-scrollbox' in uhub_sec and 'pks-dhub-step1' not in uhub_sec and 'ঢাকা বিভাগ' not in uhub_sec and '৬৪ জেলা' not in uhub_sec, path
     checked += 1
 
 print(f'{checked} published pages, demands, posts, committee & member profiles verified (HTTP 200 & subpage covers).')

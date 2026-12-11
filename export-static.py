@@ -34,6 +34,12 @@ routes = [
     '/member-group/member/',
     '/member-group/founder/',
     '/member-group/advisory/',
+    '/member-group/divisional/',
+    '/member-group/district/',
+    '/member-group/upazila/',
+    '/member-group/citycorp/',
+    '/member-group/citycorp-north/',
+    '/member-group/citycorp-south/',
 ]
 for entry in data:
     if entry.get('status') == 'pending':
@@ -41,6 +47,19 @@ for entry in data:
     path = '/' if entry['slug'] == 'home' else '/' + prefixes[entry['kind']] + entry['slug'] + '/'
     if path not in routes:
         routes.append(path)
+
+# Also include any newly added published pks_profile / page entries from live REST API
+try:
+    for wp_ep in ('pks_profile', 'pages'):
+        live_items = json.loads(opener.open(f"{BASE}/wp-json/wp/v2/{wp_ep}?per_page=100&_fields=link", timeout=20).read().decode('utf-8'))
+        for li in live_items:
+            lnk = li.get('link') or ''
+            if lnk.startswith(BASE):
+                rpath = lnk[len(BASE):]
+                if rpath and rpath not in routes:
+                    routes.append(rpath)
+except Exception:
+    pass
 
 asset_urls = set()
 
@@ -138,8 +157,14 @@ for route in routes:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / 'index.html').write_bytes(clean_html(raw))
 
-# Export static fallback JSON for [pks_district_hub] REST endpoint so all 64 districts paginate/filter cleanly on Cloudflare Pages
+# Export static fallback JSON for [pks_district_hub] & [pks_member_map] across all 64 districts
 district_pool = set(['ঢাকা'])
+map_json_path = ROOT / 'plugin/pks-demo/bd-districts-map.json'
+if map_json_path.is_file():
+    map_geo = json.loads(map_json_path.read_text('utf-8'))
+    for dg in map_geo.get('districts') or []:
+        if dg.get('bn'):
+            district_pool.add(dg['bn'].strip())
 for entry in data:
     if entry.get('kind') == 'pks_profile' and entry.get('status') != 'pending':
         d_val = (entry.get('meta') or {}).get('_pks_member_district', '')

@@ -254,17 +254,8 @@ function pks_install_demo( $force = false ) {
     }
 
     $member_groups = array();
-    foreach ( array(
-        'committee'  => 'Executive Committee',
-        'member'     => 'Approved Members',
-        'founder'    => 'Founders',
-        'advisory'   => 'Advisory Committee',
-        'divisional'     => 'Divisional Committees',
-        'district'       => 'District Committees',
-        'citycorp'       => 'City Corporation Committees',
-        'citycorp-north' => 'North City Corporation',
-        'citycorp-south' => 'South City Corporation',
-    ) as $slug => $name ) {
+    foreach ( pks_member_group_catalog() as $slug => $meta_info ) {
+        $name   = $meta_info['label'];
         $term   = get_term_by( 'slug', $slug, 'pks_member_group' );
         $result = $term ? array( 'term_id' => $term->term_id ) : wp_insert_term( $name, 'pks_member_group', array( 'slug' => $slug ) );
         if ( is_wp_error( $result ) ) {
@@ -472,6 +463,84 @@ function pks_district_to_division( $district, $fallback_addr = '' ) {
     return 'অন্যান্য';
 }
 
+function pks_member_group_catalog() {
+    return array(
+        'founder'        => array( 'label' => 'প্রতিষ্ঠাতাগণ (Founders)', 'route' => '/founders/' ),
+        'advisory'       => array( 'label' => 'উপদেষ্টা কমিটি (Advisory)', 'route' => '/advisory-committee/' ),
+        'committee'      => array( 'label' => 'নির্বাহী কমিটি (Executive)', 'route' => '/committee/' ),
+        'citycorp-north' => array( 'label' => 'উত্তর সিটি কর্পোরেশন', 'route' => '/north-city-corporation/' ),
+        'citycorp-south' => array( 'label' => 'দক্ষিণ সিটি কর্পোরেশন', 'route' => '/south-city-corporation/' ),
+        'citycorp'       => array( 'label' => 'সিটি কর্পোরেশন (সমন্বিত)', 'route' => '/city-corporation-committees/' ),
+        'divisional'     => array( 'label' => 'বিভাগীয় কমিটি (৮ বিভাগ)', 'route' => '/divisional-committees/' ),
+        'district'       => array( 'label' => 'জেলা কমিটি (৬৪ জেলা)', 'route' => '/branches/' ),
+        'upazila'        => array( 'label' => 'উপজেলা কমিটি (৪৯৫ উপজেলা)', 'route' => '/upazila-committees/' ),
+        'member'         => array( 'label' => 'সাধারণ সদস্য (তালিকা ও ৩ডি ম্যাপ)', 'route' => '/general-members/' ),
+    );
+}
+
+function pks_ensure_member_group_terms() {
+    if ( ! taxonomy_exists( 'pks_member_group' ) ) {
+        return;
+    }
+    if ( '2' === get_option( 'pks_member_groups_ver', '' ) ) {
+        return;
+    }
+    foreach ( pks_member_group_catalog() as $slug => $info ) {
+        $term = get_term_by( 'slug', $slug, 'pks_member_group' );
+        if ( $term && ! is_wp_error( $term ) ) {
+            if ( $term->name !== $info['label'] ) {
+                wp_update_term( (int) $term->term_id, 'pks_member_group', array( 'name' => $info['label'] ) );
+            }
+        } else {
+            wp_insert_term( $info['label'], 'pks_member_group', array( 'slug' => $slug ) );
+        }
+    }
+    update_option( 'pks_member_groups_ver', '2', true );
+}
+add_action( 'init', 'pks_ensure_member_group_terms', 20 );
+
+function pks_all_upazilas_list() {
+    static $cache = null;
+    if ( null !== $cache ) {
+        return $cache;
+    }
+    $json_path = plugin_dir_path( __FILE__ ) . 'upazilas.json';
+    $cache     = array();
+    if ( file_exists( $json_path ) ) {
+        $decoded = json_decode( (string) file_get_contents( $json_path ), true );
+        if ( is_array( $decoded ) ) {
+            $cache = $decoded;
+        }
+    }
+    return $cache;
+}
+
+function pks_resolve_upazila_entry( $raw_upz, $dist_hint = '' ) {
+    $clean = trim( (string) $raw_upz );
+    if ( '' === $clean ) {
+        return array( 'bn' => '', 'dist' => $dist_hint );
+    }
+    if ( preg_match( '/^(.+?)\s*\(([^)]+)\)\s*$/u', $clean, $m ) ) {
+        $clean     = trim( $m[1] );
+        $dist_hint = $dist_hint ?: trim( $m[2] );
+    }
+    $clean = trim( preg_replace( '/\s*উপজেলা$/u', '', $clean ) );
+    $best  = null;
+    foreach ( pks_all_upazilas_list() as $u ) {
+        $u_bn   = trim( (string) ( $u['bn'] ?? '' ) );
+        $u_dist = trim( (string) ( $u['dist'] ?? '' ) );
+        if ( $u_bn === $clean ) {
+            if ( '' !== $dist_hint && $u_dist === $dist_hint ) {
+                return array( 'bn' => $u_bn, 'dist' => $u_dist );
+            }
+            if ( null === $best ) {
+                $best = array( 'bn' => $u_bn, 'dist' => $u_dist );
+            }
+        }
+    }
+    return $best ?: array( 'bn' => $clean, 'dist' => $dist_hint );
+}
+
 function pks_get_profile_role_badges( $pid ) {
     $map = array(
         'founder'        => 'প্রতিষ্ঠাতা সদস্য',
@@ -479,6 +548,7 @@ function pks_get_profile_role_badges( $pid ) {
         'advisory'       => 'উপদেষ্টা পরিষদ',
         'divisional'     => 'বিভাগীয় সমন্বয়ক',
         'district'       => 'জেলা সমন্বয়ক',
+        'upazila'        => 'উপজেলা কমিটি',
         'citycorp-north' => 'উত্তর সিটি কর্পোরেশন',
         'citycorp-south' => 'দক্ষিণ সিটি কর্পোরেশন',
         'citycorp'       => 'সিটি কর্পোরেশন সমন্বয়ক',
@@ -520,7 +590,7 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
         'pks_member_table'
     );
 
-    $allowed_groups = array( 'member', 'committee', 'founder', 'advisory', 'divisional', 'district', 'citycorp', 'citycorp-north', 'citycorp-south' );
+    $allowed_groups = array( 'member', 'committee', 'founder', 'advisory', 'divisional', 'district', 'upazila', 'citycorp', 'citycorp-north', 'citycorp-south' );
     $group          = in_array( $atts['group'], $allowed_groups, true ) ? $atts['group'] : 'member';
     $design_map     = array(
         'member'         => 'general',
@@ -529,6 +599,7 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
         'advisory'       => 'advisory',
         'divisional'     => 'regional',
         'district'       => 'regional',
+        'upazila'        => 'regional',
         'citycorp'       => 'regional',
         'citycorp-north' => 'regional',
         'citycorp-south' => 'regional',
@@ -538,7 +609,7 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
     $is_committee    = ( 'committee' === $group );
     $is_general_dir  = ( 'member' === $group );
     $is_founder      = ( 'founder' === $group );
-    $is_regional     = in_array( $group, array( 'divisional', 'district', 'citycorp', 'citycorp-north', 'citycorp-south' ), true );
+    $is_regional     = in_array( $group, array( 'divisional', 'district', 'upazila', 'citycorp', 'citycorp-north', 'citycorp-south' ), true );
     $default_tier    = in_array( $atts['default_tier'], array( 'all', 'general', 'life' ), true ) ? $atts['default_tier'] : 'all';
     $per_page        = max( 4, (int) $atts['per_page'] );
 
@@ -996,7 +1067,7 @@ function pks_format_hub_member( $mid ) {
 function pks_query_district_members( $district, $page = 1, $per_page = 12, $q = '', $tier = '' ) {
     $district = trim( (string) $district );
     $page     = max( 1, (int) $page );
-    $per_page = max( 1, min( 24, (int) $per_page ) );
+    $per_page = max( 1, min( 100, (int) $per_page ) );
     $q        = trim( (string) $q );
     $tier     = strtolower( trim( (string) $tier ) );
 
@@ -1083,7 +1154,7 @@ function pks_query_district_members( $district, $page = 1, $per_page = 12, $q = 
             array(
                 'taxonomy' => 'pks_member_group',
                 'field'    => 'slug',
-                'terms'    => array( 'member', 'district' ),
+                'terms'    => array( 'member', 'district', 'upazila' ),
             ),
         ),
         'meta_query'     => $meta_query,
@@ -1111,6 +1182,82 @@ function pks_query_district_members( $district, $page = 1, $per_page = 12, $q = 
     );
 }
 
+function pks_compute_member_map_payload() {
+    $all_dists = pks_all_districts_flat();
+    $cnt_all     = array_fill_keys( $all_dists, 0 );
+    $cnt_general = array_fill_keys( $all_dists, 0 );
+    $cnt_life    = array_fill_keys( $all_dists, 0 );
+
+    $mem_posts = get_posts( array(
+        'post_type'      => 'pks_profile',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'no_found_rows'  => true,
+        'tax_query'      => array(
+            array(
+                'taxonomy' => 'pks_member_group',
+                'field'    => 'slug',
+                'terms'    => array( 'member', 'district', 'upazila' ),
+            ),
+        ),
+    ) );
+
+    $tot_all     = count( $mem_posts );
+    $tot_general = 0;
+    $tot_life    = 0;
+
+    foreach ( $mem_posts as $mp ) {
+        $mid       = $mp->ID;
+        $meta_dist = trim( (string) get_post_meta( $mid, '_pks_member_district', true ) );
+        $meta_addr = trim( (string) get_post_meta( $mid, '_pks_member_present_addr', true ) );
+        $tier_raw  = trim( (string) get_post_meta( $mid, '_pks_member_tier', true ) );
+        $is_life   = ( false !== mb_stripos( $tier_raw, 'আজীবন' ) || false !== stripos( $tier_raw, 'Life' ) );
+
+        if ( $is_life ) {
+            $tot_life++;
+        } else {
+            $tot_general++;
+        }
+
+        $matched = false;
+        foreach ( $all_dists as $dn ) {
+            if ( $meta_dist === $dn || ( '' !== $meta_addr && false !== mb_stripos( $meta_addr, $dn ) ) ) {
+                $cnt_all[ $dn ]++;
+                if ( $is_life ) {
+                    $cnt_life[ $dn ]++;
+                } else {
+                    $cnt_general[ $dn ]++;
+                }
+                $matched = true;
+            }
+        }
+        if ( ! $matched ) {
+            $fallback_dn = pks_extract_district( $meta_dist, $meta_addr );
+            if ( isset( $cnt_all[ $fallback_dn ] ) ) {
+                $cnt_all[ $fallback_dn ]++;
+                if ( $is_life ) {
+                    $cnt_life[ $fallback_dn ]++;
+                } else {
+                    $cnt_general[ $fallback_dn ]++;
+                }
+            }
+        }
+    }
+
+    return array(
+        'counts' => array(
+            'all'     => $cnt_all,
+            'general' => $cnt_general,
+            'life'    => $cnt_life,
+        ),
+        'totals' => array(
+            'all'     => array( 'members' => $tot_all, 'active' => count( array_filter( $cnt_all ) ) ),
+            'general' => array( 'members' => $tot_general, 'active' => count( array_filter( $cnt_general ) ) ),
+            'life'    => array( 'members' => $tot_life, 'active' => count( array_filter( $cnt_life ) ) ),
+        ),
+    );
+}
+
 add_action( 'rest_api_init', function () {
     register_rest_route(
         'pks/v1',
@@ -1124,7 +1271,22 @@ add_action( 'rest_api_init', function () {
                 $per_page = (int) ( $request->get_param( 'per_page' ) ?: 12 );
                 $q        = sanitize_text_field( (string) $request->get_param( 'q' ) );
                 $tier     = sanitize_text_field( (string) $request->get_param( 'tier' ) );
-                return rest_ensure_response( pks_query_district_members( $district, $page, $per_page, $q, $tier ) );
+                $resp     = rest_ensure_response( pks_query_district_members( $district, $page, $per_page, $q, $tier ) );
+                $resp->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+                return $resp;
+            },
+        )
+    );
+    register_rest_route(
+        'pks/v1',
+        '/member-map-counts',
+        array(
+            'methods'             => 'GET',
+            'permission_callback' => '__return_true',
+            'callback'            => function () {
+                $resp = rest_ensure_response( pks_compute_member_map_payload() );
+                $resp->header( 'Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0' );
+                return $resp;
             },
         )
     );
@@ -1133,16 +1295,18 @@ add_action( 'rest_api_init', function () {
 add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
     $atts = shortcode_atts(
         array(
-            'mode'         => 'branches',
-            'default_tier' => 'all',
-            'title'        => 'বিভাগ ও জেলা অনুযায়ী ৬৪ জেলা কমিটি',
-            'kicker'       => 'সিনিয়র-বান্ধব ৬৪ জেলা ডিরেক্টরি · 3-STEP DIRECTORY',
+            'mode'           => 'branches',
+            'default_tier'   => 'all',
+            'show_divisions' => 'no',
+            'title'          => '৬৪ জেলা অনুযায়ী জেলা কমিটি',
+            'kicker'         => 'সিনিয়র-বান্ধব ৬৪ জেলা ডিরেক্টরি · 64 DISTRICTS',
         ),
         $atts,
         'pks_district_hub'
     );
     $hub_mode        = ( 'members' === strtolower( trim( (string) $atts['mode'] ) ) ) ? 'members' : 'branches';
     $is_members_mode = ( 'members' === $hub_mode );
+    $show_divisions  = in_array( strtolower( trim( (string) $atts['show_divisions'] ) ), array( '1', 'true', 'yes', 'on' ), true );
     $def_tier        = in_array( strtolower( trim( (string) $atts['default_tier'] ) ), array( 'all', 'general', 'life' ), true )
         ? strtolower( trim( (string) $atts['default_tier'] ) )
         : 'all';
@@ -1196,18 +1360,37 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
             array(
                 'taxonomy' => 'pks_member_group',
                 'field'    => 'slug',
-                'terms'    => array( 'member', 'district' ),
+                'terms'    => array( 'member', 'district', 'upazila' ),
             ),
         ),
     ) );
+    $all_dist_list = pks_all_districts_flat();
     foreach ( $mem_posts as $mp ) {
-        $mid = $mp->ID;
-        $md  = pks_extract_district(
-            get_post_meta( $mid, '_pks_member_district', true ),
-            get_post_meta( $mid, '_pks_member_present_addr', true )
-        );
-        $member_cnts[ $md ] = ( $member_cnts[ $md ] ?? 0 ) + 1;
+        $mid       = $mp->ID;
+        $meta_dist = trim( (string) get_post_meta( $mid, '_pks_member_district', true ) );
+        $meta_addr = trim( (string) get_post_meta( $mid, '_pks_member_present_addr', true ) );
+        $matched   = false;
+        foreach ( $all_dist_list as $dn ) {
+            if ( $meta_dist === $dn || ( '' !== $meta_addr && false !== mb_stripos( $meta_addr, $dn ) ) ) {
+                $member_cnts[ $dn ] = ( $member_cnts[ $dn ] ?? 0 ) + 1;
+                $matched            = true;
+            }
+        }
+        if ( ! $matched ) {
+            $md                 = pks_extract_district( $meta_dist, $meta_addr );
+            $member_cnts[ $md ] = ( $member_cnts[ $md ] ?? 0 ) + 1;
+        }
     }
+
+    $total_hub_members = count( $mem_posts );
+    $active_dist_cnt   = count( array_filter( $member_cnts ) );
+    $coord_cnt         = count( $dist_posts );
+    $stat_c1_num       = $is_members_mode ? pks_bn_digits( $total_hub_members ) . ' জন' : '৬৪টি';
+    $stat_c1_lbl       = $is_members_mode ? 'মোট নিবন্ধিত সদস্য' : 'মোট জেলা কমিটি';
+    $stat_c2_num       = $is_members_mode ? '৬৪টি' : pks_bn_digits( $coord_cnt ) . ' জন';
+    $stat_c2_lbl       = $is_members_mode ? 'মোট জেলা' : 'জেলা সমন্বয়ক';
+    $stat_c3_num       = $is_members_mode ? pks_bn_digits( $active_dist_cnt ) . 'টি' : pks_bn_digits( $total_hub_members ) . ' জন';
+    $stat_c3_lbl       = $is_members_mode ? 'সক্রিয় সদস্যযুক্ত জেলা' : 'মোট নিবন্ধিত সদস্য';
 
     $uid       = wp_unique_id( 'pks-dhub-' );
     $div_names = array_keys( $div_map );
@@ -1217,13 +1400,19 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
 
     ob_start();
     ?>
-    <section id="<?php echo esc_attr( $uid ); ?>" class="pks-dhub alignwide<?php echo $is_members_mode ? ' is-members-mode' : ''; ?>" data-pks-district-hub data-hub-mode="<?php echo esc_attr( $hub_mode ); ?>" data-default-division="<?php echo esc_attr( $first_div ); ?>" data-default-district="<?php echo esc_attr( $first_dst ); ?>" data-default-tier="<?php echo esc_attr( $def_tier ); ?>" data-rest-url="<?php echo esc_url( rest_url( 'pks/v1/district-members' ) ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
+    <section id="<?php echo esc_attr( $uid ); ?>" class="pks-dhub alignwide<?php echo $is_members_mode ? ' is-members-mode' : ''; ?><?php echo ! $show_divisions ? ' pks-dhub-no-divisions' : ''; ?>" data-pks-district-hub data-hub-mode="<?php echo esc_attr( $hub_mode ); ?>" data-show-divisions="<?php echo $show_divisions ? '1' : '0'; ?>" data-default-division="<?php echo esc_attr( $show_divisions ? $first_div : 'all' ); ?>" data-default-district="<?php echo esc_attr( $first_dst ); ?>" data-default-tier="<?php echo esc_attr( $def_tier ); ?>" data-stat-c1-num="<?php echo esc_attr( $stat_c1_num ); ?>" data-stat-c1-lbl="<?php echo esc_attr( $stat_c1_lbl ); ?>" data-stat-c2-num="<?php echo esc_attr( $stat_c2_num ); ?>" data-stat-c2-lbl="<?php echo esc_attr( $stat_c2_lbl ); ?>" data-stat-c3-num="<?php echo esc_attr( $stat_c3_num ); ?>" data-stat-c3-lbl="<?php echo esc_attr( $stat_c3_lbl ); ?>" data-rest-url="<?php echo esc_url( rest_url( 'pks/v1/district-members' ) ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
         <div class="pks-dhub-head">
             <div class="pks-dhub-title-wrap">
                 <span class="pks-roster-kicker"><?php echo esc_html( $atts['kicker'] ); ?></span>
                 <h3><?php echo esc_html( $atts['title'] ); ?></h3>
                 <p class="pks-dhub-sub">
-                    <?php if ( $is_members_mode ) : ?>
+                    <?php if ( ! $show_divisions ) : ?>
+                        <?php if ( $is_members_mode ) : ?>
+                            সহজ ধাপে ৬৪ জেলার সদস্য খুঁজুন: <strong>১) জেলা বাছুন অথবা খুঁজুন → ২) নিচে ১২ জন করে ওই জেলার সাধারণ ও আজীবন সদস্য তালিকা দেখুন।</strong>
+                        <?php else : ?>
+                            সহজ ধাপে ৬৪ জেলা কমিটি খুঁজুন: <strong>১) জেলা বাছুন অথবা খুঁজুন → ২) সমন্বয়ক ও ১২ জন করে সদস্য তালিকা দেখুন।</strong>
+                        <?php endif; ?>
+                    <?php elseif ( $is_members_mode ) : ?>
                         একসাথে হাজার হাজার সদস্য না দেখিয়ে সহজ ৩ ধাপে ৬৪ জেলার সদস্য খুঁজুন: <strong>১) বিভাগ বাছুন অথবা জেলা লিখুন → ২) জেলায় ক্লিক করুন → ৩) নিচে ১২ জন করে ওই জেলার সাধারণ ও আজীবন সদস্য তালিকা দেখুন।</strong>
                     <?php else : ?>
                         একসাথে ৬৪টি জেলা বা হাজার হাজার সদস্য না দেখিয়ে সহজ ৩ ধাপে খুঁজে নিন: <strong>১) বিভাগ বাছুন অথবা জেলা লিখুন → ২) জেলায় ক্লিক করে সমন্বয়ক দেখুন → ৩) প্রয়োজনে ১২ জন করে সদস্য তালিকা দেখুন।</strong>
@@ -1239,6 +1428,7 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
             </div>
         </div>
 
+        <?php if ( $show_divisions ) : ?>
         <div class="pks-dhub-step1">
             <div class="pks-dhub-step-hdr">
                 <div class="pks-dhub-hdr-left">
@@ -1261,10 +1451,11 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
                 </button>
             </div>
         </div>
+        <?php endif; ?>
 
         <div class="pks-dhub-step2">
             <div class="pks-dhub-step-hdr">
-                <span class="pks-dhub-step-pill">ধাপ ২ · আপনার জেলায় ক্লিক করুন</span>
+                <span class="pks-dhub-step-pill"><?php echo $show_divisions ? 'ধাপ ২ · আপনার জেলায় ক্লিক করুন' : '৬৪ জেলা · আপনার জেলায় ক্লিক করুন'; ?></span>
                 <span class="pks-dhub-hint"><?php echo esc_html( $is_members_mode ? 'যেকোনো জেলায় ক্লিক করলে নিচেই সরাসরি ওই জেলার সাধারণ ও নিবন্ধিত সদস্যদের তালিকা দেখাবে' : 'যেকোনো জেলায় ক্লিক করলে নিচেই সরাসরি ওই জেলার সমন্বয়ক ও সদস্যদের তালিকা দেখাবে' ); ?></span>
             </div>
             <div class="pks-dhub-grid" data-hub-grid>
@@ -1274,14 +1465,16 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
                         $c_cnt     = count( $c_list );
                         $m_cnt     = $member_cnts[ $d_name ] ?? 0;
                         $alias     = $dist_aliases[ $d_name ] ?? '';
-                        $is_hidden = ( $div_name !== $first_div );
+                        $is_hidden = $show_divisions && ( $div_name !== $first_div );
                         $is_sel    = ( $d_name === $first_dst );
                         $tile_cls  = 'pks-dhub-tile' . ( $is_sel ? ' is-selected' : '' ) . ( $c_cnt > 0 ? ' has-coord' : '' ) . ( $m_cnt > 0 ? ' has-members' : '' );
                         ?>
-                        <button type="button" class="<?php echo esc_attr( $tile_cls ); ?>" data-hub-dist="<?php echo esc_attr( $d_name ); ?>" data-div="<?php echo esc_attr( $div_name ); ?>" data-en="<?php echo esc_attr( $alias ); ?>"<?php echo $is_hidden ? ' hidden' : ''; ?>>
+                        <button type="button" class="<?php echo esc_attr( $tile_cls ); ?>" data-hub-dist="<?php echo esc_attr( $d_name ); ?>"<?php echo $show_divisions ? ' data-div="' . esc_attr( $div_name ) . '"' : ''; ?> data-en="<?php echo esc_attr( $alias ); ?>"<?php echo $is_hidden ? ' hidden' : ''; ?>>
                             <span class="pks-dhub-tile-top">
                                 <strong class="pks-dhub-tile-name"><?php echo esc_html( $d_name ); ?> জেলা</strong>
-                                <span class="pks-dhub-tile-div"><?php echo esc_html( $div_name ); ?></span>
+                                <?php if ( $show_divisions ) : ?>
+                                    <span class="pks-dhub-tile-div"><?php echo esc_html( $div_name ); ?></span>
+                                <?php endif; ?>
                             </span>
                             <span class="pks-dhub-tile-meta">
                                 <?php if ( $is_members_mode ) : ?>
@@ -1301,15 +1494,15 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
                     endforeach;
                 endforeach; ?>
             </div>
-            <p class="pks-dhub-empty" data-hub-empty hidden>এই নামে কোনো জেলা পাওয়া যায়নি। অন্য বানান বা ওপরের বিভাগ বাটনে চেষ্টা করুন।</p>
+            <p class="pks-dhub-empty" data-hub-empty hidden><?php echo $show_divisions ? 'এই নামে কোনো জেলা পাওয়া যায়নি। অন্য বানান বা ওপরের বিভাগ বাটনে চেষ্টা করুন।' : 'এই নামে কোনো জেলা পাওয়া যায়নি। অন্য বানানে চেষ্টা করুন।'; ?></p>
         </div>
 
         <div class="pks-dhub-step3" data-hub-spotlight>
             <div class="pks-dhub-spot-hdr">
                 <div>
-                    <span class="pks-dhub-step-pill is-red"><?php echo esc_html( $is_members_mode ? 'ধাপ ৩ · নির্বাচিত জেলার সদস্য ডিরেক্টরি' : 'ধাপ ৩ · নির্বাচিত জেলা ড্যাশবোর্ড' ); ?></span>
+                    <span class="pks-dhub-step-pill is-red"><?php echo esc_html( $show_divisions ? ( $is_members_mode ? 'ধাপ ৩ · নির্বাচিত জেলার সদস্য ডিরেক্টরি' : 'ধাপ ৩ · নির্বাচিত জেলা ড্যাশবোর্ড' ) : ( $is_members_mode ? 'নির্বাচিত জেলার সদস্য ডিরেক্টরি' : 'নির্বাচিত জেলা ড্যাশবোর্ড' ) ); ?></span>
                     <h4 class="pks-dhub-spot-title" data-spot-title><?php echo esc_html( $is_members_mode ? $first_dst . ' জেলার সদস্য তালিকা' : $first_dst . ' জেলা কমিটি ও সদস্য তথ্য' ); ?></h4>
-                    <p class="pks-dhub-spot-sub" data-spot-sub><?php echo esc_html( $is_members_mode ? $first_div . ' বিভাগ · নিবন্ধিত সদস্য: ' . pks_bn_digits( $init_res['total'] ) . ' জন' : $first_div . ' বিভাগ · দায়িত্বশীল সমন্বয়ক ও সাধারণ সদস্য পোর্টাল' ); ?></p>
+                    <p class="pks-dhub-spot-sub" data-spot-sub><?php echo esc_html( $show_divisions ? ( $is_members_mode ? $first_div . ' বিভাগ · নিবন্ধিত সদস্য: ' . pks_bn_digits( $init_res['total'] ) . ' জন' : $first_div . ' বিভাগ · দায়িত্বশীল সমন্বয়ক ও সাধারণ সদস্য পোর্টাল' ) : ( $is_members_mode ? 'নিবন্ধিত সদস্য: ' . pks_bn_digits( $init_res['total'] ) . ' জন' : 'দায়িত্বশীল সমন্বয়ক ও সাধারণ সদস্য পোর্টাল' ) ); ?></p>
                 </div>
                 <div class="pks-dhub-spot-actions">
                     <a class="pks-dhub-btn is-primary" data-spot-members-link href="<?php echo esc_url( ( $is_members_mode ? '/branches/?district=' : '/general-members/?district=' ) . rawurlencode( $first_dst ) ); ?>">
@@ -1445,6 +1638,433 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
                 </div>
             </div>
         </div>
+    </section>
+    <?php
+    return ob_get_clean();
+} );
+
+add_shortcode( 'pks_upazila_hub', function ( $atts = array() ) {
+    $atts = shortcode_atts(
+        array(
+            'title'  => 'বাংলাদেশের ৪৯৫টি উপজেলা কমিটি',
+            'kicker' => 'উপজেলা পর্যায়ের নেটওয়ার্ক · ৪৯৫ উপজেলা',
+        ),
+        $atts,
+        'pks_upazila_hub'
+    );
+
+    $upazilas    = pks_all_upazilas_list();
+    $total_cnt   = count( $upazilas );
+    $upz_members = array();
+    $matched_ids = array();
+
+    $mem_posts = get_posts( array(
+        'post_type'      => 'pks_profile',
+        'post_status'    => 'publish',
+        'posts_per_page' => -1,
+        'no_found_rows'  => true,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+        'fields'         => 'ids',
+        'tax_query'      => array(
+            array(
+                'taxonomy' => 'pks_member_group',
+                'field'    => 'slug',
+                'terms'    => array_keys( pks_member_group_catalog() ),
+            ),
+        ),
+    ) );
+    $post_cache = array();
+    foreach ( $mem_posts as $mpid ) {
+        $raw_upz  = trim( (string) get_post_meta( $mpid, '_pks_member_upazila', true ) );
+        $raw_dist = trim( (string) get_post_meta( $mpid, '_pks_member_district', true ) );
+        $resolved = pks_resolve_upazila_entry( $raw_upz, $raw_dist );
+        $post_cache[ $mpid ] = array(
+            'upazila' => $resolved['bn'],
+            'dist'    => $resolved['dist'] ?: $raw_dist,
+            'addr'    => trim( (string) get_post_meta( $mpid, '_pks_member_present_addr', true ) ),
+            'data'    => null,
+        );
+    }
+
+    foreach ( $upazilas as $idx => $upz ) {
+        $u_id   = (string) ( $upz['id'] ?? $idx );
+        $u_bn   = (string) ( $upz['bn'] ?? '' );
+        $u_dist = (string) ( $upz['dist'] ?? '' );
+        if ( '' === $u_bn ) {
+            continue;
+        }
+        foreach ( $post_cache as $mpid => &$pc ) {
+            $hit = false;
+            if ( '' !== $pc['upazila'] ) {
+                if ( $pc['upazila'] === $u_bn && ( '' === $pc['dist'] || '' === $u_dist || $pc['dist'] === $u_dist ) ) {
+                    $hit = true;
+                }
+            } elseif ( '' !== $pc['addr'] && false !== mb_stripos( $pc['addr'], $u_bn ) ) {
+                if ( '' === $u_dist || $pc['dist'] === $u_dist || false !== mb_stripos( $pc['addr'], $u_dist ) ) {
+                    $hit = true;
+                }
+            }
+            if ( $hit ) {
+                if ( null === $pc['data'] ) {
+                    $pc['data'] = pks_format_hub_member( $mpid );
+                }
+                if ( ! isset( $upz_members[ $u_id ] ) ) {
+                    $upz_members[ $u_id ] = array();
+                }
+                $upz_members[ $u_id ][] = $pc['data'];
+                $matched_ids[ $mpid ]   = true;
+            }
+        }
+        unset( $pc );
+    }
+
+    $active_upz_cnt    = count( $upz_members );
+    $upz_members_total = count( $matched_ids );
+    $first_upz         = $upazilas[0] ?? array( 'id' => '1', 'bn' => 'কেরাণীগঞ্জ', 'en' => 'Keraniganj' );
+    $first_id          = (string) ( $first_upz['id'] ?? '1' );
+    $first_bn          = (string) ( $first_upz['bn'] ?? 'কেরাণীগঞ্জ' );
+    $first_cnt         = isset( $upz_members[ $first_id ] ) ? count( $upz_members[ $first_id ] ) : 0;
+    $first_members     = $upz_members[ $first_id ] ?? array();
+    $uid               = wp_unique_id( 'pks-uhub-' );
+
+    ob_start();
+    ?>
+    <section id="<?php echo esc_attr( $uid ); ?>" class="pks-dhub pks-uhub pks-dhub-no-divisions alignwide" data-pks-upazila-hub data-default-upazila-id="<?php echo esc_attr( $first_id ); ?>" data-default-upazila-bn="<?php echo esc_attr( $first_bn ); ?>" data-stat-c1-num="<?php echo esc_attr( pks_bn_digits( $total_cnt ) . 'টি' ); ?>" data-stat-c1-lbl="মোট উপজেলা" data-stat-c2-num="<?php echo esc_attr( pks_bn_digits( $active_upz_cnt ) . 'টি' ); ?>" data-stat-c2-lbl="সক্রিয় সদস্যযুক্ত উপজেলা" data-stat-c3-num="<?php echo esc_attr( pks_bn_digits( $upz_members_total ) . ' জন' ); ?>" data-stat-c3-lbl="উপজেলা পর্যায়ের সদস্য" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
+        <div class="pks-dhub-head">
+            <div class="pks-dhub-title-wrap">
+                <span class="pks-roster-kicker"><?php echo esc_html( $atts['kicker'] ); ?></span>
+                <h3><?php echo esc_html( $atts['title'] ); ?></h3>
+                <p class="pks-dhub-sub">বাংলাদেশের সকল <strong><?php echo esc_html( pks_bn_digits( $total_cnt ) ); ?>টি উপজেলার</strong> তালিকা: নিচের স্ক্রলযোগ্য বক্স থেকে বা সার্চ বক্সে নাম লিখে আপনার উপজেলা বেছে নিন।</p>
+            </div>
+            <div class="pks-dhub-search-wrap">
+                <label class="pks-dhub-search-lbl" for="<?php echo esc_attr( $uid ); ?>-q">সরাসরি উপজেলা খুঁজুন (বাংলা / English):</label>
+                <div class="pks-dhub-search-box">
+                    <input id="<?php echo esc_attr( $uid ); ?>-q" type="search" class="pks-dhub-search" data-uhub-search placeholder="যেমন: সাভার, দোহার, মানিকগঞ্জ সদর বা Savar...">
+                    <button type="button" class="pks-dhub-clear" data-uhub-clear hidden>✕ মুছুন</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="pks-uhub-toolbar">
+            <span class="pks-dhub-status" data-uhub-status>সারা দেশের মোট <?php echo esc_html( pks_bn_digits( $total_cnt ) ); ?>টি উপজেলা দেখানো হচ্ছে</span>
+            <span class="pks-uhub-scroll-hint">বক্সের ভেতর স্ক্রল করুন ↕</span>
+        </div>
+
+        <div class="pks-uhub-scrollbox" role="region" aria-label="বাংলাদেশের উপজেলাসমূহের স্ক্রলযোগ্য তালিকা">
+            <div class="pks-dhub-grid pks-uhub-grid" data-uhub-grid>
+                <?php foreach ( $upazilas as $idx => $upz ) :
+                    $u_id  = (string) ( $upz['id'] ?? $idx );
+                    $u_bn  = (string) ( $upz['bn'] ?? '' );
+                    $u_en  = (string) ( $upz['en'] ?? '' );
+                    $u_cnt = isset( $upz_members[ $u_id ] ) ? count( $upz_members[ $u_id ] ) : 0;
+                    $is_on = ( $u_id === $first_id );
+                    ?>
+                    <button type="button" class="pks-dhub-tile pks-uhub-tile<?php echo $is_on ? ' is-selected' : ''; ?><?php echo $u_cnt > 0 ? ' has-members' : ''; ?>" data-hub-upz-id="<?php echo esc_attr( $u_id ); ?>" data-upz-bn="<?php echo esc_attr( $u_bn ); ?>" data-upz-en="<?php echo esc_attr( $u_en ); ?>" data-upz-mcount="<?php echo esc_attr( (string) $u_cnt ); ?>" aria-pressed="<?php echo $is_on ? 'true' : 'false'; ?>">
+                        <span class="pks-dhub-tile-top">
+                            <strong class="pks-dhub-tile-name"><?php echo esc_html( $u_bn ); ?> উপজেলা</strong>
+                        </span>
+                        <span class="pks-dhub-tile-meta">
+                            <span class="pks-dhub-badge<?php echo $u_cnt > 0 ? ' is-active' : ''; ?>"><?php echo $u_cnt > 0 ? 'সদস্য সক্রিয়' : 'উপজেলা শাখা'; ?></span>
+                            <span class="pks-dhub-mcount">সদস্য: <?php echo esc_html( pks_bn_digits( $u_cnt ) ); ?> জন</span>
+                        </span>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+            <p class="pks-dhub-empty" data-uhub-empty hidden>এই নামে কোনো উপজেলা পাওয়া যায়নি। অন্য বানানে চেষ্টা করুন।</p>
+        </div>
+
+        <script type="application/json" data-uhub-members-json><?php echo wp_json_encode( $upz_members, JSON_UNESCAPED_UNICODE ); ?></script>
+
+        <div class="pks-dhub-step3" data-uhub-spotlight>
+            <div class="pks-dhub-spot-hdr">
+                <div>
+                    <span class="pks-dhub-step-pill is-red">নির্বাচিত উপজেলা ড্যাশবোর্ড</span>
+                    <h4 class="pks-dhub-spot-title" data-uhub-spot-title><?php echo esc_html( $first_bn . ' উপজেলা কমিটি' ); ?></h4>
+                    <p class="pks-dhub-spot-sub" data-uhub-spot-sub><?php echo esc_html( 'নিবন্ধিত সদস্য: ' . pks_bn_digits( $first_cnt ) . ' জন · উপজেলা পর্যায়ের সমন্বয় ও সদস্য সহায়তা পোর্টাল' ); ?></p>
+                </div>
+                <div class="pks-dhub-spot-actions">
+                    <a class="pks-dhub-btn is-primary" data-uhub-apply-link href="<?php echo esc_url( '/membership/?upazila=' . rawurlencode( $first_bn ) ); ?>">এই উপজেলায় নতুন সদস্য আবেদন</a>
+                    <a class="pks-dhub-btn is-outline" href="/contact/">যোগাযোগ করুন</a>
+                </div>
+            </div>
+            <div class="pks-dhub-spot-body">
+                <div class="pks-dhub-members-block">
+                    <div class="pks-dhub-members-head">
+                        <div>
+                            <h5 class="pks-dhub-subhead" data-uhub-mem-title><?php echo esc_html( $first_bn . ' উপজেলার নিবন্ধিত সদস্যবৃন্দ (' . pks_bn_digits( $first_cnt ) . ' জন)' ); ?></h5>
+                        </div>
+                    </div>
+                    <div class="pks-dhub-members-grid" data-uhub-mem-grid<?php echo empty( $first_members ) ? ' hidden' : ''; ?>>
+                        <?php foreach ( $first_members as $mem ) :
+                            $m_init = mb_substr( $mem['name_bn'], 0, 1 );
+                            ?>
+                            <article class="pks-card-general <?php echo $mem['is_life'] ? 'is-life' : 'is-general'; ?>">
+                                <div class="pks-g-media">
+                                    <a class="pks-g-photo" href="<?php echo esc_url( $mem['link'] ); ?>" aria-label="<?php echo esc_attr( $mem['name_bn'] ); ?>">
+                                        <?php if ( $mem['avatar_url'] ) : ?>
+                                            <img class="pks-roster-avatar-img" src="<?php echo esc_url( $mem['avatar_url'] ); ?>" alt="<?php echo esc_attr( $mem['name_bn'] ); ?>" decoding="async">
+                                        <?php else : ?>
+                                            <span class="pks-roster-initials"><?php echo esc_html( $m_init ); ?></span>
+                                        <?php endif; ?>
+                                    </a>
+                                    <span class="pks-g-ribbon <?php echo $mem['is_life'] ? 'is-life' : ''; ?>"><?php echo esc_html( $mem['tier'] ); ?></span>
+                                </div>
+                                <div class="pks-g-body">
+                                    <h4 class="pks-g-name">
+                                        <a class="pks-member-row-link" href="<?php echo esc_url( $mem['link'] ); ?>"><?php echo esc_html( $mem['name_bn'] ); ?></a>
+                                    </h4>
+                                    <?php if ( $mem['name_en'] ) : ?>
+                                        <div class="pks-g-en"><?php echo esc_html( $mem['name_en'] ); ?></div>
+                                    <?php endif; ?>
+                                    <p class="pks-g-bio"><?php echo esc_html( $mem['employer'] ); ?><?php echo $mem['present_addr'] ? ' · ' . esc_html( $mem['present_addr'] ) : ''; ?></p>
+                                    <ul class="pks-g-meta">
+                                        <li><span><?php echo esc_html( 'সদস্য নং: ' . $mem['mno'] ); ?></span></li>
+                                    </ul>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="pks-dhub-empty-coord" data-uhub-mem-empty<?php echo ! empty( $first_members ) ? ' hidden' : ''; ?>>
+                        <strong data-uhub-note-title><?php echo esc_html( $first_bn . ' উপজেলায় এখনো কোনো নিবন্ধিত সদস্য নেই (০ জন)' ); ?></strong>
+                        <p>এই উপজেলার পেনশনারগণ উপরের আবেদন বাটন থেকে সরাসরি সদস্য নিবন্ধন করতে পারবেন।</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <?php
+    return ob_get_clean();
+} );
+
+add_shortcode( 'pks_member_map', function ( $atts = array() ) {
+    $atts = shortcode_atts(
+        array(
+            'default_district' => 'ঢাকা',
+            'title'            => 'বাংলাদেশ সদস্য মানচিত্র (৬৪ জেলা)',
+            'kicker'           => 'লাইভ ৩ডি বাংলাদেশ ম্যাপ · ৬৪ জেলা',
+        ),
+        $atts,
+        'pks_member_map'
+    );
+
+    static $map_geo_cache = null;
+    if ( null === $map_geo_cache ) {
+        $geo_path      = plugin_dir_path( __FILE__ ) . 'bd-districts-map.json';
+        $map_geo_cache = array( 'viewBox' => '0 0 560 740', 'districts' => array() );
+        if ( file_exists( $geo_path ) ) {
+            $decoded = json_decode( (string) file_get_contents( $geo_path ), true );
+            if ( is_array( $decoded ) && ! empty( $decoded['districts'] ) ) {
+                $map_geo_cache = $decoded;
+            }
+        }
+    }
+
+    $districts_geo = $map_geo_cache['districts'];
+    $geo_w         = (float) ( $map_geo_cache['width'] ?? 1120 );
+    $geo_h         = (float) ( $map_geo_cache['height'] ?? 1480 );
+    $view_box      = (string) ( $map_geo_cache['viewBox'] ?? '0 0 1120 1480' );
+    $dist_aliases  = pks_district_en_aliases();
+
+    $map_payload        = pks_compute_member_map_payload();
+    $cnt_all            = $map_payload['counts']['all'];
+    $tot_all            = (int) $map_payload['totals']['all']['members'];
+    $tot_general        = (int) $map_payload['totals']['general']['members'];
+    $tot_life           = (int) $map_payload['totals']['life']['members'];
+    $active_all_cnt     = (int) $map_payload['totals']['all']['active'];
+
+    $def_dist           = (string) $atts['default_district'];
+    if ( ! isset( $cnt_all[ $def_dist ] ) ) {
+        $def_dist = 'ঢাকা';
+    }
+    $init_res  = pks_query_district_members( $def_dist, 1, 50, '', 'all' );
+    $uid       = wp_unique_id( 'pks-mmap-' );
+    $user_svg  = '<svg class="pks-mmap-user-ico" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-4.14 0-7.5 2.01-7.5 4.5V20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-1.25c0-2.49-3.36-4.5-7.5-4.5Z"/></svg>';
+
+    ob_start();
+    ?>
+    <section id="<?php echo esc_attr( $uid ); ?>" class="pks-mmap is-3d alignwide" data-pks-member-map data-default-district="<?php echo esc_attr( $def_dist ); ?>" data-rest-url="<?php echo esc_url( rest_url( 'pks/v1/district-members' ) ); ?>" data-counts-url="<?php echo esc_url( rest_url( 'pks/v1/member-map-counts' ) ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
+        <div class="pks-mmap-header">
+            <div class="pks-mmap-brand">
+                <span class="pks-mmap-kicker"><?php echo esc_html( $atts['kicker'] ); ?></span>
+                <h2 class="pks-mmap-title"><?php echo esc_html( $atts['title'] ); ?></h2>
+                <p class="pks-mmap-sub">বাংলাদেশের ৬৪ জেলার জীবন্ত সদস্য মানচিত্র — যেকোনো জেলা বা সদস্য সংখ্যার আইকনে ক্লিক করলে ডান পাশে ওই জেলার সদস্যদের তালিকা খুলবে।</p>
+            </div>
+            <div class="pks-mmap-hud-right">
+                <div class="pks-mmap-kpis">
+                    <div class="pks-mmap-kpi">
+                        <strong data-mmap-kpi-members><?php echo esc_html( pks_bn_digits( $tot_all ) ); ?> জন</strong>
+                        <span>মোট নিবন্ধিত সদস্য</span>
+                    </div>
+                    <div class="pks-mmap-kpi is-green">
+                        <strong data-mmap-kpi-active><?php echo esc_html( pks_bn_digits( $active_all_cnt ) ); ?> / ৬৪</strong>
+                        <span>সক্রিয় জেলা</span>
+                    </div>
+                </div>
+                <div class="pks-mmap-toolbar-row">
+                    <div class="pks-mmap-tier-group" role="group" aria-label="সদস্য ধরন অনুযায়ী ম্যাপ ফিল্টার">
+                        <button type="button" class="pks-mmap-tier-btn is-active" data-mmap-tier="all" aria-pressed="true">সকল (<?php echo esc_html( pks_bn_digits( $tot_all ) ); ?>)</button>
+                        <button type="button" class="pks-mmap-tier-btn" data-mmap-tier="general" aria-pressed="false">সাধারণ (<?php echo esc_html( pks_bn_digits( $tot_general ) ); ?>)</button>
+                        <button type="button" class="pks-mmap-tier-btn" data-mmap-tier="life" aria-pressed="false">আজীবন (<?php echo esc_html( pks_bn_digits( $tot_life ) ); ?>)</button>
+                    </div>
+                    <div class="pks-mmap-search-wrap">
+                        <input type="search" class="pks-mmap-search" data-mmap-search placeholder="ম্যাপে জেলা খুঁজুন (যেমন: ঢাকা, Cumilla)..." aria-label="ম্যাপে জেলা খুঁজুন">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pks-mmap-workspace">
+            <div class="pks-mmap-stage" data-mmap-stage>
+                <div class="pks-mmap-stage-glow" aria-hidden="true"></div>
+                <div class="pks-mmap-top-controls">
+                    <button type="button" class="pks-mmap-ctrl-pill is-active" data-mmap-toggle-3d aria-pressed="true">৩ডি ভিউ</button>
+                    <button type="button" class="pks-mmap-ctrl-pill is-active" data-mmap-toggle-pins aria-pressed="true">সকল ৬৪ সংখ্যা</button>
+                </div>
+
+                <div class="pks-mmap-viewport" data-mmap-viewport>
+                    <div class="pks-mmap-plane" data-mmap-plane>
+                        <svg class="pks-mmap-svg" data-mmap-svg data-geo-w="<?php echo esc_attr( (string) $geo_w ); ?>" data-geo-h="<?php echo esc_attr( (string) $geo_h ); ?>" viewBox="<?php echo esc_attr( $view_box ); ?>" role="img" aria-label="বাংলাদেশের ৬৪ জেলার ইন্টারেক্টিভ ৩ডি মানচিত্র">
+                            <defs>
+                                <filter id="<?php echo esc_attr( $uid ); ?>-shadow" x="-15%" y="-15%" width="135%" height="135%">
+                                    <feDropShadow dx="0" dy="44" stdDeviation="24" flood-color="#000000" flood-opacity="0.62" />
+                                </filter>
+                                <g id="<?php echo esc_attr( $uid ); ?>-extrude-base">
+                                    <?php foreach ( $districts_geo as $dg ) : ?>
+                                        <path d="<?php echo esc_attr( $dg['d'] ); ?>" />
+                                    <?php endforeach; ?>
+                                </g>
+                            </defs>
+                            <g data-mmap-tilt transform="translate(<?php echo esc_attr( (string) ( $geo_w * 0.5 ) ); ?>, <?php echo esc_attr( (string) ( $geo_h * 0.5 ) ); ?>) scale(1, 0.86) skewX(-4) translate(<?php echo esc_attr( (string) ( -$geo_w * 0.5 ) ); ?>, <?php echo esc_attr( (string) ( -$geo_h * 0.5 ) ); ?>)">
+                                <use href="#<?php echo esc_attr( $uid ); ?>-extrude-base" class="pks-mmap-extrude-layer is-deep" transform="translate(0, 44)" aria-hidden="true" />
+                                <use href="#<?php echo esc_attr( $uid ); ?>-extrude-base" class="pks-mmap-extrude-layer is-mid" transform="translate(0, 26)" aria-hidden="true" />
+                                <use href="#<?php echo esc_attr( $uid ); ?>-extrude-base" class="pks-mmap-extrude-layer is-rim" transform="translate(0, 10)" aria-hidden="true" />
+                                <g class="pks-mmap-top-layer" filter="url(#<?php echo esc_attr( $uid ); ?>-shadow)">
+                                    <?php foreach ( $districts_geo as $dg ) :
+                                        $bn_d    = (string) $dg['bn'];
+                                        $en_d    = (string) $dg['en'];
+                                        $alias_d = $dist_aliases[ $bn_d ] ?? strtolower( $en_d );
+                                        $c_val   = (int) ( $cnt_all[ $bn_d ] ?? 0 );
+                                        $tier_d  = $c_val >= 15 ? '3' : ( $c_val >= 4 ? '2' : ( $c_val >= 1 ? '1' : '0' ) );
+                                        $is_sel  = ( $bn_d === $def_dist );
+                                        ?>
+                                        <path
+                                            class="pks-mmap-dist<?php echo $is_sel ? ' is-selected' : ''; ?>"
+                                            d="<?php echo esc_attr( $dg['d'] ); ?>"
+                                            data-mmap-dist="<?php echo esc_attr( $bn_d ); ?>"
+                                            data-mmap-en="<?php echo esc_attr( $alias_d ); ?>"
+                                            data-density="<?php echo esc_attr( $tier_d ); ?>"
+                                            tabindex="0"
+                                            role="button"
+                                            aria-label="<?php echo esc_attr( $bn_d . ' জেলা: ' . pks_bn_digits( $c_val ) . ' জন সদস্য' ); ?>"
+                                        />
+                                    <?php endforeach; ?>
+                                </g>
+                            </g>
+                        </svg>
+
+                        <div class="pks-mmap-pins" data-mmap-pins>
+                            <?php foreach ( $districts_geo as $dg ) :
+                                $bn_d    = (string) $dg['bn'];
+                                $c_val   = (int) ( $cnt_all[ $bn_d ] ?? 0 );
+                                $cx_raw  = (float) $dg['cx'];
+                                $cy_raw  = (float) $dg['cy'];
+                                $cx_pct  = round( ( $cx_raw / $geo_w ) * 100, 3 );
+                                $cy_pct  = round( ( $cy_raw / $geo_h ) * 100, 3 );
+                                $is_sel  = ( $bn_d === $def_dist );
+                                $pin_cls = 'pks-mmap-pin' . ( $c_val > 0 ? ' is-active-dist' : ' is-zero-dist' ) . ( $c_val >= 15 ? ' is-hotspot' : '' ) . ( $is_sel ? ' is-selected' : '' );
+                                ?>
+                                <button
+                                    type="button"
+                                    class="<?php echo esc_attr( $pin_cls ); ?>"
+                                    style="left:<?php echo esc_attr( $cx_pct ); ?>%;top:<?php echo esc_attr( $cy_pct ); ?>%;"
+                                    data-mmap-pin="<?php echo esc_attr( $bn_d ); ?>"
+                                    data-cx="<?php echo esc_attr( (string) $cx_raw ); ?>"
+                                    data-cy="<?php echo esc_attr( (string) $cy_raw ); ?>"
+                                    title="<?php echo esc_attr( $bn_d . ' জেলা · ' . pks_bn_digits( $c_val ) . ' জন' ); ?>"
+                                    aria-label="<?php echo esc_attr( $bn_d . ' জেলা · ' . pks_bn_digits( $c_val ) . ' জন সদস্য দেখতে ক্লিক করুন' ); ?>"
+                                >
+                                    <?php echo $user_svg; ?>
+                                    <span class="pks-mmap-pin-cnt"><?php echo esc_html( pks_bn_digits( $c_val ) ); ?></span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pks-mmap-tooltip" data-mmap-tooltip hidden></div>
+
+                <div class="pks-mmap-bottom-bar">
+                    <div class="pks-mmap-legend" aria-label="সদস্য ঘনত্ব নির্দেশিকা">
+                        <span class="pks-mmap-leg-item"><i class="is-d0"></i> ০</span>
+                        <span class="pks-mmap-leg-item"><i class="is-d1"></i> ১–৩</span>
+                        <span class="pks-mmap-leg-item"><i class="is-d2"></i> ৪–১৪</span>
+                        <span class="pks-mmap-leg-item"><i class="is-d3"></i> ১৫+</span>
+                    </div>
+                    <div class="pks-mmap-zoom-bar">
+                        <button type="button" class="pks-mmap-zbtn" data-mmap-zoom="out" aria-label="জুম আউট">−</button>
+                        <span class="pks-mmap-zlbl" data-mmap-zoom-lbl>১.০×</span>
+                        <button type="button" class="pks-mmap-zbtn" data-mmap-zoom="reset" aria-label="ভিউ রিসেট">রিসেট</button>
+                        <button type="button" class="pks-mmap-zbtn" data-mmap-zoom="in" aria-label="জুম ইন">+</button>
+                    </div>
+                </div>
+                <div class="pks-mmap-hint-pill">ড্র্যাগ করে সরান · জুম ও জেলায় ক্লিক করে তালিকা দেখুন</div>
+            </div>
+
+            <aside class="pks-mmap-drawer" data-mmap-drawer aria-label="নির্বাচিত জেলার সদস্য তালিকা">
+                <div class="pks-mmap-drawer-hdr">
+                    <div class="pks-mmap-drawer-top">
+                        <span class="pks-mmap-drawer-badge">নির্বাচিত জেলা</span>
+                        <a class="pks-mmap-drawer-apply" data-mmap-apply-link href="<?php echo esc_url( '/membership/?district=' . rawurlencode( $def_dist ) ); ?>">+ সদস্য আবেদন</a>
+                    </div>
+                    <h3 class="pks-mmap-drawer-title" data-mmap-drawer-title><?php echo esc_html( $def_dist . ' জেলা' ); ?></h3>
+                    <div class="pks-mmap-drawer-stat">
+                        <?php echo $user_svg; ?>
+                        <span data-mmap-drawer-count><?php echo esc_html( pks_bn_digits( (int) $init_res['total'] ) ); ?> জন নিবন্ধিত সদস্য</span>
+                    </div>
+                    <div class="pks-mmap-drawer-search-box">
+                        <input type="search" class="pks-mmap-drawer-search" data-mmap-member-search placeholder="এই জেলার সদস্যের নাম বা নং খুঁজুন..." aria-label="এই জেলার সদস্য খুঁজুন">
+                    </div>
+                </div>
+
+                <div class="pks-mmap-drawer-body">
+                    <div class="pks-mmap-drawer-status" data-mmap-drawer-status><?php echo esc_html( $def_dist . ' জেলার অনুমোদিত সদস্য তালিকা' ); ?></div>
+                    <div class="pks-mmap-drawer-list" data-mmap-drawer-list>
+                        <?php foreach ( $init_res['members'] as $mem ) :
+                            $m_init = mb_substr( $mem['name_bn'], 0, 1 );
+                            ?>
+                            <a class="pks-mmap-mcard" href="<?php echo esc_url( $mem['link'] ); ?>">
+                                <span class="pks-mmap-mava">
+                                    <?php if ( $mem['avatar_url'] ) : ?>
+                                        <img src="<?php echo esc_url( $mem['avatar_url'] ); ?>" alt="<?php echo esc_attr( $mem['name_bn'] ); ?>" decoding="async">
+                                    <?php else : ?>
+                                        <span><?php echo esc_html( $m_init ); ?></span>
+                                    <?php endif; ?>
+                                </span>
+                                <span class="pks-mmap-minfo">
+                                    <strong><?php echo esc_html( $mem['name_bn'] ); ?></strong>
+                                    <?php if ( $mem['name_en'] ) : ?>
+                                        <small><?php echo esc_html( $mem['name_en'] ); ?></small>
+                                    <?php endif; ?>
+                                    <em><?php echo esc_html( $mem['employer'] ); ?><?php echo $mem['present_addr'] ? ' · ' . esc_html( $mem['present_addr'] ) : ''; ?></em>
+                                    <span class="pks-mmap-mmeta">
+                                        <span class="pks-mmap-mtier <?php echo $mem['is_life'] ? 'is-life' : ''; ?>"><?php echo esc_html( $mem['tier'] ); ?></span>
+                                        <span class="pks-mmap-mno"><?php echo esc_html( $mem['mno'] ); ?></span>
+                                    </span>
+                                </span>
+                                <span class="pks-mmap-marrow" aria-hidden="true">›</span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="pks-mmap-drawer-empty" data-mmap-drawer-empty<?php echo ! empty( $init_res['members'] ) ? ' hidden' : ''; ?>>
+                        <strong data-mmap-empty-msg><?php echo esc_html( $def_dist . ' জেলায় কোনো সদস্য পাওয়া যায়নি (০ জন)' ); ?></strong>
+                        <p>নতুন সদস্য অনুমোদিত হলে স্বয়ংক্রিয়ভাবে ম্যাপ ও তালিকায় যুক্ত হবে।</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <script type="application/json" data-mmap-counts><?php echo wp_json_encode( $map_payload, JSON_UNESCAPED_UNICODE ); ?></script>
     </section>
     <?php
     return ob_get_clean();
@@ -1624,24 +2244,84 @@ add_filter( 'the_content', function ( $content ) {
 add_action( 'add_meta_boxes', function () {
     add_meta_box(
         'pks_profile_serial_meta',
-        'সদস্য নং ও পরিচিতি তথ্য',
+        'সদস্য নং, কমিটি অবস্থান ও পরিচিতি তথ্য (অটো-রাউটিং)',
         function ( $post ) {
             wp_nonce_field( 'pks_save_profile_meta', 'pks_profile_meta_nonce' );
+            $catalog       = pks_member_group_catalog();
+            $current_terms = wp_get_object_terms( $post->ID, 'pks_member_group', array( 'fields' => 'slugs' ) );
+            if ( is_wp_error( $current_terms ) ) {
+                $current_terms = array();
+            }
+            if ( 'auto-draft' === $post->post_status && empty( $current_terms ) ) {
+                $current_terms = array( 'member' );
+            }
+            ?>
+            <div style="background:#f6fbf8;border:1px solid #cce3d6;border-radius:8px;padding:12px 14px;margin-bottom:14px;">
+                <p style="margin:0 0 8px;font-weight:600;color:#0e5e40;">কোন কোন মেনু ও পেজে দেখানো হবে? (প্রয়োজন অনুযায়ী একাধিক টিক দিন — সেভ করলেই স্বয়ংক্রিয়ভাবে নির্দিষ্ট মেনুতে যুক্ত হবে)</p>
+                <input type="hidden" name="pks_group_checkboxes_submitted" value="1">
+                <input type="hidden" id="pks_group_touched" name="pks_group_touched" value="0">
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;">
+                    <?php foreach ( $catalog as $slug => $info ) :
+                        $checked = in_array( $slug, $current_terms, true );
+                        ?>
+                        <label style="display:flex;align-items:flex-start;gap:6px;background:#fff;border:1px solid #d9e7df;border-radius:6px;padding:6px 8px;cursor:pointer;">
+                            <input type="checkbox" name="pks_group_slugs[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $checked ); ?> onchange="var t=document.getElementById('pks_group_touched');if(t)t.value='1';" style="margin-top:3px;">
+                            <span>
+                                <strong><?php echo esc_html( $info['label'] ); ?></strong><br>
+                                <small style="color:#5c6f65;">পাবলিক লিংক: <code><?php echo esc_html( $info['route'] ); ?></code></small>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php
             $fields = array(
-                '_pks_member_no'           => 'সদস্য নং (যেমন: PKS-2026-001, CCN-01)',
+                '_pks_member_no'           => 'সদস্য নং (খালি রাখলে অটো নম্বর: PKS-2026-XXX)',
                 '_pks_member_name_bn'      => 'বাংলা পূর্ণ নাম',
-                '_pks_member_tier'         => 'পদবি / সদস্য ধরন',
+                '_pks_member_tier'         => 'পদবি / সদস্য ধরন (যেমন: সাধারণ সদস্য, আজীবন সদস্য, সভাপতি)',
                 '_pks_extra_roles'         => 'অন্যান্য পদবি / অতিরিক্ত দায়িত্বসমূহ (| দিয়ে আলাদা করুন)',
                 '_pks_member_employer'     => 'সাবেক দপ্তর / কর্মস্থল',
                 '_pks_member_present_addr' => 'বর্তমান ঠিকানা / কর্মপরিধি',
-                '_pks_member_district'     => 'জেলা',
-                '_pks_member_division'     => 'বিভাগ',
+                '_pks_member_district'     => 'জেলা (৬৪ জেলা · ম্যাপ ও জেলা কমিটির জন্য)',
+                '_pks_member_upazila'      => 'উপজেলা (৪৯৫ উপজেলা · উপজেলা কমিটির জন্য)',
+                '_pks_member_division'     => 'বিভাগ (৮ বিভাগ · বিভাগীয় কমিটির জন্য)',
             );
+            echo '<datalist id="pks-admin-districts">';
+            foreach ( pks_all_districts_flat() as $ad_dist ) {
+                echo '<option value="' . esc_attr( $ad_dist ) . '">';
+            }
+            echo '</datalist>';
+
+            echo '<datalist id="pks-admin-divisions">';
+            foreach ( array_keys( pks_district_division_map() ) as $ad_div ) {
+                echo '<option value="' . esc_attr( $ad_div ) . '">';
+            }
+            echo '</datalist>';
+
+            echo '<datalist id="pks-admin-upazilas">';
+            foreach ( pks_all_upazilas_list() as $ad_upz ) {
+                $u_bn   = trim( (string) ( $ad_upz['bn'] ?? '' ) );
+                $u_dist = trim( (string) ( $ad_upz['dist'] ?? '' ) );
+                if ( '' !== $u_bn ) {
+                    $opt_val = '' !== $u_dist ? ( $u_bn . ' (' . $u_dist . ')' ) : $u_bn;
+                    echo '<option value="' . esc_attr( $opt_val ) . '">';
+                }
+            }
+            echo '</datalist>';
+
             echo '<table class="form-table" role="presentation">';
             foreach ( $fields as $key => $label ) {
-                $val = get_post_meta( $post->ID, $key, true );
+                $val  = get_post_meta( $post->ID, $key, true );
+                $list = '';
+                if ( '_pks_member_district' === $key ) {
+                    $list = ' list="pks-admin-districts" placeholder="জেলা লিখুন বা তালিকা থেকে বেছে নিন"';
+                } elseif ( '_pks_member_upazila' === $key ) {
+                    $list = ' list="pks-admin-upazilas" placeholder="উপজেলা লিখুন (যেমন: সাভার)"';
+                } elseif ( '_pks_member_division' === $key ) {
+                    $list = ' list="pks-admin-divisions" placeholder="জেলা দিলে বিভাগ অটো যুক্ত হবে"';
+                }
                 echo '<tr><th><label for="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th>';
-                echo '<td><input type="text" class="regular-text" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( $val ) . '"></td></tr>';
+                echo '<td><input type="text" class="regular-text" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( $val ) . '"' . $list . '></td></tr>';
             }
             echo '</table>';
         },
@@ -1661,7 +2341,7 @@ add_action( 'save_post_pks_profile', function ( $post_id ) {
     if ( ! current_user_can( 'edit_post', $post_id ) ) {
         return;
     }
-    $keys = array( '_pks_member_no', '_pks_member_name_bn', '_pks_member_tier', '_pks_extra_roles', '_pks_member_employer', '_pks_member_present_addr', '_pks_member_district', '_pks_member_division' );
+    $keys = array( '_pks_member_no', '_pks_member_name_bn', '_pks_member_tier', '_pks_extra_roles', '_pks_member_employer', '_pks_member_present_addr', '_pks_member_district', '_pks_member_upazila', '_pks_member_division' );
     foreach ( $keys as $key ) {
         if ( isset( $_POST[ $key ] ) ) {
             $val = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
@@ -1679,6 +2359,44 @@ add_action( 'save_post_pks_profile', function ( $post_id ) {
             update_post_meta( $post_id, $key, $val );
         }
     }
+
+    $saved_dist = trim( (string) get_post_meta( $post_id, '_pks_member_district', true ) );
+    $saved_upz  = trim( (string) get_post_meta( $post_id, '_pks_member_upazila', true ) );
+    $saved_addr = trim( (string) get_post_meta( $post_id, '_pks_member_present_addr', true ) );
+    $saved_div  = trim( (string) get_post_meta( $post_id, '_pks_member_division', true ) );
+
+    if ( '' !== $saved_upz ) {
+        $resolved_u = pks_resolve_upazila_entry( $saved_upz, $saved_dist );
+        if ( $resolved_u['bn'] !== $saved_upz ) {
+            $saved_upz = $resolved_u['bn'];
+            update_post_meta( $post_id, '_pks_member_upazila', $saved_upz );
+        }
+        if ( '' === $saved_dist && '' !== $resolved_u['dist'] ) {
+            $saved_dist = $resolved_u['dist'];
+            update_post_meta( $post_id, '_pks_member_district', $saved_dist );
+        }
+    }
+    if ( '' === $saved_dist && '' !== $saved_addr && function_exists( 'pks_extract_district' ) ) {
+        $saved_dist = pks_extract_district( '', $saved_addr );
+        if ( $saved_dist ) {
+            update_post_meta( $post_id, '_pks_member_district', $saved_dist );
+        }
+    }
+    if ( '' === $saved_div && '' !== $saved_dist && function_exists( 'pks_district_to_division' ) ) {
+        update_post_meta( $post_id, '_pks_member_division', pks_district_to_division( $saved_dist, $saved_addr ) );
+    }
+
+    $valid_slugs = array_keys( pks_member_group_catalog() );
+    if ( isset( $_POST['pks_group_checkboxes_submitted'], $_POST['pks_group_touched'] ) && '1' === $_POST['pks_group_checkboxes_submitted'] && '1' === $_POST['pks_group_touched'] ) {
+        $chosen = isset( $_POST['pks_group_slugs'] ) ? array_map( 'sanitize_text_field', wp_unslash( (array) $_POST['pks_group_slugs'] ) ) : array();
+        $clean  = array_values( array_intersect( $chosen, $valid_slugs ) );
+        if ( empty( $clean ) && 'publish' === get_post_status( $post_id ) ) {
+            $clean = array( 'member' );
+        }
+        wp_set_object_terms( $post_id, $clean, 'pks_member_group', false );
+    } elseif ( 'publish' === get_post_status( $post_id ) && ! has_term( $valid_slugs, 'pks_member_group', $post_id ) ) {
+        wp_set_object_terms( $post_id, array( 'member' ), 'pks_member_group', false );
+    }
 } );
 
 add_filter( 'manage_pks_profile_posts_columns', function ( $columns ) {
@@ -1686,7 +2404,8 @@ add_filter( 'manage_pks_profile_posts_columns', function ( $columns ) {
     foreach ( $columns as $k => $v ) {
         $new[ $k ] = $v;
         if ( 'title' === $k ) {
-            $new['pks_serial'] = 'সদস্য নং';
+            $new['pks_serial']   = 'সদস্য নং';
+            $new['pks_location'] = 'জেলা / উপজেলা';
         }
     }
     return $new;
@@ -1696,5 +2415,15 @@ add_action( 'manage_pks_profile_posts_custom_column', function ( $column, $post_
     if ( 'pks_serial' === $column ) {
         $mno = get_post_meta( $post_id, '_pks_member_no', true );
         echo '<strong>' . esc_html( $mno ?: '—' ) . '</strong>';
+    } elseif ( 'pks_location' === $column ) {
+        $d = get_post_meta( $post_id, '_pks_member_district', true );
+        $u = get_post_meta( $post_id, '_pks_member_upazila', true );
+        $v = get_post_meta( $post_id, '_pks_member_division', true );
+        echo esc_html( $d ?: '—' );
+        if ( $u ) {
+            echo '<br><small>উপজেলা: ' . esc_html( $u ) . '</small>';
+        } elseif ( $v ) {
+            echo '<br><small>' . esc_html( $v ) . '</small>';
+        }
     }
 }, 10, 2 );
