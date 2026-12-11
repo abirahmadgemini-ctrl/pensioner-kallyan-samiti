@@ -155,13 +155,15 @@
         if (!matched) {
             const fallbackParent =
                 curPath.startsWith('/demand/') ? '/about/' :
-                curPath.startsWith('/profile/') || curPath.startsWith('/member-group/') ? '/committee/' :
-                curPath.startsWith('/updates/') ? '/news/' :
-                curPath.startsWith('/gallery') ? '/gallery/' : '';
+                curPath.startsWith('/profile/') || curPath.startsWith('/member-group/') || curPath.startsWith('/city-corporation') || curPath.startsWith('/divisional-committees') ? '/committee/' :
+                curPath.startsWith('/updates/') || curPath.startsWith('/news/') || curPath.startsWith('/notices/') ? '/publications/' :
+                curPath.startsWith('/gallery') ? '/photo-gallery/' : '';
             if (fallbackParent) {
                 topNavItems.forEach((li) => {
-                    const topA = li.querySelector(':scope > a[href]');
-                    if (topA && normPath(topA.getAttribute('href')) === fallbackParent) {
+                    const hasMatch = Array.from(li.querySelectorAll('a[href]')).some(
+                        (a) => normPath(a.getAttribute('href')) === fallbackParent
+                    );
+                    if (hasMatch) {
                         li.classList.add('is-pks-current');
                     }
                 });
@@ -170,16 +172,77 @@
     }
 
     /* ======================================================================
-       1b. Mega-Menu Hover-Intent (keeps dropdown open while moving cursor down)
+       1b. Dropdown-Only Top Parents (Hover-Intent + Toggle Click, No Page Navigation)
        ====================================================================== */
     const navItems = Array.from(document.querySelectorAll('.primary-nav .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
     let closeTimer = null;
+    function setDesktopItemOpen(item, open) {
+        item.classList.toggle('is-pks-open', open);
+        const trig = item.querySelector(':scope > .wp-block-navigation-item__content');
+        if (trig) trig.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function collapseNestedSubmenus(scope, except) {
+        const list = scope
+            ? scope.querySelectorAll('.wp-block-navigation__submenu-container .wp-block-navigation-item.has-child')
+            : document.querySelectorAll('.primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item.has-child');
+        list.forEach((sub) => {
+            if (except && sub === except) return;
+            sub.classList.add('is-sub-collapsed');
+            const b = sub.querySelector(':scope > .pks-sub-toggle');
+            if (b) {
+                b.setAttribute('aria-expanded', 'false');
+                b.textContent = '▸';
+            }
+            const l = sub.querySelector(':scope > .wp-block-navigation-item__content');
+            if (l) l.setAttribute('aria-expanded', 'false');
+        });
+    }
     function closeAllSubmenus(except) {
         navItems.forEach((item) => {
-            if (item !== except) item.classList.remove('is-pks-open');
+            if (item !== except) {
+                setDesktopItemOpen(item, false);
+                collapseNestedSubmenus(item, null);
+            }
         });
     }
     navItems.forEach((item) => {
+        const triggerEl = item.querySelector(':scope > .wp-block-navigation-item__content');
+        if (triggerEl) {
+            if (triggerEl.tagName === 'A') {
+                triggerEl.setAttribute('href', '#');
+            }
+            triggerEl.setAttribute('role', 'button');
+            triggerEl.setAttribute('aria-haspopup', 'true');
+            triggerEl.setAttribute('aria-expanded', 'false');
+            triggerEl.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (window.innerWidth <= 960) return;
+                e.stopPropagation();
+                if (closeTimer) {
+                    window.clearTimeout(closeTimer);
+                    closeTimer = null;
+                }
+                const alreadyClickedOpen = item.dataset.pksClickOpen === '1' && item.classList.contains('is-pks-open');
+                closeAllSubmenus(item);
+                navItems.forEach((other) => { if (other !== item) delete other.dataset.pksClickOpen; });
+                if (alreadyClickedOpen) {
+                    delete item.dataset.pksClickOpen;
+                    setDesktopItemOpen(item, false);
+                } else {
+                    item.dataset.pksClickOpen = '1';
+                    setDesktopItemOpen(item, true);
+                }
+            });
+            triggerEl.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    triggerEl.click();
+                } else if (e.key === 'Escape') {
+                    delete item.dataset.pksClickOpen;
+                    setDesktopItemOpen(item, false);
+                }
+            });
+        }
         item.addEventListener('mouseenter', () => {
             if (window.innerWidth <= 960) return;
             if (closeTimer) {
@@ -187,21 +250,36 @@
                 closeTimer = null;
             }
             closeAllSubmenus(item);
-            item.classList.add('is-pks-open');
+            setDesktopItemOpen(item, true);
         });
         item.addEventListener('mouseleave', () => {
             if (window.innerWidth <= 960) return;
+            delete item.dataset.pksClickOpen;
             closeTimer = window.setTimeout(() => {
-                item.classList.remove('is-pks-open');
+                setDesktopItemOpen(item, false);
+                collapseNestedSubmenus(item, null);
             }, 340);
         });
     });
+    document.addEventListener('click', (e) => {
+        if (window.innerWidth <= 960) return;
+        if (!e.target.closest('.primary-nav .wp-block-navigation-item.has-child')) {
+            navItems.forEach((item) => delete item.dataset.pksClickOpen);
+            closeAllSubmenus(null);
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            navItems.forEach((item) => delete item.dataset.pksClickOpen);
+            closeAllSubmenus(null);
+        }
+    });
 
-    /* Nested 3rd-level submenu (News -> TV News / Newspaper / Online Portal): flyout dropdown on desktop, click-expand on mobile */
+    /* Nested 3rd-level submenus (City Corp, Divisional, News, Notices, Member Guide, etc.): dropdown-only toggle on both desktop and mobile */
     document.querySelectorAll('.primary-nav .wp-block-navigation__submenu-container .wp-block-navigation-item.has-child').forEach((subParent) => {
         const subMenu = subParent.querySelector(':scope > .wp-block-navigation__submenu-container');
         if (!subMenu) return;
-        const parentLink = subParent.querySelector(':scope > a.wp-block-navigation-item__content');
+        const parentLink = subParent.querySelector(':scope > .wp-block-navigation-item__content');
         const parentLabel = parentLink ? parentLink.textContent.trim() : 'উপ-মেনু';
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -211,13 +289,41 @@
         btn.textContent = '▸';
         subParent.classList.add('is-sub-collapsed');
 
+        function setSubOpen(isOpen) {
+            subParent.classList.toggle('is-sub-collapsed', !isOpen);
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            btn.textContent = isOpen ? '▾' : '▸';
+            if (parentLink) parentLink.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
         function toggleSub(e) {
             e.preventDefault();
             e.stopPropagation();
-            const collapsed = subParent.classList.toggle('is-sub-collapsed');
-            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-            btn.textContent = collapsed ? '▸' : '▾';
+            const willOpen = subParent.classList.contains('is-sub-collapsed');
+            const topParent = subParent.closest('.wp-block-navigation__container > .wp-block-navigation-item');
+            if (willOpen && topParent) collapseNestedSubmenus(topParent, subParent);
+            setSubOpen(willOpen);
         }
+
+        if (parentLink) {
+            if (parentLink.tagName === 'A') {
+                parentLink.setAttribute('href', '#');
+            }
+            parentLink.setAttribute('role', 'button');
+            parentLink.setAttribute('aria-haspopup', 'true');
+            parentLink.setAttribute('aria-expanded', 'false');
+            parentLink.addEventListener('click', toggleSub);
+            parentLink.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    toggleSub(e);
+                }
+            });
+        }
+        subParent.addEventListener('mouseenter', () => {
+            if (window.innerWidth <= 960) return;
+            const topParent = subParent.closest('.wp-block-navigation__container > .wp-block-navigation-item');
+            if (topParent) collapseNestedSubmenus(topParent, subParent);
+        });
 
         btn.addEventListener('click', toggleSub);
         subParent.insertBefore(btn, subMenu);
@@ -247,7 +353,7 @@
         topMobileItems.forEach((item) => {
             const subMenu = item.querySelector(':scope > .wp-block-navigation__submenu-container');
             if (!subMenu) return;
-            const linkEl = item.querySelector(':scope > a.wp-block-navigation-item__content');
+            const linkEl = item.querySelector(':scope > .wp-block-navigation-item__content');
             const lblText = linkEl ? linkEl.textContent.trim() : 'মেনু';
             const togBtn = document.createElement('button');
             togBtn.type = 'button';
@@ -257,7 +363,7 @@
             togBtn.textContent = '▾';
             item.classList.add('is-mnav-collapsed');
 
-            togBtn.addEventListener('click', (e) => {
+            function toggleMobileAccordion(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 const willExpand = item.classList.contains('is-mnav-collapsed');
@@ -268,13 +374,24 @@
                         ob.setAttribute('aria-expanded', 'false');
                         ob.textContent = '▾';
                     }
+                    const ol = other.querySelector(':scope > .wp-block-navigation-item__content');
+                    if (ol) ol.setAttribute('aria-expanded', 'false');
                 });
                 if (willExpand) {
                     item.classList.remove('is-mnav-collapsed');
                     togBtn.setAttribute('aria-expanded', 'true');
                     togBtn.textContent = '▴';
+                    if (linkEl) linkEl.setAttribute('aria-expanded', 'true');
                 }
-            });
+            }
+
+            togBtn.addEventListener('click', toggleMobileAccordion);
+            if (linkEl) {
+                linkEl.addEventListener('click', (e) => {
+                    if (window.innerWidth > 960) return;
+                    toggleMobileAccordion(e);
+                });
+            }
 
             item.insertBefore(togBtn, subMenu);
         });
