@@ -641,7 +641,7 @@
     // Homepage Notice Card Beside Registration Form (সদস্য নিবন্ধন ফর্মের পাশে জরুরি নোটিশ কার্ড)
     const regInnerEl = document.querySelector('.pks-reg-section-inner');
     const heroSliderEl = document.querySelector('.pks-hero-slider');
-    const noticeBoardEl = document.querySelector('.pks-notice-board');
+    const noticeBoardEl = document.querySelector('.pks-hero-notice-source, .pks-notice-board');
     const noticeHostEl = regInnerEl || heroSliderEl;
     if (noticeHostEl && noticeBoardEl && !document.querySelector('.pks-hero-notice-pop')) {
         const collectItems = (sel) => Array.from(noticeBoardEl.querySelectorAll(`${sel} .wp-block-post`)).slice(0, 3).map((post) => {

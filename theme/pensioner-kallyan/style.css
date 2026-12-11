@@ -9843,6 +9843,12 @@ body:has(.pks-header-shell) .homepage-cover {
   margin-inline: auto !important;
 }
 
+.pks-hero-notice-source {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 .pks-reg-section-inner:has(.pks-hero-notice-pop:not([hidden])) {
   max-width: 1220px !important;
   display: grid !important;

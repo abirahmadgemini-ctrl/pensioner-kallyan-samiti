@@ -348,8 +348,15 @@ cover_stats_card = group(
     'full',
 )
 
+hero_notice_source = group(
+    group(query('post', 3, 'pks-notice-grid', 'notices', query_id=2), 'pks-notice-panel is-panel-samiti is-active')
+    + group(query('post', 3, 'pks-notice-grid', 'govt-notices', query_id=4), 'pks-notice-panel is-panel-govt'),
+    'pks-hero-notice-source',
+    'full',
+)
+
 reg_section = group(
-    group(quick_reg_card, 'pks-reg-section-inner', 'wide'),
+    group(quick_reg_card, 'pks-reg-section-inner', 'wide') + hero_notice_source,
     'section-band pks-reg-section',
     'full',
 )

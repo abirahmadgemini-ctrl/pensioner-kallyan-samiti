@@ -91,6 +91,8 @@ for text_marker in [
 ]:
     assert text_marker in homepage_text, text_marker
 assert 'নোটিশ বোর্ড (Notice Board)' not in homepage_text, 'Notice Board section should be removed from homepage'
+assert 'pks-notice-board' not in homepage, 'Notice Board block should be removed from homepage'
+assert 'pks-hero-notice-source' in homepage, 'Hero Urgent Notice data source should be present on homepage'
 assert 'সাধারণ সদস্যদের জেলাভিত্তিক তালিকা (পৃষ্ঠা' not in homepage
 assert 'সর্বশেষ সংবাদ ও নোটিশ বোর্ড' not in homepage, 'Combined News/Notice heading should be split'
 print('All homepage sections, hero slider, navigation, and two-tier footer rendered.')
