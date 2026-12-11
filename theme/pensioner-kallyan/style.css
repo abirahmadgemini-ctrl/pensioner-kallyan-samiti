@@ -10210,9 +10210,30 @@ body:not(:has(.homepage-cover, .pks-keep-cover)) main {
   padding-top: 96px !important;
 }
 
+body.admin-bar .wp-site-blocks > header,
+body.admin-bar header.wp-block-template-part,
+body.admin-bar .site-header {
+  top: 32px !important;
+}
+
+body.admin-bar:not(:has(.homepage-cover, .pks-keep-cover)) main {
+  padding-top: 128px !important;
+}
+
 @media (max-width: 960px) {
   body:not(:has(.homepage-cover, .pks-keep-cover)) main {
     padding-top: 84px !important;
+  }
+}
+
+@media (max-width: 782px) {
+  body.admin-bar .wp-site-blocks > header,
+  body.admin-bar header.wp-block-template-part,
+  body.admin-bar .site-header {
+    top: 46px !important;
+  }
+  body.admin-bar:not(:has(.homepage-cover, .pks-keep-cover)) main {
+    padding-top: 130px !important;
   }
 }
 
@@ -12031,5 +12052,307 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
   }
   .pks-mmap-drawer-body {
     padding: 0.8rem 0.9rem 1rem;
+  }
+}
+
+/* Simple & Clean Verbatim Document List Layout (.pks-pdf-doc) */
+.pks-pdf-doc {
+  margin: 0 auto 2rem !important;
+  max-width: min(920px, 100%) !important;
+  width: 100% !important;
+  background: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 14px !important;
+  padding: clamp(1.35rem, 3.2vw, 2.4rem) clamp(1.15rem, 3.8vw, 2.75rem) !important;
+  box-shadow: 0 4px 16px rgba(15, 35, 28, 0.05) !important;
+  box-sizing: border-box !important;
+}
+
+.pks-pdf-doc > .pks-pdf-doc-title {
+  margin: 0 0 1.25rem !important;
+  max-width: none !important;
+  width: 100% !important;
+  font-size: clamp(1.35rem, 2.2vw, 1.72rem) !important;
+  font-weight: 700 !important;
+  color: #102820 !important;
+  text-align: center;
+  padding-bottom: 0.85rem;
+  border-bottom: 2px solid #CBD5E1;
+}
+
+.pks-pdf-doc > .pks-pdf-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.72rem !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.pks-pdf-grid > .pks-pdf-item {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: 0.55rem;
+  max-width: none !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  margin-block-start: 0 !important;
+  margin-block-end: 0 !important;
+  padding: 0.25rem 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box;
+}
+
+.pks-pdf-num {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  display: inline-block !important;
+  min-width: 1.95rem;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: #0F2920 !important;
+  font-size: 1.03rem !important;
+  font-weight: 700 !important;
+  line-height: 1.72 !important;
+}
+
+.pks-pdf-body {
+  min-width: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.pks-pdf-body > * {
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+.pks-pdf-body p {
+  margin: 0 !important;
+  font-size: 1.03rem;
+  line-height: 1.72;
+  color: #1E293B;
+}
+
+.pks-pdf-subhead {
+  display: inline-block;
+  margin: 0 0 0.28rem !important;
+  padding-bottom: 1px;
+  border-bottom: 1px solid #CBD5E1;
+  font-size: 1.04rem !important;
+  font-weight: 700 !important;
+  color: #0F2920 !important;
+}
+
+.pks-pdf-sublist {
+  margin: 0.5rem 0 0.15rem !important;
+  padding: 0.15rem 0 0 0.65rem !important;
+  border-top: 0 !important;
+  list-style: none !important;
+  display: grid;
+  gap: 0.38rem;
+}
+
+.pks-pdf-sublist li {
+  font-size: 0.99rem;
+  line-height: 1.68;
+  color: #334155;
+}
+
+@media (max-width: 760px) {
+  .pks-pdf-doc {
+    padding: 1.15rem 1rem !important;
+    border-radius: 12px !important;
+  }
+  .pks-pdf-doc > .pks-pdf-grid {
+    gap: 0.65rem !important;
+  }
+}
+
+/* Bottom Print Button & Drawer Print Integration */
+.pks-home-print-wrap {
+  padding-block: 0.75rem 1.75rem;
+}
+
+.pks-home-print-wrap .pks-page-share-bar {
+  justify-content: center;
+}
+
+.pks-share-btn.is-print {
+  background: #F1F5F9;
+  color: #0F4C36;
+  border-color: #CBD5E1;
+}
+
+.pks-share-btn.is-print:hover,
+.pks-share-btn.is-print:focus-visible {
+  background: #0F4C36;
+  color: #FFFFFF;
+  border-color: #0F4C36;
+}
+
+.pks-a11y-drawer {
+  z-index: 10050 !important;
+}
+
+body.admin-bar .pks-a11y-drawer {
+  top: 32px !important;
+  height: calc(100vh - 32px) !important;
+  z-index: 10050 !important;
+}
+
+.pks-print-letterhead {
+  display: none;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #wpadminbar,
+  header.wp-block-template-part,
+  .site-header,
+  footer,
+  .wp-block-template-part-footer,
+  .pks-back-bar,
+  .pks-page-share-wrap,
+  .pks-profile-share,
+  .pks-scroll-top,
+  .pks-reg-fab,
+  .pks-a11y-fab,
+  .pks-a11y-drawer,
+  .pks-reading-line,
+  .pks-reading-mask,
+  .pks-lightbox,
+  .pks-share-modal,
+  .pks-ss-modal,
+  .pks-crimson-ribbon,
+  .pks-print-controls,
+  .wp-block-buttons,
+  main .subpage-cover,
+  .pks-dhub-search-wrap,
+  .pks-roster-controls,
+  .pks-roster-subfilters,
+  .pks-roster-pagination,
+  .pks-mmap-top-controls,
+  .pks-mmap-bottom-bar,
+  .pks-mmap-hint-pill,
+  .pks-mmap-drawer-search-box,
+  .pks-hero-slider-dots,
+  .pks-hero-slider-nav {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .wp-site-blocks,
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  main .pks-rev {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .pks-print-letterhead {
+    display: flex !important;
+    align-items: center;
+    gap: 12pt;
+    padding-bottom: 10pt;
+    margin: 0 0 14pt !important;
+    border-bottom: 2px solid #0F4C36;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pks-print-lh-logo {
+    width: 44pt;
+    height: 44pt;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .pks-print-lh-text {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2pt;
+  }
+
+  .pks-print-lh-text strong {
+    font-size: 13pt;
+    color: #0F4C36;
+  }
+
+  .pks-print-lh-sub {
+    font-size: 8.5pt;
+    color: #475569;
+  }
+
+  .pks-print-lh-doc {
+    font-size: 10pt;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .pks-print-lh-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2pt;
+    font-size: 8.5pt;
+    color: #475569;
+    white-space: nowrap;
+  }
+
+  .section-band {
+    padding-block: 6pt !important;
+  }
+
+  .pks-pdf-doc {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .pks-pdf-item,
+  .pks-stat-card,
+  .pks-ice-card,
+  .pks-card-general,
+  .pks-roster-card,
+  .pks-dhub-tile,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .pks-uhub-scrollbox,
+  .pks-mmap-drawer-list {
+    max-height: none !important;
+    overflow: visible !important;
   }
 }

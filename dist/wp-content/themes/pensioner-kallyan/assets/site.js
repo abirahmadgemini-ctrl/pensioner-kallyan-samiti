@@ -463,6 +463,10 @@
           </div>
         </div>
         <div class="pks-a11y-card">
+          <h3>Print / Save PDF</h3>
+          <button type="button" class="pks-a11y-mod" data-pks-print-trigger style="width:100%;justify-content:center;padding:0.55rem 0.9rem;font-weight:700;">🖨️ প্রিন্ট করুন</button>
+        </div>
+        <div class="pks-a11y-card">
           <h3>Skip To Content</h3>
           <select class="pks-a11y-skip" aria-label="Skip to section">
             <option value="">Choose section...</option>
@@ -4273,6 +4277,15 @@
             '<span class="pks-share-feedback" data-pks-share-feedback hidden></span>' +
             '</div>';
         mainEl.appendChild(shareWrap);
+    } else if (isLandingHome && mainEl && !document.querySelector('[data-pks-page-share]')) {
+        const homePrint = document.createElement('section');
+        homePrint.className = 'pks-page-share-wrap pks-home-print-wrap alignwide';
+        homePrint.setAttribute('data-pks-page-share', 'home');
+        homePrint.innerHTML =
+            '<div class="pks-profile-share pks-page-share-bar" data-pks-share>' +
+            '<div class="pks-share-actions"></div>' +
+            '</div>';
+        mainEl.appendChild(homePrint);
     }
 
     // Older contact pages may still contain the demo form until their blocks are refreshed.
@@ -4385,10 +4398,82 @@
                     copyText(url, bar, copyBtn);
                 });
             }
+
+            const actionsBox = bar.querySelector('.pks-share-actions');
+            if (actionsBox && !bar.querySelector('[data-pks-print-trigger]')) {
+                const pBtn = document.createElement('button');
+                pBtn.type = 'button';
+                pBtn.className = 'pks-share-btn is-print';
+                pBtn.setAttribute('data-pks-print-trigger', '');
+                pBtn.setAttribute('data-bn', 'প্রিন্ট করুন');
+                pBtn.setAttribute('data-en', 'Print');
+                pBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span class="pks-share-btn-txt">প্রিন্ট করুন</span>';
+                actionsBox.appendChild(pBtn);
+            }
         });
 
         syncShareLang();
         document.addEventListener('pks:langchange', syncShareLang);
+    })();
+
+    /* Clean Bottom Print Engine (Printer handles paper size natively via OS dialog) */
+    (function initOrgPrintControls() {
+        let styleTag = document.getElementById('pks-print-page-rule');
+        if (!styleTag) {
+            styleTag = document.createElement('style');
+            styleTag.id = 'pks-print-page-rule';
+            document.head.appendChild(styleTag);
+        }
+        styleTag.textContent = '@page { margin: 14mm 14mm 15mm; }';
+
+        function ensureLetterhead() {
+            if (!mainEl) return null;
+            let lh = document.querySelector('.pks-print-letterhead');
+            if (!lh) {
+                const logoEl = document.querySelector('.brand img, .custom-logo');
+                const logoSrc = (logoEl && logoEl.src) || '/wp-content/themes/pensioner-kallyan/assets/logo.png';
+                const headingEl = mainEl.querySelector('h1, .pks-pdf-doc-title, h2');
+                const pageHeading = (headingEl && headingEl.textContent.trim()) || document.title.split('–')[0].trim();
+                lh = document.createElement('div');
+                lh.className = 'pks-print-letterhead';
+                lh.innerHTML =
+                    '<img src="' + escapeHtml(logoSrc) + '" alt="" class="pks-print-lh-logo">' +
+                    '<div class="pks-print-lh-text">' +
+                    '<strong>পেনশনার কল্যাণ সমিতি, বাংলাদেশ</strong>' +
+                    '<span class="pks-print-lh-sub">pensionerkallyansamiti.org · কেন্দ্রীয় ও সারাদেশব্যাপী প্রবীণ কল্যাণ নেটওয়ার্ক</span>' +
+                    '<span class="pks-print-lh-doc" data-pks-lh-doc>' + escapeHtml(pageHeading) + '</span>' +
+                    '</div>' +
+                    '<div class="pks-print-lh-meta" data-pks-lh-meta></div>';
+                mainEl.insertAdjacentElement('afterbegin', lh);
+            }
+            const metaEl = lh.querySelector('[data-pks-lh-meta]');
+            if (metaEl) {
+                const d = new Date();
+                const dateStr = d.toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+                metaEl.innerHTML = '<span>তারিখ: ' + escapeHtml(dateStr) + '</span>';
+            }
+            return lh;
+        }
+
+        ensureLetterhead();
+
+        window.pksTriggerPrint = function () {
+            ensureLetterhead();
+            if (drawer && !drawer.hidden) {
+                drawer.hidden = true;
+                fab.setAttribute('aria-expanded', 'false');
+            }
+            window.print();
+        };
+
+        document.addEventListener('click', (e) => {
+            const trigger = e.target && e.target.closest ? e.target.closest('[data-pks-print-trigger]') : null;
+            if (!trigger) return;
+            e.preventDefault();
+            window.pksTriggerPrint();
+        });
+
+        window.addEventListener('beforeprint', ensureLetterhead);
     })();
 
     /* Smart Smooth Re-triggering Scroll Reveal Animations */
