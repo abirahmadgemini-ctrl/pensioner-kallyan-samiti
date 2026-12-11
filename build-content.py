@@ -651,39 +651,6 @@ news_section = section(
     'cream',
 )
 
-# Section 2c: Dedicated Official Notice Board Section (High Visibility Band)
-notices_section = section(
-    columns([
-        h('নোটিশ বোর্ড <span class="pks-red-accent">(Notice Board)</span>'),
-        btns(('সকল নোটিশ দেখুন →', '/notices/')),
-    ], 'section-heading')
-    + group(
-        block(
-            'html',
-            '<div class="pks-notice-board-head"><div><span class="pks-notice-eyebrow">অফিসিয়াল বিজ্ঞপ্তি · NOTICE BOARD</span><h3>সাম্প্রতিক নোটিশসমূহ</h3></div><a class="pks-notice-all-link" href="/notices/">সকল নোটিশ দেখুন →</a></div>'
-            '<div class="pks-notice-tabs-wrap">'
-            '<div class="pks-notice-tabs" role="tablist" aria-label="নোটিশের ধরন">'
-            '<button type="button" class="pks-ntab-btn is-active" role="tab" aria-selected="true" data-ntab="samiti">'
-            '<span class="pks-ntab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>'
-            '<span class="pks-ntab-label">সমিতির নোটিশ</span>'
-            '<span class="pks-ntab-count">৩</span>'
-            '</button>'
-            '<button type="button" class="pks-ntab-btn" role="tab" aria-selected="false" data-ntab="govt">'
-            '<span class="pks-ntab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg></span>'
-            '<span class="pks-ntab-label">সরকারি নোটিশ</span>'
-            '<span class="pks-ntab-count">৩</span>'
-            '</button>'
-            '</div>'
-            '</div>'
-        )
-        + group(query('post', 3, 'pks-notice-grid', 'notices', query_id=2), 'pks-notice-panel is-panel-samiti is-active')
-        + group(query('post', 3, 'pks-notice-grid', 'govt-notices', query_id=4), 'pks-notice-panel is-panel-govt'),
-        'pks-notice-board',
-        'wide',
-    ),
-    'cream',
-)
-
 faq_band = group(
     h('সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)')
     + faq('সদস্য নিবন্ধনের জন্য কী কী তথ্য ও ছবি প্রয়োজন এবং ফি কত?', 'অফিসিয়াল ৪-ধাপের ফর্মে বাংলা ও ইংরেজি নাম, জন্ম তারিখ, NID নম্বর, রক্তের গ্রুপ, মোবাইল/হোয়াটসঅ্যাপ, চাকরির ধরন (Military/Civilian), অবসরকালীন পদবি ও PPO/ePPO নম্বর, উত্তরাধিকারীর তথ্য এবং ভর্তি ফি ৫০০/- ও বার্ষিক ১,০০০/-সহ মোট ১,৫০০/- টাকা পেমেন্ট তথ্য, ছবি ও স্বাক্ষর দিতে হয়।', True)
@@ -694,7 +661,7 @@ faq_band = group(
     'full',
 )
 
-add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + cover_stats_card + reg_section + ribbon_divider + ten_demands_home + notices_section + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
+add('home', 'মূল পাতা — পেনশনার কল্যাণ সমিতি, বাংলাদেশ', 'পেনশনার কল্যাণ সমিতি, বাংলাদেশ — ন্যায্য পেনশন, কর্তনকৃত ৫০% আনুতোষিক ফেরৎ ও প্রবীণ কল্যাণ', hero_slider + cover_stats_card + reg_section + ribbon_divider + ten_demands_home + crimson_stats_band + process_timeline + members_home + gallery_and_community + faq_band + news_section)
 
 # ---------------------------------------------------------------------------
 # 3. প্রতিটি মেনু ও সাব-মেনুর পূর্ণাঙ্গ বাংলা-প্রধান পেজ
