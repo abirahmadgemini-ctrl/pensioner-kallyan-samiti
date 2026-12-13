@@ -1873,7 +1873,8 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
     $tot_life           = (int) $map_payload['totals']['life']['members'];
     $active_all_cnt     = (int) $map_payload['totals']['all']['active'];
 
-    $def_dist           = (string) $atts['default_district'];
+    $url_dist           = isset( $_GET['district'] ) ? sanitize_text_field( wp_unslash( $_GET['district'] ) ) : '';
+    $def_dist           = ( $url_dist && isset( $cnt_all[ $url_dist ] ) ) ? $url_dist : (string) $atts['default_district'];
     if ( ! isset( $cnt_all[ $def_dist ] ) ) {
         $def_dist = 'ঢাকা';
     }
@@ -1883,7 +1884,7 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
 
     ob_start();
     ?>
-    <section id="<?php echo esc_attr( $uid ); ?>" class="pks-mmap is-3d alignwide" data-pks-member-map data-default-district="<?php echo esc_attr( $def_dist ); ?>" data-rest-url="<?php echo esc_url( rest_url( 'pks/v1/district-members' ) ); ?>" data-counts-url="<?php echo esc_url( rest_url( 'pks/v1/member-map-counts' ) ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
+    <section id="<?php echo esc_attr( $uid ); ?>" class="pks-mmap is-3d alignwide" data-pks-member-map data-default-district="<?php echo esc_attr( $def_dist ); ?>" data-ssr-district="<?php echo esc_attr( $def_dist ); ?>" data-rest-url="<?php echo esc_url( rest_url( 'pks/v1/district-members' ) ); ?>" data-counts-url="<?php echo esc_url( rest_url( 'pks/v1/member-map-counts' ) ); ?>" aria-label="<?php echo esc_attr( $atts['title'] ); ?>">
         <div class="pks-mmap-header">
             <div class="pks-mmap-brand">
                 <span class="pks-mmap-kicker"><?php echo esc_html( $atts['kicker'] ); ?></span>

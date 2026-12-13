@@ -10142,14 +10142,14 @@ body:has(.pks-crimson-ribbon) .pks-reg-fab {
   }
 
   .pks-header-shell .brand .wp-block-site-logo img {
-    width: 60px !important;
-    height: 60px !important;
+    width: clamp(82px, 23vw, 96px) !important;
+    height: clamp(82px, 23vw, 96px) !important;
   }
 
   .pks-header-right-col {
     flex: 0 1 auto;
     width: fit-content;
-    max-width: calc(100% - 68px);
+    max-width: calc(100% - 104px);
     margin-inline: 0;
     margin-left: auto;
     align-items: stretch;
@@ -12185,10 +12185,10 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
 
 .pks-home-map-dialog {
   position: relative;
-  width: 70vw;
-  height: 70vh;
-  max-width: 70vw;
-  max-height: 70vh;
+  height: 75vh;
+  max-height: 75vh;
+  width: min(88vw, calc(75vh * 0.80));
+  max-width: 88vw;
   overflow: hidden;
   border-radius: 22px;
   background: #FFFFFF;

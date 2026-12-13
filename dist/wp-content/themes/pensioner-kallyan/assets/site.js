@@ -3691,6 +3691,18 @@
             if (drawerTitle) drawerTitle.textContent = `${activeDist} জেলা`;
             if (drawerCount) drawerCount.textContent = `${toBnDigits(cntInit)} জন নিবন্ধিত সদস্য`;
             if (applyLink) applyLink.href = `/membership/?district=${encodeURIComponent(activeDist)}`;
+            if (mmap.dataset.ssrDistrict !== activeDist) {
+                if (drawerList) drawerList.innerHTML = '';
+                loadDrawerMembers(activeDist, '', activeTier);
+            }
+            window.setTimeout(() => {
+                const drawerEl = mmap.querySelector('[data-mmap-drawer]');
+                const targetEl = (window.innerWidth <= 980 && drawerEl) ? drawerEl : mmap;
+                if (targetEl) {
+                    const top = targetEl.getBoundingClientRect().top + window.scrollY - 96;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                }
+            }, 80);
         }
         updateMapHeatmap();
         syncTierButtonCounts();
