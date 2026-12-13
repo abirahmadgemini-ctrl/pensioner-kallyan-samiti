@@ -152,6 +152,10 @@
                 matched = true;
             }
         });
+        if (curPath === '/membership/') {
+            const cta = document.querySelector('.pks-header-membership-cta');
+            if (cta) cta.classList.add('is-pks-current');
+        }
         if (!matched) {
             const fallbackParent =
                 curPath.startsWith('/demand/') ? '/about/' :
@@ -176,10 +180,105 @@
        ====================================================================== */
     const navItems = Array.from(document.querySelectorAll('.primary-nav .wp-block-navigation__container > .wp-block-navigation-item.has-child'));
     let closeTimer = null;
+
+    function resetSubmenuBounds(menu) {
+        if (!menu) return;
+        menu.classList.remove('pks-submenu-scrollable');
+        ['top', 'bottom', 'left', 'right', 'inset-inline-start', 'inset-inline-end', 'max-height', 'overflow-y'].forEach((prop) => {
+            menu.style.removeProperty(prop);
+        });
+    }
+
+    function fitSubmenuToViewport(parentLi, menu, isNested) {
+        if (!parentLi || !menu || window.innerWidth <= 960) return;
+        resetSubmenuBounds(menu);
+
+        window.requestAnimationFrame(() => {
+            if (!parentLi || !menu || window.innerWidth <= 960) return;
+            const margin = 12;
+            const vw = document.documentElement.clientWidth;
+            const vh = document.documentElement.clientHeight;
+            const parentRect = parentLi.getBoundingClientRect();
+            const menuWidth = menu.offsetWidth || menu.getBoundingClientRect().width || 240;
+            const menuHeight = menu.scrollHeight || menu.getBoundingClientRect().height || 180;
+            if (menuHeight < 20) return;
+
+            if (isNested) {
+                const isRtlMenu = Boolean(parentLi.closest('.wp-block-navigation__container > .wp-block-navigation-item:nth-last-child(-n+2)'));
+                const preferLeft = isRtlMenu;
+                const canFitRight = parentRect.right + 6 + menuWidth <= vw - margin;
+                const canFitLeft = parentRect.left - 6 - menuWidth >= margin;
+
+                if (preferLeft) {
+                    if (!canFitLeft && canFitRight) {
+                        menu.style.setProperty('left', 'calc(100% + 6px)', 'important');
+                        menu.style.setProperty('right', 'auto', 'important');
+                    } else if (!canFitLeft && !canFitRight) {
+                        const clampedLeft = Math.max(margin - parentRect.left, vw - margin - menuWidth - parentRect.left);
+                        menu.style.setProperty('left', `${Math.round(clampedLeft)}px`, 'important');
+                        menu.style.setProperty('right', 'auto', 'important');
+                    }
+                } else {
+                    if (!canFitRight && canFitLeft) {
+                        menu.style.setProperty('left', 'auto', 'important');
+                        menu.style.setProperty('right', 'calc(100% + 6px)', 'important');
+                    } else if (!canFitRight && !canFitLeft) {
+                        const clampedLeft = Math.max(margin - parentRect.left, vw - margin - menuWidth - parentRect.left);
+                        menu.style.setProperty('left', `${Math.round(clampedLeft)}px`, 'important');
+                        menu.style.setProperty('right', 'auto', 'important');
+                    }
+                }
+
+                let targetTop = parentRect.top - 4;
+                if (targetTop + menuHeight > vh - margin) {
+                    targetTop = Math.max(margin, vh - margin - menuHeight);
+                }
+                const relTop = targetTop - parentRect.top;
+                menu.style.setProperty('top', `${Math.round(relTop)}px`, 'important');
+
+                const availableHeight = vh - Math.max(margin, targetTop) - margin;
+                if (menuHeight > availableHeight) {
+                    menu.style.setProperty('max-height', `${Math.max(120, Math.floor(availableHeight))}px`, 'important');
+                    menu.classList.add('pks-submenu-scrollable');
+                }
+            } else {
+                const curRect = menu.getBoundingClientRect();
+                if (curRect.right > vw - margin) {
+                    const shift = (vw - margin) - curRect.right;
+                    const currentLeft = parseFloat(window.getComputedStyle(menu).left) || 0;
+                    const nextLeft = Math.max(margin - parentRect.left, currentLeft + shift);
+                    menu.style.setProperty('left', `${Math.round(nextLeft)}px`, 'important');
+                    menu.style.setProperty('right', 'auto', 'important');
+                    menu.style.setProperty('inset-inline-start', `${Math.round(nextLeft)}px`, 'important');
+                    menu.style.setProperty('inset-inline-end', 'auto', 'important');
+                } else if (curRect.left < margin) {
+                    const shift = margin - curRect.left;
+                    const currentLeft = parseFloat(window.getComputedStyle(menu).left) || 0;
+                    menu.style.setProperty('left', `${Math.round(currentLeft + shift)}px`, 'important');
+                    menu.style.setProperty('right', 'auto', 'important');
+                    menu.style.setProperty('inset-inline-start', `${Math.round(currentLeft + shift)}px`, 'important');
+                    menu.style.setProperty('inset-inline-end', 'auto', 'important');
+                }
+
+                const availableHeight = vh - parentRect.bottom - margin;
+                if (menuHeight > availableHeight && !menu.querySelector('.wp-block-navigation-item.has-child:not(.is-sub-collapsed)')) {
+                    menu.style.setProperty('max-height', `${Math.max(140, Math.floor(availableHeight))}px`, 'important');
+                    menu.classList.add('pks-submenu-scrollable');
+                }
+            }
+        });
+    }
+
     function setDesktopItemOpen(item, open) {
         item.classList.toggle('is-pks-open', open);
         const trig = item.querySelector(':scope > .wp-block-navigation-item__content');
         if (trig) trig.setAttribute('aria-expanded', open ? 'true' : 'false');
+        const menu = item.querySelector(':scope > .wp-block-navigation__submenu-container');
+        if (open && menu) {
+            fitSubmenuToViewport(item, menu, false);
+        } else if (!open && menu) {
+            resetSubmenuBounds(menu);
+        }
     }
     function collapseNestedSubmenus(scope, except) {
         const list = scope
@@ -188,6 +287,8 @@
         list.forEach((sub) => {
             if (except && sub === except) return;
             sub.classList.add('is-sub-collapsed');
+            const nestedMenu = sub.querySelector(':scope > .wp-block-navigation__submenu-container');
+            resetSubmenuBounds(nestedMenu);
             const b = sub.querySelector(':scope > .pks-sub-toggle');
             if (b) {
                 b.setAttribute('aria-expanded', 'false');
@@ -294,6 +395,11 @@
             btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
             btn.textContent = isOpen ? '▾' : '▸';
             if (parentLink) parentLink.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (isOpen) {
+                fitSubmenuToViewport(subParent, subMenu, true);
+            } else {
+                resetSubmenuBounds(subMenu);
+            }
         }
 
         function toggleSub(e) {
@@ -323,10 +429,28 @@
             if (window.innerWidth <= 960) return;
             const topParent = subParent.closest('.wp-block-navigation__container > .wp-block-navigation-item');
             if (topParent) collapseNestedSubmenus(topParent, subParent);
+            fitSubmenuToViewport(subParent, subMenu, true);
+        });
+        subParent.addEventListener('focusin', () => {
+            if (window.innerWidth <= 960) return;
+            fitSubmenuToViewport(subParent, subMenu, true);
         });
 
         btn.addEventListener('click', toggleSub);
         subParent.insertBefore(btn, subMenu);
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth <= 960) return;
+        navItems.forEach((item) => {
+            if (!item.classList.contains('is-pks-open')) return;
+            const menu = item.querySelector(':scope > .wp-block-navigation__submenu-container');
+            if (menu) fitSubmenuToViewport(item, menu, false);
+            item.querySelectorAll('.wp-block-navigation__submenu-container .wp-block-navigation-item.has-child:not(.is-sub-collapsed)').forEach((subParent) => {
+                const subMenu = subParent.querySelector(':scope > .wp-block-navigation__submenu-container');
+                if (subMenu) fitSubmenuToViewport(subParent, subMenu, true);
+            });
+        });
     });
 
     /* Mobile Menu Button Upgrade (Unmistakable 3-bar Icon + মেনু/Menu Label) & Drawer Inline Accordions */
@@ -1743,6 +1867,7 @@
         const selectors = [
             '.primary-nav a',
             '.primary-nav .wp-block-navigation-item__label',
+            '.pks-header-membership-cta a',
             '.header-cta-pills a',
             '.pks-a11y-toggle [data-pks-t]',
             '.hero-content .eyebrow',
@@ -3075,6 +3200,8 @@
 
         let activeTier = 'all';
         let activeDist = mmap.dataset.defaultDistrict || 'ঢাকা';
+        let hasUserSelected = false;
+        let dragMoved = false;
         let currentQuery = '';
         let abortCtrl = null;
         let searchTimer = null;
@@ -3162,7 +3289,7 @@
                 const dens = cnt >= 15 ? '3' : (cnt >= 4 ? '2' : (cnt >= 1 ? '1' : '0'));
                 p.dataset.density = dens;
                 p.setAttribute('aria-label', `${dn} জেলা: ${toBnDigits(cnt)} জন সদস্য`);
-                p.classList.toggle('is-selected', dn === activeDist);
+                p.classList.toggle('is-selected', hasUserSelected && dn === activeDist);
             });
 
             pins.forEach((pin) => {
@@ -3173,7 +3300,7 @@
                 pin.classList.toggle('is-active-dist', cnt > 0);
                 pin.classList.toggle('is-zero-dist', cnt === 0);
                 pin.classList.toggle('is-hotspot', cnt >= 15);
-                pin.classList.toggle('is-selected', dn === activeDist);
+                pin.classList.toggle('is-selected', hasUserSelected && dn === activeDist);
                 pin.hidden = !showAllPins && cnt === 0 && dn !== activeDist;
                 pin.title = `${dn} জেলা · ${toBnDigits(cnt)} জন`;
             });
@@ -3328,6 +3455,7 @@
 
         function selectMapDistrict(distName, skipFetch, scrollDrawerOnMobile) {
             if (!distName) return;
+            if (!skipFetch) hasUserSelected = true;
             activeDist = distName;
             currentQuery = '';
             if (drawerSearch) drawerSearch.value = '';
@@ -3478,6 +3606,7 @@
             stage.addEventListener('pointerdown', (e) => {
                 if (e.target.closest('button, a, input, [data-mmap-dist], [data-mmap-pin]')) return;
                 dragging = true;
+                dragMoved = false;
                 dragStart = { x: e.clientX, y: e.clientY, cx: centerX, cy: centerY, sk: skewDeg, sy: scaleY };
                 stage.classList.add('is-dragging');
             });
@@ -3485,6 +3614,7 @@
                 if (!dragging) return;
                 const dx = e.clientX - dragStart.x;
                 const dy = e.clientY - dragStart.y;
+                if (Math.hypot(dx, dy) > 5) dragMoved = true;
                 const { vw, vh, vpW, vpH } = getViewBoxSize();
                 centerX = dragStart.cx - dx * (vw / vpW);
                 centerY = dragStart.cy - dy * (vh / vpH);
@@ -3494,15 +3624,26 @@
                 if (dragging) {
                     dragging = false;
                     stage.classList.remove('is-dragging');
+                    window.setTimeout(() => { dragMoved = false; }, 60);
                 }
             });
             window.addEventListener('pointercancel', () => {
                 if (dragging) {
                     dragging = false;
+                    dragMoved = false;
                     stage.classList.remove('is-dragging');
                 }
             });
         }
+
+        document.addEventListener('click', (e) => {
+            if (!hasUserSelected || dragMoved) return;
+            if (e.target.closest('[data-mmap-dist], [data-mmap-pin], [data-mmap-drawer], .pks-mmap-toolbar-row, .pks-mmap-top-controls, .pks-mmap-bottom-bar')) {
+                return;
+            }
+            hasUserSelected = false;
+            updateMapHeatmap();
+        });
 
         function syncTierButtonCounts() {
             const totals = (payload && payload.totals) || {};
@@ -3553,6 +3694,35 @@
             }, 25000);
         }
     });
+
+    /* Homepage 3D Map Welcome Popup Modal */
+    const homeMapModal = document.querySelector('[data-pks-home-map-modal]');
+    if (homeMapModal) {
+        const homeMapDialog = homeMapModal.querySelector('[data-pks-home-map-dialog]');
+        const homeMapCloseBtn = homeMapModal.querySelector('[data-pks-home-map-close]');
+        const closeHomeMapModal = () => {
+            homeMapModal.hidden = true;
+            document.documentElement.style.overflow = '';
+        };
+        document.documentElement.style.overflow = 'hidden';
+        window.requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        if (homeMapCloseBtn) {
+            homeMapCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeHomeMapModal();
+            });
+        }
+        homeMapModal.addEventListener('click', (e) => {
+            if (homeMapDialog && !homeMapDialog.contains(e.target)) {
+                closeHomeMapModal();
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !homeMapModal.hidden) {
+                closeHomeMapModal();
+            }
+        });
+    }
 
     /* Single Member / Committee Profile Editorial Split Hero Enhancements */
     if (document.body.classList.contains('single-pks_profile')) {
@@ -4701,15 +4871,22 @@
             const c2Lbl = container.dataset.statC2Lbl || card2Stat.label;
             const c3Num = container.dataset.statC3Num || card3Stat.num;
             const c3Lbl = container.dataset.statC3Lbl || card3Stat.label;
-            const stats = [
-                { num: c1Num, label: c1Lbl, tone: 'is-red', icon: icons.users },
-                { num: c2Num, label: c2Lbl, tone: 'is-green', icon: icons.map },
-                { num: c3Num, label: c3Lbl, tone: 'is-dark', icon: icons.shield },
-                { num: '১০ দফা', label: 'ন্যায্য পেনশন ও মর্যাদা দাবি', tone: 'is-red', icon: icons.doc },
-            ];
+            const isGeneralMembersPage = path.includes('/general-members');
+            const stats = isGeneralMembersPage
+                ? [
+                    { num: '৬৪টি জেলা', label: 'জেলা — সদস্যযুক্ত জেলা (ডেমো)', tone: 'is-green', icon: icons.map },
+                    { num: c1Num, label: 'সদস্য — মোট নিবন্ধিত সদস্য', tone: 'is-red', icon: icons.users },
+                    { num: '৬৪টি কমিটি', label: 'কমিটি — মোট অনুমোদিত কমিটি (ডেমো)', tone: 'is-dark', icon: icons.shield },
+                ]
+                : [
+                    { num: c1Num, label: c1Lbl, tone: 'is-red', icon: icons.users },
+                    { num: c2Num, label: c2Lbl, tone: 'is-green', icon: icons.map },
+                    { num: c3Num, label: c3Lbl, tone: 'is-dark', icon: icons.shield },
+                    { num: '১০ দফা', label: 'ন্যায্য পেনশন ও মর্যাদা দাবি', tone: 'is-red', icon: icons.doc },
+                ];
 
             const bar = document.createElement('div');
-            bar.className = 'pks-member-stats-bar alignwide';
+            bar.className = `pks-member-stats-bar alignwide${stats.length === 3 ? ' pks-mstats-3col' : ''}`;
             bar.setAttribute('aria-label', 'সদস্য ও সংগঠনের পরিসংখ্যান');
             bar.innerHTML = stats.map((s) =>
                 `<div class="pks-mstat-card ${s.tone}">` +
@@ -4721,7 +4898,13 @@
                 `</div>`
             ).join('');
 
-            container.parentNode.insertBefore(bar, container);
+            const mmap = sectionBand.querySelector('.pks-mmap');
+            if (isGeneralMembersPage && mmap) {
+                const mmapHost = mmap.closest('.wp-block-shortcode') || mmap;
+                mmapHost.parentNode.insertBefore(bar, mmapHost);
+            } else {
+                container.parentNode.insertBefore(bar, container);
+            }
         }
     })();
 

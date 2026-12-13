@@ -1946,10 +1946,10 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
                                         $alias_d = $dist_aliases[ $bn_d ] ?? strtolower( $en_d );
                                         $c_val   = (int) ( $cnt_all[ $bn_d ] ?? 0 );
                                         $tier_d  = $c_val >= 15 ? '3' : ( $c_val >= 4 ? '2' : ( $c_val >= 1 ? '1' : '0' ) );
-                                        $is_sel  = ( $bn_d === $def_dist );
+                                        $is_sel  = false;
                                         ?>
                                         <path
-                                            class="pks-mmap-dist<?php echo $is_sel ? ' is-selected' : ''; ?>"
+                                            class="pks-mmap-dist"
                                             d="<?php echo esc_attr( $dg['d'] ); ?>"
                                             data-mmap-dist="<?php echo esc_attr( $bn_d ); ?>"
                                             data-mmap-en="<?php echo esc_attr( $alias_d ); ?>"
@@ -1971,8 +1971,8 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
                                 $cy_raw  = (float) $dg['cy'];
                                 $cx_pct  = round( ( $cx_raw / $geo_w ) * 100, 3 );
                                 $cy_pct  = round( ( $cy_raw / $geo_h ) * 100, 3 );
-                                $is_sel  = ( $bn_d === $def_dist );
-                                $pin_cls = 'pks-mmap-pin' . ( $c_val > 0 ? ' is-active-dist' : ' is-zero-dist' ) . ( $c_val >= 15 ? ' is-hotspot' : '' ) . ( $is_sel ? ' is-selected' : '' );
+                                $is_sel  = false;
+                                $pin_cls = 'pks-mmap-pin' . ( $c_val > 0 ? ' is-active-dist' : ' is-zero-dist' ) . ( $c_val >= 15 ? ' is-hotspot' : '' );
                                 ?>
                                 <button
                                     type="button"

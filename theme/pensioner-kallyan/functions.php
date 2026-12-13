@@ -87,3 +87,14 @@ add_action( 'wp_head', function () {
     echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
     echo '<meta name="twitter:image" content="' . esc_url( $og_img ) . '" />' . "\n";
 }, 5 );
+
+add_action( 'wp_footer', function () {
+    if ( ! is_front_page() || is_admin() || ! shortcode_exists( 'pks_member_map' ) ) {
+        return;
+    }
+    echo '<div class="pks-home-map-modal" data-pks-home-map-modal role="dialog" aria-modal="true" aria-label="বাংলাদেশ সদস্য মানচিত্র (৬৪ জেলা)">';
+    echo '<div class="pks-home-map-dialog" data-pks-home-map-dialog>';
+    echo '<button type="button" class="pks-home-map-close" data-pks-home-map-close aria-label="মানচিত্র বন্ধ করুন" title="বন্ধ করুন">&times;</button>';
+    echo do_shortcode( '[pks_member_map default_district="ঢাকা" title="বাংলাদেশ সদস্য মানচিত্র (৬৪ জেলা)" kicker="লাইভ ৩ডি বাংলাদেশ ম্যাপ · ৬৪ জেলা"]' );
+    echo '</div></div>';
+}, 15 );
