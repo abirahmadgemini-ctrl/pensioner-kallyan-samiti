@@ -3198,9 +3198,11 @@
             if (countsEl) payload = JSON.parse(countsEl.textContent || '{}') || payload;
         } catch (err) {}
 
+        const urlDistParam = new URLSearchParams(window.location.search).get('district') || '';
+        const hasValidUrlDist = Boolean(urlDistParam && payload.counts && payload.counts.all && Object.prototype.hasOwnProperty.call(payload.counts.all, urlDistParam));
         let activeTier = 'all';
-        let activeDist = mmap.dataset.defaultDistrict || 'ঢাকা';
-        let hasUserSelected = false;
+        let activeDist = hasValidUrlDist ? urlDistParam : (mmap.dataset.defaultDistrict || 'ঢাকা');
+        let hasUserSelected = hasValidUrlDist;
         let dragMoved = false;
         let currentQuery = '';
         let abortCtrl = null;
@@ -3455,6 +3457,10 @@
 
         function selectMapDistrict(distName, skipFetch, scrollDrawerOnMobile) {
             if (!distName) return;
+            if (mmap.closest('[data-pks-home-map-modal]') && !skipFetch) {
+                window.location.href = `/general-members/?district=${encodeURIComponent(distName)}`;
+                return;
+            }
             if (!skipFetch) hasUserSelected = true;
             activeDist = distName;
             currentQuery = '';
@@ -3679,6 +3685,13 @@
         }
 
         window.addEventListener('resize', applyTransform);
+        if (hasValidUrlDist) {
+            const cMapInit = (payload.counts && payload.counts[activeTier]) || {};
+            const cntInit = Number(cMapInit[activeDist] || 0);
+            if (drawerTitle) drawerTitle.textContent = `${activeDist} জেলা`;
+            if (drawerCount) drawerCount.textContent = `${toBnDigits(cntInit)} জন নিবন্ধিত সদস্য`;
+            if (applyLink) applyLink.href = `/membership/?district=${encodeURIComponent(activeDist)}`;
+        }
         updateMapHeatmap();
         syncTierButtonCounts();
         applyTransform();

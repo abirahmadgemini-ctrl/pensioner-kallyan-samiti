@@ -12185,13 +12185,22 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
 
 .pks-home-map-dialog {
   position: relative;
-  width: min(1180px, 100%);
-  max-height: 92vh;
-  overflow-y: auto;
-  border-radius: 24px;
+  width: 70vw;
+  height: 70vh;
+  max-width: 70vw;
+  max-height: 70vh;
+  overflow: hidden;
+  border-radius: 22px;
   background: #FFFFFF;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
   border: 1.5px solid #D8E5DD;
+}
+
+.pks-home-map-dialog .pks-mmap,
+.pks-home-map-dialog .pks-mmap-workspace,
+.pks-home-map-dialog .pks-mmap-stage {
+  height: 100% !important;
+  min-height: 0 !important;
 }
 
 .pks-home-map-dialog .pks-mmap {
@@ -12200,8 +12209,29 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
   box-shadow: none !important;
 }
 
-.pks-home-map-dialog .pks-mmap-header {
-  padding-right: 3.85rem;
+.pks-home-map-dialog .pks-mmap-workspace {
+  grid-template-columns: 1fr !important;
+}
+
+.pks-home-map-dialog .pks-mmap-stage {
+  padding: 1rem !important;
+}
+
+.pks-home-map-dialog .pks-mmap-header,
+.pks-home-map-dialog .pks-mmap-drawer,
+.pks-home-map-dialog .pks-mmap-top-controls,
+.pks-home-map-dialog .pks-mmap-bottom-bar,
+.pks-home-map-dialog .pks-mmap-hint-pill {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .pks-home-map-dialog {
+    width: 92vw;
+    max-width: 92vw;
+    height: 70vh;
+    max-height: 70vh;
+  }
 }
 
 .pks-home-map-close {
