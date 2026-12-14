@@ -3120,12 +3120,9 @@ main .section-band:has(.pks-mmap) > .pks-stat-strip:first-child .pks-stat-card {
     mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
   }
 
-  .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background {
-    object-position: 43% 4% !important;
-  }
-
+  .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background,
   .pks-hero-slider > .wp-block-cover:nth-child(3) .wp-block-cover__image-background {
-    object-position: 15% 16% !important;
+    object-position: center 22% !important;
   }
 
   .homepage-cover .wp-block-cover__background {
@@ -9767,18 +9764,12 @@ body:has(.pks-header-shell) .homepage-cover {
   opacity: 1 !important;
 }
 
-/* Zoom & reframe slides 2 and 3 so the sharp subjects fill the full cover without the right-side blurry zone */
+/* Clean full-frame positioning for all hero cover slides (no artificial zoom) */
 @media (min-width: 769px) {
-  .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background {
-    object-position: 20% 18% !important;
-    transform: scale(1.62) !important;
-    transform-origin: 16% 22% !important;
-  }
-
+  .pks-hero-slider > .wp-block-cover:nth-child(2) .wp-block-cover__image-background,
   .pks-hero-slider > .wp-block-cover:nth-child(3) .wp-block-cover__image-background {
-    object-position: 15% 24% !important;
-    transform: scale(1.78) !important;
-    transform-origin: 12% 28% !important;
+    object-position: center 22% !important;
+    transform: none !important;
   }
 }
 
