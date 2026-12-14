@@ -4963,6 +4963,261 @@ body:not(:has(.homepage-cover, .subpage-cover)) .header-socials .wp-social-link 
   box-shadow: inset 0 2px 5px rgba(18, 74, 69, 0.34);
 }
 
+/* Clean Leaflet-Style 10-Point Charter (/our-advocacy/) */
+main:has(.pks-advocacy-leaflet) .section-band:has(.pks-advocacy-leaflet) {
+  padding-top: 0.35rem !important;
+  padding-bottom: 2rem !important;
+}
+
+.pks-advocacy-leaflet {
+  width: 100% !important;
+  max-width: min(920px, 100%) !important;
+  margin: 0.25rem auto 2rem !important;
+  padding: 1.75rem 1.5rem !important;
+  background: #EDF4EF;
+  border: 1px solid #D3E1D7;
+  border-radius: 18px;
+  box-sizing: border-box;
+}
+
+.pks-leaflet-header-card,
+.pks-leaflet-footer-card {
+  background: #FFFFFF;
+  border: 1px solid #D3E1D7;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(24, 58, 41, 0.04);
+  overflow: hidden;
+}
+
+.pks-leaflet-banner {
+  background: #548E6C;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  padding: 1rem 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+.pks-leaflet-body {
+  padding: 1.5rem 1.75rem 1.65rem;
+  text-align: center;
+}
+
+.pks-leaflet-submotto {
+  margin: 0 0 1rem;
+  color: #1F4E35;
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.pks-leaflet-org-bn {
+  margin: 0 0 0.25rem;
+  color: #173B28;
+  font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+  font-weight: 800;
+}
+
+.pks-leaflet-org-en {
+  margin: 0 0 0.35rem;
+  color: #C8192C;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.pks-leaflet-reg {
+  margin: 0 0 1.25rem;
+  color: #3A4D41;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.pks-leaflet-salutation {
+  text-align: left;
+  background: #F6FAF7;
+  border: 1px solid #DCE8E0;
+  border-radius: 10px;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.35rem;
+}
+
+.pks-leaflet-salutation p {
+  margin: 0 0 0.65rem;
+  color: #203027;
+  font-size: 1.02rem;
+  line-height: 1.8;
+}
+
+.pks-leaflet-salutation p:last-child {
+  margin-bottom: 0;
+}
+
+.pks-leaflet-section-pill {
+  display: inline-block;
+  background: #548E6C;
+  color: #FFFFFF;
+  font-size: 1.15rem;
+  font-weight: 800;
+  padding: 0.6rem 1.6rem;
+  border-radius: 999px;
+}
+
+.pks-advocacy-leaflet > .wp-block-query,
+.pks-advocacy-leaflet .wp-block-post-template {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+}
+
+.pks-advocacy-leaflet .agenda-list .wp-block-post-template {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pks-advocacy-leaflet .agenda-list .wp-block-post,
+.pks-advocacy-leaflet .agenda-list .wp-block-post:first-child {
+  background: #FFFFFF;
+  border: 1px solid #D3E1D7;
+  border-left: 4px solid #548E6C;
+  border-radius: 12px;
+  padding: 1.35rem 1.6rem;
+  margin-bottom: 0;
+  box-shadow: 0 2px 8px rgba(24, 58, 41, 0.04);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.pks-advocacy-leaflet .agenda-list .wp-block-post:hover {
+  border-color: #8BB59B;
+  box-shadow: 0 4px 14px rgba(24, 58, 41, 0.07);
+}
+
+.pks-advocacy-leaflet .agenda-list .wp-block-post-title {
+  margin: 0 0 0.65rem;
+  color: #173B28;
+  font-size: 1.16rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.pks-advocacy-leaflet .agenda-list .wp-block-post-content p {
+  margin: 0 0 0.65rem;
+  color: #233229;
+  font-size: 1.02rem;
+  line-height: 1.82;
+}
+
+.pks-advocacy-leaflet .agenda-list .wp-block-post-content p:last-child {
+  margin-bottom: 0;
+}
+
+.pks-leaflet-footer-card {
+  padding: 1.5rem 1.75rem 1.35rem;
+}
+
+.pks-leaflet-footer-card > p {
+  margin: 0 0 0.85rem;
+  color: #233229;
+  font-size: 1.02rem;
+  line-height: 1.82;
+}
+
+.pks-leaflet-behalf {
+  margin: 1.35rem 0 1rem !important;
+  text-align: center;
+  font-weight: 800;
+  color: #173B28 !important;
+  font-size: 1.08rem !important;
+}
+
+.pks-leaflet-signatories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: 1rem 0 1.25rem;
+  border-bottom: 1px solid #DCE8E0;
+  text-align: center;
+}
+
+.pks-leaflet-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: #233229;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.pks-leaflet-sig strong {
+  color: #173B28;
+  font-size: 1.05rem;
+}
+
+.pks-leaflet-contacts {
+  text-align: center;
+  padding: 1.1rem 0 1rem;
+}
+
+.pks-leaflet-contacts p {
+  margin: 0 0 0.25rem;
+  color: #26352C;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.pks-leaflet-publicity {
+  font-size: 1.12rem !important;
+  font-weight: 800;
+  color: #173B28 !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.pks-leaflet-whatsapp-bar {
+  background: #548E6C;
+  color: #FFFFFF;
+  text-align: center;
+  font-size: 1.03rem;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-top: 0.5rem;
+}
+
+.pks-leaflet-website {
+  margin: 0.85rem 0 0 !important;
+  text-align: center;
+  color: #3A4D41 !important;
+  font-size: 0.94rem !important;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .pks-advocacy-leaflet {
+    padding: 1rem 0.75rem !important;
+    border-radius: 14px;
+  }
+
+  .pks-leaflet-body,
+  .pks-leaflet-footer-card {
+    padding: 1.15rem 1rem;
+  }
+
+  .pks-advocacy-leaflet .agenda-list .wp-block-post,
+  .pks-advocacy-leaflet .agenda-list .wp-block-post:first-child {
+    padding: 1.15rem 1rem;
+  }
+
+  .pks-leaflet-signatories {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
 /* Shared Multi-View Styles for Separate /our-advocacy/ Page (Live wp:query + Filter) */
 .pks-advocacy-showcase {
   width: 100% !important;
@@ -9333,9 +9588,14 @@ body:has(.pks-header-shell) .wp-site-blocks > header,
 }
 
 .pks-header-membership-cta.is-pks-current .wp-block-button__link {
-  background: linear-gradient(135deg, #246B4D 0%, #1B543C 100%) !important;
-  border-color: #15422F !important;
+  background: linear-gradient(135deg, #4CB9B0 0%, #3AA69C 100%) !important;
+  border-color: #9EE6DF !important;
   color: #FFFFFF !important;
+  text-shadow: 0 1px 1px rgba(13, 62, 58, 0.24);
+}
+
+.pks-header-membership-cta.is-pks-current .wp-block-button__link::after {
+  opacity: 0 !important;
 }
 
 .pks-header-membership-cta.is-pks-current .wp-block-button__link::before {
@@ -10931,7 +11191,6 @@ main .section-band:has(.pks-mmap) .pks-mmap {
 
 main:has(.pks-membership) .subpage-cover,
 main:has(.pks-membership) .pks-stat-strip,
-.pks-membership .pks-steps,
 .pks-membership-head .eyebrow,
 .pks-membership-head .pks-demo-message,
 .pks-membership fieldset[data-step] > legend,
@@ -12419,6 +12678,56 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
   max-width: none !important;
   width: 100% !important;
   margin: 0 !important;
+}
+
+.pks-pdf-doc > .pks-pdf-doc-letter {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.95rem !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+.pks-pdf-doc-letter p {
+  margin: 0 !important;
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: #1E293B;
+}
+
+.pks-membership-head > .pks-instruction-btn {
+  margin-bottom: 0.85rem;
+}
+
+.pks-membership-head h2 {
+  margin: 0 !important;
+}
+
+.pks-instruction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #C8192C 0%, #9E1324 100%);
+  border: 1.5px solid #88101F;
+  color: #FFFFFF !important;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(158, 19, 36, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: background 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.pks-instruction-btn:hover,
+.pks-instruction-btn:focus-visible {
+  background: linear-gradient(135deg, #A31424 0%, #7A0E1B 100%);
+  border-color: #6B0C17;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(158, 19, 36, 0.36);
 }
 
 .pks-pdf-grid > .pks-pdf-item {

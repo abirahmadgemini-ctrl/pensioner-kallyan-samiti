@@ -15,7 +15,66 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
     const resetBtn = root.querySelector('[data-reset]');
     const ajaxUrl = root.dataset.ajaxUrl;
     const nonce = root.dataset.nonce;
+    const DRAFT_KEY = 'pks_membership_draft_v1';
     let current = 0;
+
+    function saveDraft() {
+        try {
+            const data = { step: current, fields: {}, checks: {} };
+            flow.querySelectorAll('input, select, textarea').forEach((field) => {
+                if (!field.name && field.type !== 'checkbox') return;
+                if (field.type === 'file' || field.type === 'hidden') return;
+                if (field.type === 'radio') {
+                    if (field.checked) data.fields[field.name] = field.value;
+                } else if (field.type === 'checkbox') {
+                    const key = field.name || '__consent';
+                    data.checks[key] = Boolean(field.checked);
+                } else {
+                    data.fields[field.name] = field.value;
+                }
+            });
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+        } catch (e) {}
+    }
+
+    function clearDraft() {
+        try {
+            localStorage.removeItem(DRAFT_KEY);
+        } catch (e) {}
+    }
+
+    function restoreDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            if (!raw) return 0;
+            const data = JSON.parse(raw);
+            if (data && data.fields) {
+                Object.keys(data.fields).forEach((name) => {
+                    const val = data.fields[name];
+                    const matches = Array.from(flow.querySelectorAll(`[name="${CSS.escape(name)}"]`));
+                    if (!matches.length) return;
+                    if (matches[0].type === 'radio') {
+                        const hit = matches.find((r) => r.value === val);
+                        if (hit) hit.checked = true;
+                    } else if (matches[0].type !== 'file') {
+                        matches[0].value = val;
+                    }
+                });
+            }
+            if (data && data.checks) {
+                Object.keys(data.checks).forEach((key) => {
+                    const el = key === '__consent'
+                        ? flow.querySelector('.pks-consent input[type="checkbox"]')
+                        : flow.querySelector(`input[type="checkbox"][name="${CSS.escape(key)}"]`);
+                    if (el) el.checked = Boolean(data.checks[key]);
+                });
+            }
+            const s = Number(data && data.step);
+            return Number.isInteger(s) && s >= 0 && s < steps.length ? s : 0;
+        } catch (e) {
+            return 0;
+        }
+    }
 
     // Pre-fill from homepage hero registration card (sessionStorage or URL query params)
     try {
@@ -36,6 +95,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
     } catch (e) {}
 
     function updateIndicators(step) {
+        const bnNums = ['১', '২', '৩', '৪'];
         indicators.forEach((ind, index) => {
             const num = ind.querySelector('.pks-step-num');
             ind.classList.toggle('is-done', index < step);
@@ -44,10 +104,10 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
                 if (num) num.textContent = '✓';
             } else if (index === step) {
                 ind.setAttribute('aria-current', 'step');
-                if (num) num.textContent = String(index + 1);
+                if (num) num.textContent = bnNums[index] || String(index + 1);
             } else {
                 ind.removeAttribute('aria-current');
-                if (num) num.textContent = String(index + 1);
+                if (num) num.textContent = bnNums[index] || String(index + 1);
             }
         });
     }
@@ -62,6 +122,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
         next.hidden = step === steps.length - 1;
         complete.hidden = step !== steps.length - 1;
         if (errorBox) errorBox.hidden = true;
+        saveDraft();
         steps[step].querySelector('legend').focus();
         root.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -107,7 +168,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
     next.addEventListener('click', function () {
         if (!validate()) return;
-        if (current === steps.length - 2) {
+        if (review && current === steps.length - 2) {
             populateSummary(review);
         }
         show(current + 1);
@@ -135,6 +196,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
             if ((!res.ok && (res.status === 404 || res.status === 405)) || !payload) {
                 populateSummary(finalSummary);
                 if (refCodeEl) refCodeEl.textContent = 'PKS-PREVIEW-' + String(Math.floor(1000 + Math.random() * 9000));
+                clearDraft();
                 flow.hidden = true;
                 finished.hidden = false;
                 finished.focus();
@@ -153,6 +215,7 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
             populateSummary(finalSummary);
             if (refCodeEl && payload.data.reference) refCodeEl.textContent = payload.data.reference;
             if (finishedHeading && payload.data.message) finishedHeading.textContent = payload.data.message;
+            clearDraft();
             flow.hidden = true;
             finished.hidden = false;
             finished.focus();
@@ -171,8 +234,9 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
     if (resetBtn) {
         resetBtn.addEventListener('click', function () {
+            clearDraft();
             flow.reset();
-            review.replaceChildren();
+            if (review) review.replaceChildren();
             finalSummary.replaceChildren();
             finished.hidden = true;
             flow.hidden = false;
@@ -180,6 +244,19 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
         });
     }
 
+    flow.addEventListener('input', saveDraft);
+    flow.addEventListener('change', saveDraft);
+
     flow.hidden = false;
-    updateIndicators(0);
+    const restoredStep = restoreDraft();
+    if (restoredStep > 0) {
+        steps.forEach((item, index) => {
+            item.hidden = index !== restoredStep;
+        });
+        current = restoredStep;
+        back.hidden = restoredStep === 0;
+        next.hidden = restoredStep === steps.length - 1;
+        complete.hidden = restoredStep !== steps.length - 1;
+    }
+    updateIndicators(current);
 });

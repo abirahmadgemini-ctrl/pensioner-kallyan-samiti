@@ -641,6 +641,10 @@ function pks_render_membership() {
     <section class="pks-membership" aria-labelledby="<?php echo esc_attr( $id ); ?>" data-pks-membership data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr( wp_create_nonce( 'pks_membership_submit' ) ); ?>">
         <div class="pks-membership-head">
             <span class="eyebrow"><?php echo esc_html( $labels['eyebrow'] ); ?></span>
+            <a class="pks-instruction-btn" href="<?php echo esc_url( home_url( '/membership-instructions/' ) ); ?>">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                নির্দেশনা
+            </a>
             <h2 id="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $labels['heading'] ); ?></h2>
             <p class="pks-demo-message"><?php echo esc_html( $labels['demo'] ); ?></p>
         </div>
@@ -650,244 +654,345 @@ function pks_render_membership() {
         <form data-flow hidden enctype="multipart/form-data" novalidate>
             <input type="hidden" name="district" value="<?php echo esc_attr( isset( $_GET['district'] ) ? sanitize_text_field( wp_unslash( $_GET['district'] ) ) : '' ); ?>">
             <input type="hidden" name="upazila" value="<?php echo esc_attr( isset( $_GET['upazila'] ) ? sanitize_text_field( wp_unslash( $_GET['upazila'] ) ) : '' ); ?>">
-            <ol class="pks-steps pks-steps-4" aria-label="আবেদনের ৪টি ধাপ">
-                <?php foreach ( array( 'step1', 'step2', 'step3', 'step4' ) as $idx => $skey ) : ?>
+            <ol class="pks-steps" aria-label="আবেদনের ৩টি ধাপ">
+                <?php
+                $bn_nums = array( '১', '২', '৩' );
+                foreach ( array( 'step1', 'step2', 'step3' ) as $idx => $skey ) :
+                    $step_text = preg_replace( '/^[০-৯0-9]+\.\s*/u', '', $labels[ $skey ] );
+                    ?>
                     <li data-step-indicator <?php echo 0 === $idx ? 'aria-current="step"' : ''; ?>>
-                        <span class="pks-step-num" aria-hidden="true"><?php echo (int) ( $idx + 1 ); ?></span>
-                        <span class="pks-step-label"><?php echo esc_html( $labels[ $skey ] ); ?></span>
+                        <span class="pks-step-num" aria-hidden="true"><?php echo esc_html( $bn_nums[ $idx ] ); ?></span>
+                        <span class="pks-step-label"><?php echo esc_html( $step_text ); ?></span>
                     </li>
                 <?php endforeach; ?>
             </ol>
 
-            <!-- ধাপ ১ (Form - 1.pdf): পেনশনভোগীর ব্যক্তিগত তথ্য -->
-            <fieldset data-step>
-                <legend tabindex="-1">পেনশনভোগীর ব্যক্তিগত তথ্য / Personal Information of the Pension Beneficiary</legend>
-                <div class="pks-form-intro-box">
-                    <p>এই অংশে পেনশনভোগীর ব্যক্তিগত ও প্রয়োজনীয় তথ্য প্রদান করার জন্য অনুরোধ করা হচ্ছে। অনুগ্রহ করে প্রতিটি তথ্য সঠিক, পূর্ণাঙ্গ ও নির্ভুলভাবে প্রদান করুন এবং ফর্ম জমা দেওয়ার আগে তথ্যগুলো পুনরায় যাচাই করে নিন।</p>
+            <!-- ধাপ ১: পেনশনভোগীর ব্যক্তিগত তথ্য -->
+            <fieldset data-step class="pks-gforms-step">
+                <div class="pks-gforms-header-card">
+                    <legend class="pks-gforms-banner" tabindex="-1">পেনশনভোগীর ব্যক্তিগত তথ্য / Personal Information of the Pension Beneficiary</legend>
+                    <div class="pks-gforms-intro">
+                        <p>এই অংশে পেনশনভোগীর ব্যক্তিগত ও প্রয়োজনীয় তথ্য প্রদান করার জন্য অনুরোধ করা হচ্ছে। অনুগ্রহ করে প্রতিটি তথ্য সঠিক, পূর্ণাঙ্গ ও নির্ভুলভাবে প্রদান করুন এবং ফর্ম জমা দেওয়ার আগে তথ্যগুলো পুনরায় যাচাই করে নিন।</p>
+                    </div>
                 </div>
-                <div class="pks-fields">
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-name_bn' ); ?>">১. পেনশনভোগীর পূর্ণ নাম (বাংলা) / Full Name of the Pension Beneficiary (in Bangla) <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-name_bn' ); ?>" name="name_bn" type="text" required placeholder="যেমন: মোঃ মাহবুবুর রহমান" data-review-label="১. পেনশনভোগীর পূর্ণ নাম (বাংলা)">
+                <div class="pks-fields pks-fields-single">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-name_bn' ); ?>">
+                            <span class="pks-label-bn">পেনশনভোগীর পূর্ণ নাম (বাংলা) <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Full Name of the Pension Beneficiary (in Bangla)</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-name_bn' ); ?>" name="name_bn" type="text" required data-review-label="পেনশনভোগীর পূর্ণ নাম (বাংলা)">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-name_en' ); ?>">২. পেনশনভোগীর পূর্ণ নাম (ইংরেজি) / Full Name of the Pension Beneficiary (in English) <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-name_en' ); ?>" name="name_en" type="text" required placeholder="e.g. Md. Mahbubur Rahman" data-review-label="২. পেনশনভোগীর পূর্ণ নাম (ইংরেজি)">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-name_en' ); ?>">
+                            <span class="pks-label-bn">পেনশনভোগীর পূর্ণ নাম (ইংরেজি) <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Full Name of the Pension Beneficiary (in English)</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-name_en' ); ?>" name="name_en" type="text" required data-review-label="পেনশনভোগীর পূর্ণ নাম (ইংরেজি)">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-dob' ); ?>">৩. পেনশনারের জন্ম তারিখ / Date of Birth of the Pension Beneficiary <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-dob' ); ?>" name="dob" type="date" required data-review-label="৩. পেনশনারের জন্ম তারিখ">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-dob' ); ?>">
+                            <span class="pks-label-bn">পেনশনারের জন্ম তারিখ <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Date of Birth of the Pension Beneficiary</span>
+                        </label>
+                        <span class="pks-date-sublabel">Date</span>
+                        <input id="<?php echo esc_attr( $id . '-dob' ); ?>" name="dob" type="date" required class="pks-input-date" data-review-label="পেনশনারের জন্ম তারিখ">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-nid' ); ?>">৪. জাতীয় পরিচয়পত্র নম্বর (ইংরেজি অঙ্কে) / National ID (NID) Number (in English Digits) <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-nid' ); ?>" name="nid" type="text" inputmode="numeric" required pattern="[0-9]{10,17}" placeholder="10 to 17 English digits" data-review-label="৪. জাতীয় পরিচয়পত্র নম্বর">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-nid' ); ?>">
+                            <span class="pks-label-bn">জাতীয় পরিচয়পত্র নম্বর (ইংরেজি অঙ্কে) <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">National ID (NID) Number (in English Digits)</span>
+                        </label>
                         <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে সংখ্যাটি ইংরেজি অঙ্কে লিখুন।</small>
+                        <input id="<?php echo esc_attr( $id . '-nid' ); ?>" name="nid" type="text" inputmode="numeric" required pattern="[0-9]{10,17}" class="pks-input-short" data-review-label="জাতীয় পরিচয়পত্র নম্বর (ইংরেজি অঙ্কে)">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">৫. রক্তের গ্রুপ / Blood Group <span class="pks-req">*</span></span>
-                        <div class="pks-radio-group is-compact" role="radiogroup" aria-label="রক্তের গ্রুপ">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">রক্তের গ্রুপ <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Blood Group</span>
+                        </span>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="রক্তের গ্রুপ">
                             <?php foreach ( $bloods as $bidx => $b ) : ?>
-                                <label class="pks-radio-pill">
-                                    <input type="radio" name="blood" value="<?php echo esc_attr( $b ); ?>" <?php echo 0 === $bidx ? 'required' : ''; ?> data-review-label="৫. রক্তের গ্রুপ">
+                                <label class="pks-radio-row">
+                                    <input type="radio" name="blood" value="<?php echo esc_attr( $b ); ?>" <?php echo 0 === $bidx ? 'required' : ''; ?> data-review-label="রক্তের গ্রুপ">
                                     <span><?php echo esc_html( $b ); ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-mobile' ); ?>">৬. মোবাইল / হোয়াটসঅ্যাপ নম্বর / Mobile / WhatsApp Number <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-mobile' ); ?>" name="mobile" type="tel" required pattern="(?:(?:\+?880)|0)1[3-9][0-9]{8}" placeholder="017XXXXXXXX" data-review-label="৬. মোবাইল / হোয়াটসঅ্যাপ নম্বর">
-                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে নম্বরটি ইংরেজি অঙ্কে লিখুন এবং অবশ্যই এমন একটি মোবাইল নম্বর প্রদান করুন, যেটিতে WhatsApp অ্যাকাউন্ট চালু রয়েছে।</small>
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-mobile' ); ?>">
+                            <span class="pks-label-bn">মোবাইল / হোয়াটসঅ্যাপ নম্বর <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Mobile / WhatsApp Number</span>
+                        </label>
+                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে নম্বরটি ইংরেজি অঙ্কে লিখুন এবং অবশ্যই এমন একটি মোবাইল নম্বর প্রদান করুন, যেটিতে WhatsApp অ্যাকাউন্ট চালু রয়েছে।</small>
+                        <input id="<?php echo esc_attr( $id . '-mobile' ); ?>" name="mobile" type="tel" required pattern="(?:(?:\+?880)|0)1[3-9][0-9]{8}" class="pks-input-short" data-review-label="মোবাইল / হোয়াটসঅ্যাপ নম্বর">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-email' ); ?>">৭. ই-মেইল ঠিকানা / Email Address <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-email' ); ?>" name="email" type="email" required placeholder="name@example.com" data-review-label="৭. ই-মেইল ঠিকানা">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-email' ); ?>">
+                            <span class="pks-label-bn">ই-মেইল ঠিকানা <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Email Address</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-email' ); ?>" name="email" type="email" required data-review-label="ই-মেইল ঠিকানা">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-present_address' ); ?>">৮. বর্তমান ডাকযোগাযোগের ঠিকানা / Present Postal Address <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-present_address' ); ?>" name="present_address" type="text" required placeholder="বাসা, সড়ক, এলাকা, ডাকঘর ও জেলা" data-review-label="৮. বর্তমান ডাকযোগাযোগের ঠিকানা">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-present_address' ); ?>">
+                            <span class="pks-label-bn">বর্তমান ডাকযোগাযোগের ঠিকানা <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Present Postal Address</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-present_address' ); ?>" name="present_address" type="text" required class="pks-input-wide" data-review-label="বর্তমান ডাকযোগাযোগের ঠিকানা">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-permanent_address' ); ?>">৯. স্থায়ী ঠিকানা / Permanent Address <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-permanent_address' ); ?>" name="permanent_address" type="text" required placeholder="গ্রাম/মহল্লা, ডাকঘর, উপজেলা ও জেলা" data-review-label="৯. স্থায়ী ঠিকানা">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-permanent_address' ); ?>">
+                            <span class="pks-label-bn">স্থায়ী ঠিকানা <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Permanent Address</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-permanent_address' ); ?>" name="permanent_address" type="text" required class="pks-input-wide" data-review-label="স্থায়ী ঠিকানা">
                     </div>
                 </div>
             </fieldset>
 
-            <!-- ধাপ ২ (Form - 2.pdf): পেনশনভোগীর চাকরিসংক্রান্ত তথ্য -->
-            <fieldset data-step hidden>
-                <legend tabindex="-1">পেনশনভোগীর চাকরিসংক্রান্ত তথ্য / Service-Related Information of the Pension Beneficiary</legend>
-                <div class="pks-form-intro-box">
-                    <p>এই অংশে পেনশনভোগীর চাকরিতে যোগদান, কর্মরত দপ্তর/প্রতিষ্ঠান, চাকরির ধরন এবং অবসরসংক্রান্ত প্রয়োজনীয় তথ্য প্রদান করার জন্য অনুরোধ করা হচ্ছে। অনুগ্রহ করে সংশ্লিষ্ট সরকারি/দাপ্তরিক নথি অনুযায়ী তথ্যগুলো সঠিকভাবে পূরণ করুন এবং Submit করার আগে পুনরায় যাচাই করে নিন।</p>
+            <!-- ধাপ ২: পেনশনভোগীর চাকরিসংক্রান্ত তথ্য -->
+            <fieldset data-step hidden class="pks-gforms-step">
+                <div class="pks-gforms-header-card">
+                    <legend class="pks-gforms-banner" tabindex="-1">পেনশনভোগীর চাকরিসংক্রান্ত তথ্য / Service-Related Information of the Pension Beneficiary</legend>
+                    <div class="pks-gforms-intro">
+                        <p>এই অংশে পেনশনভোগীর চাকরিতে যোগদান, কর্মরত দপ্তর/প্রতিষ্ঠান, চাকরির ধরন এবং অবসরসংক্রান্ত প্রয়োজনীয় তথ্য প্রদান করার জন্য অনুরোধ করা হচ্ছে। অনুগ্রহ করে সংশ্লিষ্ট সরকারি/দাপ্তরিক নথি অনুযায়ী তথ্যগুলো সঠিকভাবে পূরণ করুন এবং Submit করার আগে পুনরায় যাচাই করে নিন।</p>
+                    </div>
                 </div>
-                <div class="pks-fields">
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">১. চাকরির ধরন / Type of Service <span class="pks-req">*</span></span>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="চাকরির ধরন">
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="service_type" value="Military" required data-review-label="১. চাকরির ধরন">
+                <div class="pks-fields pks-fields-single">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">চাকরির ধরন <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Type of Service</span>
+                        </span>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="চাকরির ধরন">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="service_type" value="Military" required data-review-label="চাকরির ধরন">
                                 <span>Military</span>
                             </label>
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="service_type" value="Civilian" data-review-label="১. চাকরির ধরন">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="service_type" value="Civilian" data-review-label="চাকরির ধরন">
                                 <span>Civilian</span>
                             </label>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-employer' ); ?>">২. অবসরকালীন দপ্তর/প্রতিষ্ঠানের নাম / Name of the Office/Organization at the Time of Retirement <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-employer' ); ?>" name="employer" type="text" required placeholder="যেমন: স্থানীয় সরকার প্রকৌশল অধিদপ্তর" data-review-label="২. অবসরকালীন দপ্তর/প্রতিষ্ঠানের নাম">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-employer' ); ?>">
+                            <span class="pks-label-bn">অবসরকালীন দপ্তর/প্রতিষ্ঠানের নাম <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Name of the Office/Organization at the Time of Retirement</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-employer' ); ?>" name="employer" type="text" required data-review-label="অবসরকালীন দপ্তর/প্রতিষ্ঠানের নাম">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-designation' ); ?>">৩. অবসরের সময়কার পদবি / Designation at the Time of Retirement <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-designation' ); ?>" name="designation" type="text" required placeholder="যেমন: প্রধান প্রকৌশলী / উপ-সচিব" data-review-label="৩. অবসরের সময়কার পদবি">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-designation' ); ?>">
+                            <span class="pks-label-bn">অবসরের সময়কার পদবি <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Designation at the Time of Retirement</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-designation' ); ?>" name="designation" type="text" required data-review-label="অবসরের সময়কার পদবি">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-joining_date' ); ?>">৪. চাকরিতে যোগদানের তারিখ / Date of Joining the Service <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-joining_date' ); ?>" name="joining_date" type="date" required data-review-label="৪. চাকরিতে যোগদানের তারিখ">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-joining_date' ); ?>">
+                            <span class="pks-label-bn">চাকরিতে যোগদানের তারিখ <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Date of Joining the Service</span>
+                        </label>
+                        <span class="pks-date-sublabel">Date</span>
+                        <input id="<?php echo esc_attr( $id . '-joining_date' ); ?>" name="joining_date" type="date" required class="pks-input-date" data-review-label="চাকরিতে যোগদানের তারিখ">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-retirement_date' ); ?>">৫. চাকরি থেকে চূড়ান্ত অবসরের তারিখ / Date of Final Retirement from Service <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-retirement_date' ); ?>" name="retirement_date" type="date" required data-review-label="৫. চাকরি থেকে চূড়ান্ত অবসরের তারিখ">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-retirement_date' ); ?>">
+                            <span class="pks-label-bn">চাকরি থেকে চূড়ান্ত অবসরের তারিখ <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Date of Final Retirement from Service</span>
+                        </label>
+                        <span class="pks-date-sublabel">Date</span>
+                        <input id="<?php echo esc_attr( $id . '-retirement_date' ); ?>" name="retirement_date" type="date" required class="pks-input-date" data-review-label="চাকরি থেকে চূড়ান্ত অবসরের তারিখ">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-ppo_number' ); ?>">৬. পিপিও/ইপিপিও নম্বর / PPO/ePPO Number <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-ppo_number' ); ?>" name="ppo_number" type="text" required placeholder="e.g. 456354657" data-review-label="৬. পিপিও/ইপিপিও নম্বর">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-ppo_number' ); ?>">
+                            <span class="pks-label-bn">পিপিও/ইপিপিও নম্বর <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">PPO/ePPO Number</span>
+                        </label>
                         <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে সংখ্যাটি ইংরেজি অঙ্কে লিখুন।</small>
+                        <input id="<?php echo esc_attr( $id . '-ppo_number' ); ?>" name="ppo_number" type="text" required class="pks-input-short" data-review-label="পিপিও/ইপিপিও নম্বর">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-heir_name' ); ?>">৭. পেনশনভোগীর উত্তরাধিকারীর নাম / Name of the Pension Beneficiary’s Legal Heir <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-heir_name' ); ?>" name="heir_name" type="text" required data-review-label="৭. পেনশনভোগীর উত্তরাধিকারীর নাম">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-heir_name' ); ?>">
+                            <span class="pks-label-bn">পেনশনভোগীর উত্তরাধিকারীর নাম <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Name of the Pension Beneficiary’s Legal Heir</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-heir_name' ); ?>" name="heir_name" type="text" required data-review-label="পেনশনভোগীর উত্তরাধিকারীর নাম">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-heir_relation' ); ?>">৮. পেনশনভোগীর উত্তরাধিকারীর সঙ্গে সম্পর্ক / Relationship with the Pension Beneficiary <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-heir_relation' ); ?>" name="heir_relation" type="text" required placeholder="যেমন: স্ত্রী / পুত্র / কন্যা" data-review-label="৮. উত্তরাধিকারীর সঙ্গে সম্পর্ক">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-heir_relation' ); ?>">
+                            <span class="pks-label-bn">পেনশনভোগীর উত্তরাধিকারীর সঙ্গে সম্পর্ক <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Relationship with the Pension Beneficiary</span>
+                        </label>
+                        <input id="<?php echo esc_attr( $id . '-heir_relation' ); ?>" name="heir_relation" type="text" required data-review-label="পেনশনভোগীর উত্তরাধিকারীর সঙ্গে সম্পর্ক">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-heir_mobile' ); ?>">৯. পেনশনভোগীর উত্তরাধিকারীর মোবাইল নম্বর / Mobile Number of the Pension Beneficiary’s Legal Heir <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-heir_mobile' ); ?>" name="heir_mobile" type="text" required value="0" data-review-label="৯. উত্তরাধিকারীর মোবাইল নম্বর">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-heir_mobile' ); ?>">
+                            <span class="pks-label-bn">পেনশনভোগীর উত্তরাধিকারীর মোবাইল নম্বর <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Mobile Number of the Pension Beneficiary’s Legal Heir</span>
+                        </label>
                         <small class="pks-hint">নির্দেশনা: আপনার অনুপস্থিতিতে আপনার উত্তরাধিকারীর সঙ্গে প্রয়োজনীয় যোগাযোগ বজায় রাখার জন্য চাইলে তার মোবাইল নম্বর প্রদান করতে পারেন। অনুগ্রহ করে সংখ্যাটি ইংরেজি অঙ্কে লিখুন। নম্বর দিতে না চাইলে “0” লিখুন।</small>
+                        <input id="<?php echo esc_attr( $id . '-heir_mobile' ); ?>" name="heir_mobile" type="text" required class="pks-input-short" data-review-label="পেনশনভোগীর উত্তরাধিকারীর মোবাইল নম্বর">
                     </div>
                 </div>
             </fieldset>
 
-            <!-- ধাপ ৩ (Form - 3.pdf): সমিতি সংক্রান্ত তথ্য -->
-            <fieldset data-step hidden>
-                <legend tabindex="-1">সমিতি সংক্রান্ত তথ্য / Association Membership Information</legend>
-                <div class="pks-form-intro-box">
-                    <p>এই অংশে সদস্যপদ গ্রহণ, সেবামূলক অনুদান এবং সমিতির সঙ্গে সংশ্লিষ্ট প্রয়োজনীয় তথ্য প্রদান করা হবে। অনুগ্রহ করে প্রযোজ্য তথ্যগুলো সঠিকভাবে পূরণ করুন।</p>
+            <!-- ধাপ ৩: সমিতি সংক্রান্ত তথ্য -->
+            <fieldset data-step hidden class="pks-gforms-step">
+                <div class="pks-gforms-header-card">
+                    <legend class="pks-gforms-banner" tabindex="-1">সমিতি সংক্রান্ত তথ্য / Association Membership Information</legend>
+                    <div class="pks-gforms-intro">
+                        <p>এই অংশে সদস্যপদ গ্রহণ, সেবামূলক অনুদান এবং সমিতির সঙ্গে সংশ্লিষ্ট প্রয়োজনীয় তথ্য প্রদান করা হবে। অনুগ্রহ করে প্রযোজ্য তথ্যগুলো সঠিকভাবে পূরণ করুন।</p>
+                    </div>
                 </div>
-                <div class="pks-fields">
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-enrollment_date' ); ?>">১. সদস্যপদ গ্রহণের তারিখ / Date of Membership Enrollment <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-enrollment_date' ); ?>" name="enrollment_date" type="date" required value="<?php echo esc_attr( gmdate( 'Y-m-d' ) ); ?>" data-review-label="১. সদস্যপদ গ্রহণের তারিখ">
+                <div class="pks-fields pks-fields-single">
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-enrollment_date' ); ?>">
+                            <span class="pks-label-bn">সদস্যপদ গ্রহণের তারিখ <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Date of Membership Enrollment</span>
+                        </label>
+                        <span class="pks-date-sublabel">Date</span>
+                        <input id="<?php echo esc_attr( $id . '-enrollment_date' ); ?>" name="enrollment_date" type="date" required class="pks-input-date" data-review-label="সদস্যপদ গ্রহণের তারিখ">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">২. আপনি কি সমিতির গঠনতন্ত্র, নিয়ম-কানুন ও সিদ্ধান্তসমূহ মেনে চলতে সম্মত ও আগ্রহী? / Are you willing to abide by the Constitution, Rules, Regulations, and decisions of the Association? <span class="pks-req">*</span></span>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="গঠনতন্ত্রে সম্মতি">
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="agree_constitution" value="হ্যাঁ" required data-review-label="২. গঠনতন্ত্রে সম্মতি">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">আপনি কি সমিতির গঠনতন্ত্র, নিয়ম-কানুন ও সিদ্ধান্তসমূহ মেনে চলতে সম্মত ও আগ্রহী? <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Are you willing to abide by the Constitution, Rules, Regulations, and decisions of the Association?</span>
+                        </span>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="গঠনতন্ত্রে সম্মতি">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="agree_constitution" value="হ্যাঁ" required data-review-label="গঠনতন্ত্রে সম্মতি">
                                 <span>হ্যাঁ</span>
                             </label>
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="agree_constitution" value="না" data-review-label="২. গঠনতন্ত্রে সম্মতি">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="agree_constitution" value="না" data-review-label="গঠনতন্ত্রে সম্মতি">
                                 <span>না</span>
                             </label>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">৩. সমিতির গঠনতন্ত্র, নিয়ম-কানুন ও শৃঙ্খলাবিধি লঙ্ঘন অথবা রাষ্ট্রের প্রচলিত আইনবিরোধী কোনো কর্মকাণ্ডে জড়িত হলে সংশ্লিষ্ট সদস্যের সদস্যপদ বাতিল, স্থগিত বা প্রত্যাহারের বিষয়ে সমিতির গঠনতন্ত্র অনুযায়ী গৃহীত সিদ্ধান্ত মেনে নিতে আপনি কি সম্মত? <span class="pks-req">*</span></span>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="শৃঙ্খলাবিধিতে সম্মতি">
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="agree_discipline" value="হ্যাঁ" required data-review-label="৩. শৃঙ্খলাবিধিতে সম্মতি">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">সমিতির গঠনতন্ত্র, নিয়ম-কানুন ও শৃঙ্খলাবিধি লঙ্ঘন অথবা রাষ্ট্রের প্রচলিত আইনবিরোধী কোনো কর্মকাণ্ডে জড়িত হলে সংশ্লিষ্ট সদস্যের সদস্যপদ বাতিল, স্থগিত বা প্রত্যাহারের বিষয়ে সমিতির গঠনতন্ত্র অনুযায়ী গৃহীত সিদ্ধান্ত মেনে নিতে আপনি কি সম্মত? <span class="pks-req">*</span></span>
+                        </span>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="শৃঙ্খলাবিধিতে সম্মতি">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="agree_discipline" value="হ্যাঁ" required data-review-label="শৃঙ্খলাবিধিতে সম্মতি">
                                 <span>হ্যাঁ</span>
                             </label>
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="agree_discipline" value="না" data-review-label="৩. শৃঙ্খলাবিধিতে সম্মতি">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="agree_discipline" value="না" data-review-label="শৃঙ্খলাবিধিতে সম্মতি">
                                 <span>না</span>
                             </label>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">৪. আপনি কি বার্ষিক এককালীন ১,৫০০/- (এক হাজার পাঁচশত) টাকা সদস্য ফি ও সমিতির পরিচালন ফি হিসেবে প্রদান করে সদস্য হতে আগ্রহী? <span class="pks-req">*</span></span>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="বার্ষিক ফি সম্মতি">
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="agree_fee" value="হ্যাঁ" required data-review-label="৪. ১,৫০০/- ফি প্রদানে আগ্রহী">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">আপনি কি বার্ষিক এককালীন ১,৫০০/- (এক হাজার পাঁচশত) টাকা সদস্য ফি ও সমিতির পরিচালন ফি হিসেবে প্রদান করে সদস্য হতে আগ্রহী? <span class="pks-req">*</span></span>
+                        </span>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="বার্ষিক ফি সম্মতি">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="agree_fee" value="হ্যাঁ" required data-review-label="১,৫০০/- ফি প্রদানে আগ্রহী">
                                 <span>হ্যাঁ</span>
                             </label>
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="agree_fee" value="না" data-review-label="৪. ১,৫০০/- ফি প্রদানে আগ্রহী">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="agree_fee" value="না" data-review-label="১,৫০০/- ফি প্রদানে আগ্রহী">
                                 <span>না</span>
                             </label>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">৫. আপনি কত টাকা পরিশোধ করেছেন? / How Much Have You Paid? <span class="pks-req">*</span></span>
-                        <small class="pks-hint" style="margin-bottom:0.45rem;">সদস্য হওয়ার জন্য ৫০০/- (পাঁচশত) টাকা এককালীন সদস্য ভর্তি ফি এবং এক বছরের জন্য ১,০০০/- (এক হাজার) টাকা বার্ষিক ফি প্রদান করতে হবে। সর্বমোট ১,৫০০/- (এক হাজার পাঁচশত) টাকা সমিতির পরিচালন ব্যয় নির্বাহের জন্য প্রদানযোগ্য।</small>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="পরিশোধিত টাকা">
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="paid_amount" value="1500" required checked data-review-label="৫. পরিশোধিত টাকা">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">আপনি কত টাকা পরিশোধ করেছেন? <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">How Much Have You Paid?</span>
+                        </span>
+                        <small class="pks-hint">সদস্য হওয়ার জন্য ৫০০/- (পাঁচশত) টাকা এককালীন সদস্য ভর্তি ফি এবং এক বছরের জন্য ১,০০০/- (এক হাজার) টাকা বার্ষিক ফি প্রদান করতে হবে। সর্বমোট ১,৫০০/- (এক হাজার পাঁচশত) টাকা সমিতির পরিচালন ব্যয় নির্বাহের জন্য প্রদানযোগ্য।</small>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="পরিশোধিত টাকা">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="paid_amount" value="1500" required data-review-label="পরিশোধিত টাকা">
                                 <span>1500</span>
                             </label>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">৬. অর্থ পরিশোধের মাধ্যম / Payment Method <span class="pks-req">*</span></span>
-                        <small class="pks-hint" style="margin-bottom:0.45rem;">📱 bKash / Rocket: +880 1711-XXXXXX (ডেমো) — ব্যাংক থেকে পেমেন্ট করতে চাইলে, উপরের bKash নম্বরে ট্রান্সফার করতে পারবেন। যে মাধ্যমেই পেমেন্ট করা হোক না কেন, প্রযোজ্য ট্রান্সফার/Cash Out চার্জসহ নির্ধারিত অর্থ পরিশোধ করার অনুরোধ করা হচ্ছে। চার্জের উদাহরণ: ১,৫০০/- টাকার জন্য ৩০/- টাকা Cash Out চার্জস</small>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="অর্থ পরিশোধের মাধ্যম">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">অর্থ পরিশোধের মাধ্যম / Payment Method <span class="pks-req">*</span></span>
+                        </span>
+                        <p class="pks-pay-number">📱 bKash / Rocket: +880 1711-469554</p>
+                        <small class="pks-hint pks-hint-italic">ব্যাংক থেকে পেমেন্ট করতে চাইলে, উপরের bKash নম্বরে ট্রান্সফার করতে পারবেন। যে মাধ্যমেই পেমেন্ট করা হোক না কেন, প্রযোজ্য ট্রান্সফার/Cash Out চার্জসহ নির্ধারিত অর্থ পরিশোধ করার অনুরোধ করা হচ্ছে।</small>
+                        <small class="pks-hint pks-hint-italic">চার্জের উদাহরণ: ১,৫০০/- টাকার জন্য ৩০/- টাকা Cash Out চার্জস</small>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="অর্থ পরিশোধের মাধ্যম">
                             <?php foreach ( $pay_opts as $pidx => $po ) : ?>
-                                <label class="pks-radio-pill">
-                                    <input type="radio" name="payment_method" value="<?php echo esc_attr( $po ); ?>" <?php echo 0 === $pidx ? 'required checked' : ''; ?> data-review-label="৬. অর্থ পরিশোধের মাধ্যম">
+                                <label class="pks-radio-row">
+                                    <input type="radio" name="payment_method" value="<?php echo esc_attr( $po ); ?>" <?php echo 0 === $pidx ? 'required' : ''; ?> data-review-label="অর্থ পরিশোধের মাধ্যম">
                                     <span><?php echo esc_html( $po ); ?></span>
                                 </label>
                             <?php endforeach; ?>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-payment_sender' ); ?>">৭. যে বিকাশ/রকেট নম্বর থেকে অর্থ পাঠিয়েছেন। / Payment Sender’s bKash/Rocket Number <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-payment_sender' ); ?>" name="payment_sender" type="text" required placeholder="প্রেরকের নম্বর (ইংরেজি অঙ্কে) অথবা Transaction ID" data-review-label="৭. প্রেরকের বিকাশ/রকেট নম্বর">
-                        <small class="pks-hint">নির্দেশনা: সকল নম্বর ইংরেজি অঙ্কে লিখুন। বিকাশ/রকেটে টাকা পাঠালে প্রেরকের নম্বর এবং ব্যাংকের মাধ্যমে পাঠালে ট্রানজেকশন আইডি (Transaction ID) উল্লেখ করুন। নিবন্ধন নিশ্চিত করতে পেমেন্ট রসিদের স্ক্রিনশট অর্থ সম্পাদকের WhatsApp অ্যাকাউন্টে পাঠান।</small>
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-payment_sender' ); ?>">
+                            <span class="pks-label-bn">যে বিকাশ/রকেট নম্বর থেকে অর্থ পাঠিয়েছেন। <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Payment Sender’s bKash/Rocket Number</span>
+                        </label>
+                        <small class="pks-hint"><strong>নির্দেশনা:</strong> সকল নম্বর ইংরেজি অঙ্কে লিখুন। বিকাশ/রকেটে টাকা পাঠালে প্রেরকের নম্বর এবং ব্যাংকের মাধ্যমে পাঠালে ট্রানজেকশন আইডি (Transaction ID) উল্লেখ করুন। নিবন্ধন নিশ্চিত করতে পেমেন্ট রসিদের স্ক্রিনশট অর্থ সম্পাদকের WhatsApp অ্যাকাউন্টে পাঠান।</small>
+                        <input id="<?php echo esc_attr( $id . '-payment_sender' ); ?>" name="payment_sender" type="text" required class="pks-input-short" data-review-label="যে বিকাশ/রকেট নম্বর থেকে অর্থ পাঠিয়েছেন">
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <span class="pks-label-heading">৮. আপনি কি সমিতির তহবিলে স্বেচ্ছায় অতিরিক্ত অর্থ প্রদান করতে আগ্রহী? / Are you willing to make an additional voluntary contribution to the Association’s fund? <span class="pks-req">*</span></span>
-                        <div class="pks-radio-group" role="radiogroup" aria-label="স্বেচ্ছা অনুদান">
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="voluntary_donate" value="হ্যাঁ" required data-review-label="৮. তহবিলে স্বেচ্ছা অনুদান">
+                    <div class="pks-field pks-gforms-card">
+                        <span class="pks-bilingual-label">
+                            <span class="pks-label-bn">আপনি কি সমিতির তহবিলে স্বেচ্ছায় অতিরিক্ত অর্থ প্রদান করতে আগ্রহী? <span class="pks-req">*</span></span>
+                            <span class="pks-label-en">Are you willing to make an additional voluntary contribution to the Association’s fund?</span>
+                        </span>
+                        <div class="pks-radio-stack" role="radiogroup" aria-label="স্বেচ্ছা অনুদান">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="voluntary_donate" value="হ্যাঁ" required data-review-label="তহবিলে স্বেচ্ছা অনুদান">
                                 <span>হ্যাঁ</span>
                             </label>
-                            <label class="pks-radio-pill">
-                                <input type="radio" name="voluntary_donate" value="না" checked data-review-label="৮. তহবিলে স্বেচ্ছা অনুদান">
+                            <label class="pks-radio-row">
+                                <input type="radio" name="voluntary_donate" value="না" data-review-label="তহবিলে স্বেচ্ছা অনুদান">
                                 <span>না</span>
                             </label>
                         </div>
                     </div>
-                    <div class="pks-field pks-field-full">
-                        <label for="<?php echo esc_attr( $id . '-donation_amount' ); ?>">৯. আপনি সমিতির তহবিলে অতিরিক্ত কত টাকা অর্থ প্রদান করতে আগ্রহী? <span class="pks-req">*</span></label>
-                        <input id="<?php echo esc_attr( $id . '-donation_amount' ); ?>" name="donation_amount" type="number" required value="0" min="0" data-review-label="৯. অতিরিক্ত অনুদানের পরিমাণ">
-                        <small class="pks-hint">অনুগ্রহ করে টাকার পরিমাণ অঙ্কে লিখুন এবং এ বিষয়ে সমিতির নির্ধারিত সদস্যদের সঙ্গে যোগাযোগ করুন। অতিরিক্ত অর্থ প্রদান করতে আগ্রহী না হলে অনুগ্রহ করে ইংরেজি অঙ্কে “0” (শূন্য) লিখুন।</small>
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-donation_amount' ); ?>">
+                            <span class="pks-label-bn">আপনি সমিতির তহবিলে অতিরিক্ত কত টাকা অর্থ প্রদান করতে আগ্রহী? <span class="pks-req">*</span></span>
+                        </label>
+                        <small class="pks-hint pks-hint-italic">অনুগ্রহ করে টাকার পরিমাণ অঙ্কে লিখুন এবং এ বিষয়ে সমিতির নির্ধারিত সদস্যদের সঙ্গে যোগাযোগ করুন। অতিরিক্ত অর্থ প্রদান করতে আগ্রহী না হলে অনুগ্রহ করে ইংরেজি অঙ্কে “0” (শূন্য) লিখুন।</small>
+                        <input id="<?php echo esc_attr( $id . '-donation_amount' ); ?>" name="donation_amount" type="number" required min="0" class="pks-input-short" data-review-label="অতিরিক্ত অনুদানের পরিমাণ">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-photo' ); ?>">১০. আইডি কার্ডের জন্য আপনার একটি ছবি আপলোড করুন। Please upload a photo for your ID card</label>
-                        <input id="<?php echo esc_attr( $id . '-photo' ); ?>" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
-                        <small class="pks-hint">নির্দেশনা: অনুগ্রহ করে সামনের দিক থেকে তোলা সাম্প্রতিক, পরিষ্কার ও পাসপোর্ট সাইজের ছবি আপলোড করুন। Accepted file formats: JPG, JPEG, PNG. Maximum file size: 10 MB</small>
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-photo' ); ?>">
+                            <span class="pks-label-bn">আইডি কার্ডের জন্য আপনার একটি ছবি আপলোড করুন। Please upload a photo for your ID card</span>
+                        </label>
+                        <small class="pks-hint pks-hint-italic">নির্দেশনা: অনুগ্রহ করে সামনের দিক থেকে তোলা সাম্প্রতিক, পরিষ্কার ও পাসপোর্ট সাইজের ছবি আপলোড করুন।</small>
+                        <small class="pks-hint pks-hint-italic">Accepted file formats: JPG, JPEG, PNG<br>Maximum file size: 10 MB</small>
+                        <input id="<?php echo esc_attr( $id . '-photo' ); ?>" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="pks-input-file">
                     </div>
-                    <div class="pks-field">
-                        <label for="<?php echo esc_attr( $id . '-signature' ); ?>">১১. আইডি কার্ডের জন্য আপনার স্বাক্ষর আপলোড করুন। Please upload your signature for your ID card</label>
-                        <input id="<?php echo esc_attr( $id . '-signature' ); ?>" name="signature" type="file" accept="image/jpeg,image/png,image/webp">
-                        <small class="pks-hint">নির্দেশনা: সাদা কাগজের ওপর স্বাক্ষর করে পর্যাপ্ত আলোতে তোলা পরিষ্কার ও স্পষ্ট স্বাক্ষরের ছবি আপলোড করুন। Accepted file formats: JPG, JPEG, PNG. Maximum file size: 10 MB</small>
+                    <div class="pks-field pks-gforms-card">
+                        <label class="pks-bilingual-label" for="<?php echo esc_attr( $id . '-signature' ); ?>">
+                            <span class="pks-label-bn">আইডি কার্ডের জন্য আপনার স্বাক্ষর আপলোড করুন।</span>
+                            <span class="pks-label-en">Please upload your signature for your ID card</span>
+                        </label>
+                        <small class="pks-hint pks-hint-italic">নির্দেশনা: সাদা কাগজের ওপর স্বাক্ষর করে পর্যাপ্ত আলোতে তোলা পরিষ্কার ও স্পষ্ট স্বাক্ষরের ছবি আপলোড করুন।</small>
+                        <small class="pks-hint pks-hint-italic">Accepted file formats: JPG, JPEG, PNG<br>Maximum file size: 10 MB</small>
+                        <input id="<?php echo esc_attr( $id . '-signature' ); ?>" name="signature" type="file" accept="image/jpeg,image/png,image/webp" class="pks-input-file">
                     </div>
                 </div>
-            </fieldset>
 
-            <!-- ধাপ ৪ (Form - 4.pdf): তথ্য প্রদানের ঘোষণা ও যাচাই -->
-            <fieldset data-step hidden>
-                <legend tabindex="-1">তথ্য প্রদানের ঘোষণা</legend>
-                <div class="pks-review-box">
-                    <dl class="pks-review" data-review></dl>
+                <div class="pks-gforms-header-card pks-declaration-card">
+                    <div class="pks-gforms-banner">তথ্য প্রদানের ঘোষণা</div>
+                    <div class="pks-gforms-intro">
+                        <p>আমি ঘোষণা করছি যে, এই ফর্মে প্রদত্ত সকল তথ্য ও নথি আমি জেনে-বুঝে, স্বেচ্ছায় এবং সঠিক তথ্যের ভিত্তিতে প্রদান করছি। আমার জ্ঞাতসারে এখানে কোনো ভুয়া, মিথ্যা, ভুল, অসম্পূর্ণ বা বিভ্রান্তিকর তথ্য নেই। আমি সম্মতি দিচ্ছি যে, আমার প্রদত্ত তথ্য ও নথি <strong>৫০% পেনশন সমর্থনকারী কল্যাণ সমিতি, বাংলাদেশ</strong>-এর সদস্য নিবন্ধন, তথ্য সংরক্ষণ, যোগাযোগ, যাচাই এবং বৈধ সাংগঠনিক ও সদস্যস্বার্থসংশ্লিষ্ট কার্যক্রমে প্রয়োজন অনুযায়ী ব্যবহার ও সংরক্ষণ করা যেতে পারে।</p>
+                        <p><strong>এই ফর্মে কোনো ভুল, মিথ্যা, ভুয়া বা বিভ্রান্তিকর তথ্য প্রদান করা হলে তার সম্পূর্ণ দায়ভার তথ্য প্রদানকারী সদস্যের।</strong></p>
+                        <p style="margin-bottom:0;"><strong>ধন্যবাদ।</strong></p>
+                    </div>
                 </div>
                 <label class="pks-consent">
                     <input type="checkbox" required>
-                    <span>আমি ঘোষণা করছি যে, এই ফর্মে প্রদত্ত সকল তথ্য ও নথি আমি জেনে-বুঝে, স্বেচ্ছায় এবং সঠিক তথ্যের ভিত্তিতে প্রদান করছি। আমার জ্ঞাতসারে এখানে কোনো ভুয়া, মিথ্যা, ভুল, অসম্পূর্ণ বা বিভ্রান্তিকর তথ্য নেই। আমি সম্মতি দিচ্ছি যে, আমার প্রদত্ত তথ্য ও নথি ৫০% পেনশন সমর্থনকারী কল্যাণ সমিতি, বাংলাদেশ-এর সদস্য নিবন্ধন, তথ্য সংরক্ষণ, যোগাযোগ, যাচাই এবং বৈধ সাংগঠনিক ও সদস্যস্বার্থসংশ্লিষ্ট কার্যক্রমে প্রয়োজন অনুযায়ী ব্যবহার ও সংরক্ষণ করা যেতে পারে। এই ফর্মে কোনো ভুল, মিথ্যা, ভুয়া বা বিভ্রান্তিকর তথ্য প্রদান করা হলে তার সম্পূর্ণ দায়ভার তথ্য প্রদানকারী সদস্যের।</span>
+                    <span>উপরোক্ত ঘোষণা ও শর্তাবলীর সাথে আমি সম্পূর্ণরূপে সম্মত।</span>
                 </label>
                 <p class="pks-error" data-error hidden role="alert"></p>
             </fieldset>

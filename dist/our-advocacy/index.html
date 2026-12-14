@@ -66,17 +66,13 @@ h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-backg
 .wp-block-post-title{box-sizing:border-box;word-break:break-word}.wp-block-post-title :where(a){display:inline-block;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;text-decoration:inherit}
 /*# sourceURL=/wp-includes/blocks/post-title/style.min.css */
 </style>
-<style id='wp-block-post-excerpt-inline-css'>
-:where(.wp-block-post-excerpt){box-sizing:border-box;margin-bottom:var(--wp--style--block-gap);margin-top:var(--wp--style--block-gap)}.wp-block-post-excerpt__excerpt{margin-bottom:0;margin-top:0}.wp-block-post-excerpt__more-text{margin-bottom:0;margin-top:var(--wp--style--block-gap)}.wp-block-post-excerpt__more-link{display:inline-block}
-/*# sourceURL=/wp-includes/blocks/post-excerpt/style.min.css */
+<style id='wp-block-post-content-inline-css'>
+.wp-block-post-content{display:flow-root}
+/*# sourceURL=/wp-includes/blocks/post-content/style.min.css */
 </style>
 <style id='wp-block-post-template-inline-css'>
 .wp-block-post-template{box-sizing:border-box;list-style:none;margin-bottom:0;margin-top:0;max-width:100%;padding:0}.wp-block-post-template.is-flex-container{display:flex;flex-direction:row;flex-wrap:wrap;gap:1.25em}.wp-block-post-template.is-flex-container>li{margin:0;width:100%}@media (min-width:600px){.wp-block-post-template.is-flex-container.is-flex-container.columns-2>li{width:calc(50% - .625em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-3>li{width:calc(33.33333% - .83333em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-4>li{width:calc(25% - .9375em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-5>li{width:calc(20% - 1em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-6>li{width:calc(16.66667% - 1.04167em)}}@media (max-width:600px){.wp-block-post-template-is-layout-grid.wp-block-post-template-is-layout-grid.wp-block-post-template-is-layout-grid.wp-block-post-template-is-layout-grid{grid-template-columns:1fr}}.wp-block-post-template-is-layout-constrained>li>.alignright,.wp-block-post-template-is-layout-flow>li>.alignright{float:right;margin-inline-end:0;margin-inline-start:2em}.wp-block-post-template-is-layout-constrained>li>.alignleft,.wp-block-post-template-is-layout-flow>li>.alignleft{float:left;margin-inline-end:2em;margin-inline-start:0}.wp-block-post-template-is-layout-constrained>li>.aligncenter,.wp-block-post-template-is-layout-flow>li>.aligncenter{margin-inline-end:auto;margin-inline-start:auto}
 /*# sourceURL=/wp-includes/blocks/post-template/style.min.css */
-</style>
-<style id='wp-block-post-content-inline-css'>
-.wp-block-post-content{display:flow-root}
-/*# sourceURL=/wp-includes/blocks/post-content/style.min.css */
 </style>
 <style id='wp-block-site-title-inline-css'>
 .wp-block-site-title{box-sizing:border-box}.wp-block-site-title :where(a){color:inherit;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;text-decoration:inherit}
@@ -286,40 +282,58 @@ ol,ul{box-sizing:border-box}:root :where(.wp-block-list.has-background){padding:
 </div></div>
 
 <div class="wp-block-group section-band alignfull has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
-<p>পেনশনার কল্যাণ সমিতি, বাংলাদেশের মূল বাংলা লিফলেট থেকে গৃহীত ১০ দফা ন্যায্য দাবিসমূহ। নিচের ভিউয়িং স্টাইল ও বিষয়ভিত্তিক ফিল্টার ব্যবহার করে আপনার সুবিধামতো পড়ুন:</p>
-
-<div class="wp-block-group pks-advocacy-showcase is-mode-grid alignwide has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
-<div class="pks-demands-toolbar pks-advocacy-toolbar" role="toolbar" aria-label="১০ দফা দেখার ধরন নির্বাচন"><div class="pks-demands-modes" role="tablist" aria-label="দশ দফা ভিউ স্টাইল"><button type="button" class="pks-dmode-btn is-active" role="tab" data-dmode="grid">বক্স গ্রিড</button><button type="button" class="pks-dmode-btn" role="tab" data-dmode="carousel">স্লাইডার / সোয়াইপ</button><button type="button" class="pks-dmode-btn" role="tab" data-dmode="list">সংক্ষিপ্ত তালিকা</button><button type="button" class="pks-dmode-btn" role="tab" data-dmode="detailed">বিস্তারিত তালিকা</button></div><div class="pks-demands-counter" aria-live="polite"><span class="pks-dcount-pill" data-pks-dcount>১ / ১০</span></div></div><div class="pks-filter-bar" data-pks-filter-group><button type="button" class="pks-filter-pill is-active" data-filter="all">সকল ১০ দফা</button><button type="button" class="pks-filter-pill" data-filter="আনুতোষিক,১৯৯৪,২০ হাজার">পেনশন ও আনুতোষিক</button><button type="button" class="pks-filter-pill" data-filter="পারিবারিক,প্রজন্ম,স্ত্রী">পরিবার ও ওয়ারিশ</button><button type="button" class="pks-filter-pill" data-filter="চিকিৎসা,সিটিজেন,মর্যাদা">স্বাস্থ্য ও সিনিয়র মর্যাদা</button></div>
+<div class="wp-block-group pks-advocacy-leaflet alignwide has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<div class="pks-leaflet-header-card"><div class="pks-leaflet-banner">কর্তনকৃত ৫০% আনুতোষিক ফেরৎ চাই</div><div class="pks-leaflet-body"><p class="pks-leaflet-submotto">ন্যায়ভিত্তিক, বৈষম্যহীন এবং মানবিক পেনশন নীতি প্রণয়নসহ পেনশনার<br>ও দেশের প্রবীণ নাগরিকদের জন্য স্বতন্ত্র মন্ত্রণালয় চাই।</p><h2 class="pks-leaflet-org-bn">পেনশনার কল্যাণ সমিতি, বাংলাদেশ</h2><p class="pks-leaflet-org-en">PENSIONERS WELFARE ASSOCIATION, BANGLADESH</p><p class="pks-leaflet-reg">“গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের সমাজসেবা অধিদপ্তর কর্তৃক নিবন্ধনপ্রাপ্ত।”</p><div class="pks-leaflet-salutation"><p>সম্মানিত পেনশনার ভাই ও বোনেরা, আসসালামু আলাইকুম।</p><p>সারা জীবন শ্রম ও মেধা দিয়ে দেশ ও সমাজের সেবা করার পর শেষ বয়সে মর্যাদার সাথে বেঁচে থাকা প্রতিটি নাগরিকের মৌলিক অধিকার। কিন্তু বর্তমান পেনশন ব্যবস্থায় অমানবিক, বৈষম্য, জটিলতা এবং বাজার দরের সাথে অসামঞ্জস্য ভাতার কারনে অবসরপ্রাপ্ত প্রবীণ নাগরিকগণ চরম মানবেতর জীবনযাপন করতেছেন। মানবিক বিবেচনায় অবিলম্বে আমাদের ন্যায্য অধিকার প্রতিষ্ঠা করার জন্য সদাশয় সরকারের প্রতি জোর দাবী জানাচ্ছি।</p></div><div class="pks-leaflet-section-pill">আমাদের ১০ দফা ন্যায্য দাবীসমূহ</div></div></div>
 
 <div class="wp-block-query alignwide agenda-list is-layout-flow wp-block-query-is-layout-flow"><ul class="wp-block-post-template is-layout-flow wp-block-post-template-is-layout-flow"><li class="wp-block-post post-45 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/gratuity-restoration/" target="_self" >০১. পেনশনবিধিতে সংশোধন ও ন্যায্যতা প্রতিষ্ঠাকরণ</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">৫০% আনুতোষিক প্রাপ্তদের জমাকৃত অর্থ ৫০% ফেরৎ অথবা পেনশন ৫০% বৃদ্ধি, ১০০% উত্তোলনকারীদের ১০ বছরে পেনশন পুনর্বহাল ও ০১/০৭/২০১৭ থেকে বকেয়া পরিশোধ।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/gratuity-restoration/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">১। পেনশনবিধিতে সংশোধন ও ন্যায্যতা প্রতিষ্ঠাকরণঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>বিগত ২০১৭ ও ২০১৮ খ্রিস্টাব্দে উদ্দ্যেশ্যপ্রনোদিত পরিবর্তিত পেনশনবিধিতে প্রয়োজনীয় সংশোধন করে পেনশনারদের জন্য একটি ইনসাফভিত্তিক পদক্ষেপ গ্রহণ করতে হবে।</p>
+
+<p>(ক) বর্তমান পেনশনারদের ন্যায্যতা প্রতিষ্ঠার লক্ষ্যে ৫০% আনুতোষিক প্রাপ্তদের জমাকৃত অর্থ ৫০% ফেরৎ প্রদান অথবা প্রাপ্ত পেনশন অতিরিক্ত ৫০% বৃদ্ধি করে দেওনা নির্ধারণপূর্বক পেনশনের ব্যবস্থা করতে হবে।</p>
+
+<p>(খ) মানবিক কারনে ১০০% আনুতোষিক গ্রহণকারীদের ১০ বছর পর পেনশনের আওতায় আনয়ন এবং ৫০% আনুতোষিক প্রাপ্তদের সুবিধাও ১০ বছর হতে কার্যকর করতে হবে।</p>
+
+<p>(গ) ২০১৭ খ্রিস্টাব্দের পূর্বের অবসরপ্রাপ্তদের (৯০%-৮০%=১০%) অর্থের অতিরিক্ত কর্তনকৃত টাকা ০১/০৭/২০১৭ খ্রিস্টাব্দ হতে বকেয়া পরিশোধপূর্বক উল্লেখিত টাকা হতে প্রদানকৃত ভাতা ও অন্যান্য সুবিধা দ্বিগুন করতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-46 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/pension-rules/" target="_self" >০২. পেনশনবিধি-১৯৯৪ পুনরায় চালুকরণ</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">অবসরপ্রাপ্ত সরকারি কর্মকর্তা-কর্মচারীদের জন্য প্রণীত পেনশন বিধি-১৯৯৪ পুনরায় চালু করে ৫০% কিংবা ১০০% আনুতোষিক গ্রহণের স্বাধীন সিদ্ধান্ত ফিরিয়ে দেওয়া।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/pension-rules/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">২। পেনশনবিধি-১৯৯৪ পুনরায় চালুকরণঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>অবসরপ্রাপ্ত সরকারি কর্মকর্তা-কর্মচারীদের জন্য প্রণীত “পেনশন বিধি-১৯৯৪” পুনরায় চালু করে পেনশন কার্যক্রম সহজীকরণসহ ৫০% কিংবা ১০০% আনুতোষিক গ্রহণের স্বাধীন সিদ্ধান্ত ছারকৃত অর্থের মালিকানা হিসাবে পেনশনারের উপর ছেড়ে দিতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-47 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/allowances/" target="_self" >০৩. আনুতোষিকের হার বৃদ্ধিকরণ (৩৫০/- টাকা)</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">বাজার মূল্যের সাথে সঙ্গতি রেখে আনুতোষিক নির্ধারণের হার প্রতি ১ টাকায় ২৩০/- টাকার পরিবর্তে কমপক্ষে ৩৫০/- টাকা হারে নির্ধারণ।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/allowances/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৩। আনুতোষিকের হার বৃদ্ধিকরণঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>বাজার মূল্যের সাথে সঙ্গতি রেখে আনুতোষিক নির্ধারণের হার প্রতি ১ টাকায় ২৩০/- টাকার পরিবর্তে কমপক্ষে ৩৫০/- টাকা হারে আনুতোষিক নির্ধারণ এবং মাসিক পেনশন নির্ধারণ পদ্ধতি পরিবর্তন করতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-48 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/minimum-pension/" target="_self" >০৪. সর্বনিম্ন পেনশন ২০ হাজার টাকা নির্ধারণ</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">৩০/০৬/২০১৭ পূর্বের পেনশনারদের জমাকৃত আনুতোষিকের বর্তমান মূল্য অনুযায়ী ৬০+ বছর বয়সী দুই সদস্যের পরিবারের জন্য সর্বনিম্ন পেনশন ২০,০০০/- টাকা।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/minimum-pension/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৪। সর্বনিম্ন পেনশন ২০ হাজার টাকা নির্ধারণঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>৩০/০৬/২০১৭ তারিখের পূর্বের পেনশনারদের জমাকৃত আনুতোষিকের টাকার বর্তমান মূল্য অনুযায়ী ষাটোর্ধ (৬০) বছর বয়সী দুই সদস্যের পরিবার পরিচালনার জন্য বাড়ি ভাড়াসহ অন্যান্য খরচ মিটানোর প্রয়োজনে সর্বনিম্ন পেনশন ২০,০০০/- টাকা নির্ধারণ করতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-49 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/senior-services/" target="_self" >০৫. সিনিয়র সিটিজেন সুবিধা (৬০+ রেশন/ভাতা)</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">ষাটোর্ধ (৬০) বছর বয়সী সকল পেনশনারদের মানবিক কারণে সিনিয়র সিটিজেন ঘোষণা করে দুই ইউনিট রেশন বা সমপরিমাণ ভাতা প্রদান।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/senior-services/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৫। সিনিয়র সিটিজেন সুবিধাঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>ষাটোর্ধ (৬০) বছর বয়সী সকল পেনশনারদের মানবিক কারণে সিনিয়র সিটিজেন ঘোষণা করে দুই ইউনিট রেশন বা সমপরিমান ভাতা প্রদান করতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-50 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/family-pension-security/" target="_self" >০৬. পারিবারিক পেনশন ও ২০ বছরের নিশ্চয়তা</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">পারিবারিক পেনশন কমপক্ষে ২০ বছর চালু রাখা, পূর্বে বিলুপ্ত হলে জমাকৃত আনুতোষিকের ৫০% ফেরৎ এবং ১০০% উত্তোলনকারীর স্ত্রী ও প্রতিবন্ধী সন্তানের নিয়মিত পেনশন।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/family-pension-security/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৬। পারিবারিক পেনশন ও ২০ বছরের নিশ্চয়তাঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>পারিবারিক পেনশন কমপক্ষে ২০ বছর চালু রাখতে হবে, ২০ বছরের পূর্বে বিলুপ্ত করা যাবে না। পেনশন বিলুপ্ত করতে হলে জমাকৃত আনুতোষিকের ৫০% ওয়ারিশদের অনুকূলে ফেরৎ দিতে হবে এবং ১০০% উত্তোলনকারীদের স্ত্রী ও প্রতিবন্ধি সন্তানদের নিয়মিত পেনশনের আওতায় আনতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-51 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/exceptional-cases/" target="_self" >০৭. বিশেষ ক্ষেত্রে তিন প্রজন্ম পর্যন্ত পেনশন</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">নেহায়েত মানবিক দিক বিবেচনা করে বিশেষ চাহিদাসম্পন্ন সদস্যদের ক্ষেত্রে তিন প্রজন্ম পর্যন্ত পেনশনের আওতায় আনয়ন।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/exceptional-cases/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৭। বিশেষ ক্ষেত্রে তিন প্রজন্ম পর্যন্ত পেনশনঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>নেহায়েত মানবিক দিক বিবেচনা নিয়ে বিশেষ ক্ষেত্রে (বিশেষ চাহিদাসম্পন্ন সদস্যদের ক্ষেত্রে) তিন প্রজন্ম পর্যন্ত পেনশনের আওতায় আনতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-52 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/medical-allowance/" target="_self" >০৮. মৃত্যুজনিত সহায়তা ও চিকিৎসা ভাতা (১৫,০০০/-)</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">দাফন খরচ পরিশোধ, জটিল রোগের আর্থিক প্রিমিয়াম ভাতা এবং ৬৫+ বয়সের পেনশনারদের চিকিৎসা ভাতা প্রতি মাসে সর্বনিম্ন ১৫,০০০/- টাকা নির্ধারণ।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/medical-allowance/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৮। মৃত্যুজনিত সহায়তা ও চিকিৎসা ভাতাঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>মৃত্যুজনিত কারণে পেনশনারদের দাফন খরচ পরিশোধ এবং জটিল রোগের চিকিৎসার জন্য আর্থিক প্রিমিয়াম ভাতাসহ ৬৫ বছরের অধিক বয়সের পেনশনারদের চিকিৎসা ভাতা প্রতি মাসে সর্বনিম্ন ১৫,০০০/- করতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-53 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/spouse-pension/" target="_self" >০৯. দ্বিতীয় স্ত্রী/স্বামীর পেনশন</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">পেনশনারদের স্ত্রী/স্বামীর মৃত্যুর পর দ্বিতীয় স্ত্রী/স্বামীকে রাষ্ট্রের স্বাধীন ও অসহায় নাগরিক হিসেবে পেনশনের আওতায় আনয়ন।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/spouse-pension/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">৯। দ্বিতীয় স্ত্রী/স্বামীর পেনশনঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>পেনশনারদের স্ত্রী/স্বামীর মৃত্যুর পর দ্বিতীয় স্ত্রী/স্বামীকে রাষ্ট্রের স্বাধীন ও অসহায় নাগরিক হিসেবে পেনশনের আওতায় আনতে হবে।</p>
+</div>
 </li><li class="wp-block-post post-54 pks_demand type-pks_demand status-publish has-post-thumbnail hentry">
-<h3 class="wp-block-post-title"><a href="/demand/senior-dignity/" target="_self" >১০. প্রবীণ নাগরিকের বিশেষ মর্যাদা (৬০+)</a></h3><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">ষাটোর্ধ (৬০) সকল পেনশনারদের “প্রবীণ নাগরিকের বিশেষ মর্যাদা” প্রদানপূর্বক ট্রেন, বাস ও চিকিৎসাকেন্দ্রসহ প্রয়োজনীয় ক্ষেত্রে বিশেষ সুবিধা।</p><p class="wp-block-post-excerpt__more-text"><a class="wp-block-post-excerpt__more-link" href="/demand/senior-dignity/">বিস্তারিত দেখুন</a></p></div>
+<h3 class="wp-block-post-title">১০। প্রবীণ নাগরিকের বিশেষ মর্যাদাঃ</h3><div class="entry-content wp-block-post-content is-layout-flow wp-block-post-content-is-layout-flow">
+<p>ষাটোর্ধ (৬০) বছর বয়সী সকল পেনশনারদের “প্রবীণ নাগরিকের বিশেষ মর্যাদা” প্রদানপূর্বক ট্রেন, বাস ও চিকিৎসাকেন্দ্রসহ প্রয়োজনীয় ক্ষেত্রে বিশেষ সুবিধা প্রদান করতে হবে।</p>
+</div>
 </li></ul></div>
 
-<div class="pks-demands-nav pks-advocacy-nav" data-pks-dnav><button type="button" class="pks-dnav-btn" data-pks-dprev aria-label="পূর্ববর্তী দফা">← পূর্ববর্তী</button><div class="pks-demands-dots" role="tablist" aria-label="দফা নম্বর নির্বাচন"></div><button type="button" class="pks-dnav-btn is-next" data-pks-dnext aria-label="পরবর্তী দফা">পরবর্তী →</button></div><p class="pks-demands-swipe-hint">মোবাইল বা মাউসে বাম-ডানে সোয়াইপ করে অথবা নম্বর ট্যাপ করে সবগুলো দফা দেখুন</p>
-</div>
-
-<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/ministry-proposal/">স্বতন্ত্র মন্ত্রণালয় ও ২৭ জুন</a></div>
-
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/leaflet/">মূল লিফলেট (PDF)</a></div>
+<div class="pks-leaflet-footer-card"><p>এতদসংক্রান্ত বিষয়ে পেনশনারের আনুতোষিক থেকে কর্তনকৃত অর্থ জমা রাখা এবং পেনশন প্রদানের স্বচ্ছ হিসাব রাখার প্রয়োজনে “পেনশনার ও প্রবীণ কল্যাণ মন্ত্রণালয়” প্রতিষ্ঠাসহ প্রতি বছর ২৭ জুন “জাতীয় পেনশন দিবস” পালনের ব্যবস্থা গ্রহণসহ সর্বক্ষেত্রে (সামরিক/বেসামরিক) “Same Grade Same Pension” নীতি-২০২৮ সালের মধ্যে জুলাই মাসের মধ্যে চালু করার জন্য সদাশয় সরকারের প্রতি জোর দাবি জানাচ্ছি।</p><p>এমতাবস্থায়, প্রবীণ পেনশনারদের উপরোক্ত ন্যায্য দাবিসমূহ বাস্তবায়ন করার লক্ষ্যে গঠনমূলকভাবে (Constructive way) ঐক্যবদ্ধ থাকার জন্য দেশের সকল পেনশনারদের প্রতি উদাত্ত আহ্বান জানাচ্ছি।</p><p class="pks-leaflet-behalf">গণপ্রজাতন্ত্রী বাংলাদেশের পেনশনভুক্ত সকল কর্মকর্তা-কর্মচারীদের পক্ষে</p><div class="pks-leaflet-signatories"><div class="pks-leaflet-sig"><strong>প্রকৌশলী এমএইচ রশিদ</strong><span>সাধারণ সম্পাদক,</span><span>পেনশনার কল্যাণ সমিতি, বাংলাদেশ।</span></div><div class="pks-leaflet-sig"><strong>লেঃ কমান্ডার এসএএম মনিরুল ইসলাম (অব: বি এন)</strong><span>সভাপতি,</span><span>পেনশনার কল্যাণ সমিতি, বাংলাদেশ।</span></div></div><div class="pks-leaflet-contacts"><p class="pks-leaflet-publicity">প্রচারেঃ পেনশনার কল্যাণ সমিতি, বাংলাদেশ</p><p>(সভাপতি: ০১৩১৬-৩৬৬৭০৬, সাধারণ সম্পাদকঃ ০১৭১১-২৪৫৬৬৬</p><p>সাংগঠনিক সম্পাদকঃ ০১৮১৮-৫১৪৩১৩, অর্থ সম্পাদকঃ ০১৭১১-৪৬৯৫৫৪</p><p>প্রচার ও প্রকাশনা সম্পাদকঃ ০১৫৩৭-৪১৩৯৪৬)।</p></div><div class="pks-leaflet-whatsapp-bar">সদস্য ফর্ম সংগ্রহ করতে যোগাযোগ করুনঃ ০১৭১১-৪৬৯৫৫৪ (WhatsApp)</div><p class="pks-leaflet-website">website: www.pensionerswelfareassociation.org</p></div>
 </div>
 </div>
 </div></main>
