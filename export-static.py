@@ -64,7 +64,7 @@ except Exception:
 asset_urls = set()
 
 def fetch(url):
-    with opener.open(url, timeout=30) as resp:
+    with opener.open(url, timeout=90) as resp:
         return resp.read()
 
 def strip_admin_bar(text):
