@@ -15,15 +15,21 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
     const resetBtn = root.querySelector('[data-reset]');
     const ajaxUrl = root.dataset.ajaxUrl;
     const nonce = root.dataset.nonce;
-    const DRAFT_KEY = 'pks_membership_draft_v1';
+    const DRAFT_KEY = 'pks_membership_draft_v2';
+    const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+    // Sensitive fields are never written to localStorage, so a shared
+    // computer cannot leak them after the applicant leaves.
+    const DRAFT_EXCLUDE = new Set(['nid', 'ppo_number', 'dob', 'mobile', 'email', 'email_top', 'heir_mobile', 'payment_sender', 'present_address', 'permanent_address', 'pks_website_hp']);
+    try { localStorage.removeItem('pks_membership_draft_v1'); } catch (e) {}
     let current = 0;
 
     function saveDraft() {
         try {
-            const data = { step: current, fields: {}, checks: {} };
+            const data = { step: current, savedAt: Date.now(), fields: {}, checks: {} };
             flow.querySelectorAll('input, select, textarea').forEach((field) => {
                 if (!field.name && field.type !== 'checkbox') return;
                 if (field.type === 'file' || field.type === 'hidden') return;
+                if (DRAFT_EXCLUDE.has(field.name)) return;
                 if (field.type === 'radio') {
                     if (field.checked) data.fields[field.name] = field.value;
                 } else if (field.type === 'checkbox') {
@@ -48,6 +54,10 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
             const raw = localStorage.getItem(DRAFT_KEY);
             if (!raw) return 0;
             const data = JSON.parse(raw);
+            if (!data || !data.savedAt || (Date.now() - data.savedAt) > DRAFT_MAX_AGE_MS) {
+                clearDraft();
+                return 0;
+            }
             if (data && data.fields) {
                 Object.keys(data.fields).forEach((name) => {
                     const val = data.fields[name];
@@ -78,10 +88,11 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
 
     // Pre-fill from homepage hero registration card (sessionStorage or URL query params)
     try {
-        const params = new URLSearchParams(window.location.search);
+        // Prefill only from sessionStorage; personal data must never travel
+        // in the URL query string (browser history / server logs).
         const stored = JSON.parse(sessionStorage.getItem('pks_prefill_reg') || 'null') || {};
         ['name_bn', 'name_en', 'mobile', 'email', 'present_address'].forEach((k) => {
-            const val = params.get(k) || stored[k] || '';
+            const val = stored[k] || '';
             if (!val) return;
             const fields = Array.from(flow.querySelectorAll(`[name="${k}"]`));
             if (fields.length > 1 && fields[0].type === 'radio') {
@@ -194,12 +205,15 @@ document.querySelectorAll('[data-pks-membership]').forEach(function (root) {
             const payload = contentType.includes('application/json') ? await res.json() : null;
 
             if ((!res.ok && (res.status === 404 || res.status === 405)) || !payload) {
-                populateSummary(finalSummary);
-                if (refCodeEl) refCodeEl.textContent = 'PKS-PREVIEW-' + String(Math.floor(1000 + Math.random() * 9000));
-                clearDraft();
-                flow.hidden = true;
-                finished.hidden = false;
-                finished.focus();
+                // Never fake success: on the static site there is no WordPress
+                // backend, so the application was NOT received. Keep the form
+                // and the saved draft so nothing the applicant typed is lost.
+                saveDraft();
+                if (errorBox) {
+                    errorBox.textContent = 'দুঃখিত, অনলাইন আবেদন এই মুহূর্তে জমা নেওয়া যাচ্ছে না — আপনার আবেদনটি এখনো জমা হয়নি। আপনার পূরণ করা তথ্য এই ব্রাউজারে সংরক্ষিত আছে; অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন অথবা সমিতির দপ্তরে যোগাযোগ করুন।';
+                    errorBox.hidden = false;
+                    errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
                 return;
             }
 

@@ -29,11 +29,13 @@ function pks_build_public_profile_blocks( $info ) {
     if ( ! empty( $info['name_en'] ) ) {
         $rows[] = '<li><strong>Full Name (English):</strong> ' . esc_html( $info['name_en'] ) . '</li>';
     }
-    if ( ! empty( $info['dob'] ) ) {
-        $rows[] = '<li><strong>জন্মতারিখ (Date of Birth):</strong> ' . esc_html( $info['dob'] ) . '</li>';
+    // Privacy: date of birth and full present address are never published;
+    // only district/upazila are shown on the public profile.
+    if ( ! empty( $info['district'] ) ) {
+        $rows[] = '<li><strong>জেলা (District):</strong> ' . esc_html( $info['district'] ) . '</li>';
     }
-    if ( ! empty( $info['present_addr'] ) ) {
-        $rows[] = '<li><strong>বর্তমান ঠিকানা (Present Address):</strong> ' . esc_html( $info['present_addr'] ) . '</li>';
+    if ( ! empty( $info['upazila'] ) ) {
+        $rows[] = '<li><strong>উপজেলা (Upazila):</strong> ' . esc_html( $info['upazila'] ) . '</li>';
     }
     if ( ! empty( $info['service_type'] ) ) {
         $rows[] = '<li><strong>চাকরির ধরন (Type of Service):</strong> ' . esc_html( $info['service_type'] ) . '</li>';
@@ -57,15 +59,15 @@ function pks_build_public_profile_blocks( $info ) {
     $html .= "<!-- wp:paragraph -->\n<p>" . esc_html( $bio_text ) . "</p>\n<!-- /wp:paragraph -->\n";
     $html .= "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">সদস্য পরিচিতি ও পাবলিক তথ্য</h2>\n<!-- /wp:heading -->\n";
     $html .= "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . implode( '', $rows ) . "</ul>\n<!-- /wp:list -->\n";
-    $html .= "<!-- wp:paragraph -->\n<p><em>নোট: ব্যক্তিগত NID, PPO/ePPO নম্বর, মোবাইল, ইমেইল, রক্তের গ্রুপ, স্থায়ী ঠিকানা, উত্তরাধিকারী, পেমেন্ট তথ্য ও স্বাক্ষর প্রাইভেসি নীতিমালা অনুযায়ী গোপন রাখা হয়েছে।</em></p>\n<!-- /wp:paragraph -->\n";
+    $html .= "<!-- wp:paragraph -->\n<p><em>নোট: ব্যক্তিগত জন্মতারিখ, NID, PPO/ePPO নম্বর, মোবাইল, ইমেইল, রক্তের গ্রুপ, বর্তমান ও স্থায়ী ঠিকানা, উত্তরাধিকারী, পেমেন্ট তথ্য ও স্বাক্ষর প্রাইভেসি নীতিমালা অনুযায়ী গোপন রাখা হয়েছে।</em></p>\n<!-- /wp:paragraph -->\n";
     $html .= "<!-- wp:buttons -->\n<div class=\"wp-block-buttons\"><!-- wp:button --><div class=\"wp-block-button\"><a class=\"wp-block-button__link wp-element-button\" href=\"/members/\">← সদস্য তালিকায় ফিরুন</a></div><!-- /wp:button --></div>\n<!-- /wp:buttons -->";
     return $html;
 }
 
 function pks_generate_next_member_no() {
     global $wpdb;
-    $year   = '2026';
-    $prefix = 'PKS-' . $year . '-';
+    $year   = current_time( 'Y' );
+    $prefix = 'PWAB-' . $year . '-';
     $max    = (int) get_option( 'pks_member_seq', 0 );
 
     $existing_nos = $wpdb->get_col(
@@ -76,7 +78,7 @@ function pks_generate_next_member_no() {
         )
     );
     foreach ( (array) $existing_nos as $val ) {
-        if ( preg_match( '/^PKS-\d{4}-(\d+)$/', (string) $val, $m ) ) {
+        if ( preg_match( '/^PWAB-\d{4}-(\d+)$/', (string) $val, $m ) ) {
             $num = (int) $m[1];
             if ( $num > $max ) {
                 $max = $num;
@@ -156,8 +158,8 @@ function pks_publish_approved_member( $profile_id, $custom_no = '', $group_slugs
         'member_no'    => $member_no,
         'name_bn'      => $name_bn,
         'name_en'      => $post->post_title,
-        'dob'          => $dob,
-        'present_addr' => $present_addr,
+        'district'     => $district,
+        'upazila'      => $upazila,
         'service_type' => $service_type,
         'employer'     => $employer,
         'tier'         => $tier,
@@ -166,7 +168,7 @@ function pks_publish_approved_member( $profile_id, $custom_no = '', $group_slugs
         '%s · %s · %s',
         $member_no,
         $tier,
-        $employer ?: ( $present_addr ?: 'বাংলাদেশ' )
+        $employer ?: ( $district ?: 'বাংলাদেশ' )
     );
 
     $post_name = $post->post_name;
@@ -221,14 +223,14 @@ add_action( 'admin_menu', function () {
         'edit.php?post_type=pks_profile',
         'সদস্য আবেদন যাচাই ও অনুমোদন',
         'Pending Requests',
-        'edit_posts',
+        'manage_options',
         'pks-membership-requests',
         'pks_render_admin_requests_page'
     );
 } );
 
 add_action( 'admin_post_pks_export_csv', function () {
-    if ( ! current_user_can( 'edit_posts' ) ) {
+    if ( ! current_user_can( 'manage_options' ) ) {
         wp_die( 'Unauthorized' );
     }
     check_admin_referer( 'pks_export_csv' );
@@ -241,12 +243,22 @@ add_action( 'admin_post_pks_export_csv', function () {
     ) );
     header( 'Content-Type: text/csv; charset=utf-8' );
     header( 'Content-Disposition: attachment; filename="pks-members-' . gmdate( 'Ymd-His' ) . '.csv"' );
+    // CSV formula-injection guard: applicant-supplied cells starting with
+    // =, +, -, @, tab or CR would execute as formulas in spreadsheet apps,
+    // so prefix them with a single quote to force plain text.
+    $pks_csv_safe = function ( $v ) {
+        $v = (string) $v;
+        if ( '' !== $v && false !== strpos( "=+-@\t\r", $v[0] ) ) {
+            return "'" . $v;
+        }
+        return $v;
+    };
     $out = fopen( 'php://output', 'w' );
     fwrite( $out, "\xEF\xBB\xBF" );
     fputcsv( $out, array( 'Status', 'Ref Code', 'Member No', 'Name BN', 'Name EN', 'DOB', 'NID', 'Blood Group', 'Mobile/WhatsApp', 'Email', 'Present Address', 'Permanent Address', 'Service Type', 'Organization', 'Designation', 'Joining Date', 'Retirement Date', 'PPO/ePPO', 'Legal Heir', 'Heir Relation', 'Heir Mobile', 'Enrollment Date', 'Paid Amount', 'Payment Method', 'Sender/TxID', 'Voluntary Donation' ) );
     foreach ( $items as $item ) {
         $id = $item->ID;
-        fputcsv( $out, array(
+        fputcsv( $out, array_map( $pks_csv_safe, array(
             $item->post_status,
             get_post_meta( $id, '_pks_member_ref', true ),
             get_post_meta( $id, '_pks_member_no', true ),
@@ -273,14 +285,14 @@ add_action( 'admin_post_pks_export_csv', function () {
             get_post_meta( $id, '_pks_member_pay_method', true ),
             get_post_meta( $id, '_pks_member_pay_sender', true ),
             get_post_meta( $id, '_pks_member_donation_amt', true ),
-        ) );
+        ) ) );
     }
     fclose( $out );
     exit;
 } );
 
 function pks_render_admin_requests_page() {
-    if ( ! current_user_can( 'edit_posts' ) ) {
+    if ( ! current_user_can( 'manage_options' ) ) {
         return;
     }
 
@@ -446,6 +458,48 @@ function pks_handle_membership_submission() {
         wp_send_json_error( array( 'message' => 'সিকিউরিটি যাচাই ব্যর্থ হয়েছে। পেজটি রিলোড করে আবার চেষ্টা করুন।' ), 403 );
     }
 
+    // Honeypot: real applicants never see/fill this field; bots usually do.
+    if ( ! empty( $_POST['pks_website_hp'] ) ) {
+        wp_send_json_error( array( 'message' => 'আবেদনটি গ্রহণ করা যায়নি। পেজটি রিলোড করে আবার চেষ্টা করুন।' ), 400 );
+    }
+
+    // Rate limit: max 5 SUCCESSFUL submissions per IP per 10 minutes
+    // (transient based, no external service needed). Only the check runs
+    // here; the counter is incremented after validation passes and the
+    // application is actually stored (see below), so honest applicants
+    // who mistype a field are never locked out by their failed attempts.
+    // Spam is still capped because only stored applications count, and
+    // the honeypot/Turnstile above gate bots before this point.
+    // REMOTE_ADDR only; forwarded headers are spoofable and not trusted.
+    $pks_ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+    $pks_rl_key   = 'pks_mship_rl_' . md5( $pks_ip );
+    $pks_rl_count = (int) get_transient( $pks_rl_key );
+    if ( $pks_rl_count >= 5 ) {
+        wp_send_json_error( array( 'message' => 'অল্প সময়ে অনেকবার আবেদন পাঠানো হয়েছে। অনুগ্রহ করে ১০ মিনিট পরে আবার চেষ্টা করুন।' ), 429 );
+    }
+
+    // Optional Cloudflare Turnstile: inactive until a secret key is set via
+    // the PKS_TURNSTILE_SECRET constant or the pks_turnstile_secret option
+    // (and the matching site key for the widget in the form render below).
+    $pks_ts_secret = defined( 'PKS_TURNSTILE_SECRET' ) ? PKS_TURNSTILE_SECRET : get_option( 'pks_turnstile_secret', '' );
+    if ( ! empty( $pks_ts_secret ) ) {
+        $pks_ts_token = isset( $_POST['cf-turnstile-response'] ) ? sanitize_text_field( wp_unslash( $_POST['cf-turnstile-response'] ) ) : '';
+        $pks_ts_ok    = false;
+        if ( '' !== $pks_ts_token ) {
+            $pks_ts_res = wp_remote_post( 'https://challenges.cloudflare.com/turnstile/v0/siteverify', array(
+                'timeout' => 10,
+                'body'    => array( 'secret' => $pks_ts_secret, 'response' => $pks_ts_token, 'remoteip' => $pks_ip ),
+            ) );
+            if ( ! is_wp_error( $pks_ts_res ) ) {
+                $pks_ts_body = json_decode( wp_remote_retrieve_body( $pks_ts_res ), true );
+                $pks_ts_ok   = ! empty( $pks_ts_body['success'] );
+            }
+        }
+        if ( ! $pks_ts_ok ) {
+            wp_send_json_error( array( 'message' => 'মানব যাচাই (captcha) ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' ), 403 );
+        }
+    }
+
     $g = function ( $k, $is_email = false, $is_area = false ) {
         if ( ! isset( $_POST[ $k ] ) ) {
             return '';
@@ -472,8 +526,18 @@ function pks_handle_membership_submission() {
     $addr_combined = trim( $present_addr . ' ' . $perm_addr );
     $upazila       = $raw_upazila;
     $district      = $raw_district;
+    $pks_known_districts = function_exists( 'pks_all_districts_flat' )
+        ? (array) pks_all_districts_flat()
+        : explode( '|', 'ঢাকা|চট্টগ্রাম|রাজশাহী|খুলনা|সিলেট|বরিশাল|রংপুর|ময়মনসিংহ|কুমিল্লা|গাজীপুর|নারায়ণগঞ্জ|টাঙ্গাইল|ফরিদপুর|যশোর|বগুড়া|দিনাজপুর|কক্সবাজার|নোয়াখালী|পাবনা|কুষ্টিয়া|পিরোজপুর|বাংলাদেশের বাইরে' );
     if ( '' === $district && function_exists( 'pks_extract_district' ) ) {
         $district = pks_extract_district( '', $addr_combined );
+    }
+    // An extracted/typed value that is not a known district must not block
+    // the application by itself: treat it as empty so the upazila-based
+    // resolution below still gets its chance. If nothing resolves, the
+    // validation block returns a clear error (no silent Dhaka default).
+    if ( '' !== $district && ! in_array( $district, $pks_known_districts, true ) ) {
+        $district = '';
     }
     if ( '' === $upazila && '' !== $addr_combined && function_exists( 'pks_all_upazilas_list' ) ) {
         foreach ( pks_all_upazilas_list() as $ucand ) {
@@ -494,9 +558,8 @@ function pks_handle_membership_submission() {
         $upazila  = $res_u['bn'];
         $district = $district ?: $res_u['dist'];
     }
-    if ( '' === $district ) {
-        $district = 'ঢাকা';
-    }
+    // No silent default district: an empty/unknown district is rejected in
+    // the validation block below (extraction from the address above is OK).
     $division = function_exists( 'pks_district_to_division' ) ? pks_district_to_division( $district, $present_addr ) : '';
     $service_type  = $g( 'service_type' );
     $employer      = $g( 'employer' );
@@ -522,13 +585,126 @@ function pks_handle_membership_submission() {
         wp_send_json_error( array( 'message' => 'অনুগ্রহ করে সকল তারকাচিহ্নিত (*) বাধ্যতামূলক ঘর পূরণ করুন।' ), 400 );
     }
 
-    $ref_code = 'PKS-' . gmdate( 'ymd' ) . '-' . wp_rand( 1000, 9999 );
+    // ---- Server-side format validation (client checks are not trusted) ----
+    $pks_bn_digits = function ( $v ) {
+        return strtr( (string) $v, array( '০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9' ) );
+    };
+    $pks_norm_phone = function ( $v ) use ( $pks_bn_digits ) {
+        $v = preg_replace( '/[\s\-()]+/', '', $pks_bn_digits( trim( (string) $v ) ) );
+        // Accept international form: +8801XXXXXXXXX / 8801XXXXXXXXX -> 01XXXXXXXXX.
+        if ( preg_match( '/^\+?880(1[3-9]\d{8})$/', $v, $m ) ) {
+            return '0' . $m[1];
+        }
+        return $v;
+    };
+    $mobile = $pks_norm_phone( $mobile );
+    if ( ! preg_match( '/^01[3-9]\d{8}$/', $mobile ) ) {
+        wp_send_json_error( array( 'message' => 'সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।' ), 400 );
+    }
+    if ( '' !== $heir_mobile ) {
+        $heir_mobile = $pks_norm_phone( $heir_mobile );
+        if ( ! preg_match( '/^01[3-9]\d{8}$/', $heir_mobile ) ) {
+            wp_send_json_error( array( 'message' => 'উত্তরাধিকারীর সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01 দিয়ে শুরু)।' ), 400 );
+        }
+    }
+    $nid = preg_replace( '/[\s\-]+/', '', $pks_bn_digits( $nid ) );
+    if ( ! preg_match( '/^(\d{10}|\d{13}|\d{17})$/', $nid ) ) {
+        wp_send_json_error( array( 'message' => 'সঠিক NID নম্বর দিন (১০, ১৩ অথবা ১৭ ডিজিট)।' ), 400 );
+    }
+    $pks_raw_email = isset( $_POST['email'] ) ? trim( (string) wp_unslash( $_POST['email'] ) ) : '';
+    if ( '' === $pks_raw_email && isset( $_POST['email_top'] ) ) {
+        $pks_raw_email = trim( (string) wp_unslash( $_POST['email_top'] ) );
+    }
+    if ( '' !== $pks_raw_email && ! is_email( $pks_raw_email ) ) {
+        wp_send_json_error( array( 'message' => 'সঠিক ইমেইল ঠিকানা দিন।' ), 400 );
+    }
+    foreach ( array( 'paid_amount' => $paid_amount, 'donation_amount' => $donate_amt ) as $pks_amt_key => $pks_amt_val ) {
+        if ( '' !== trim( (string) $pks_amt_val ) ) {
+            $pks_amt_norm = str_replace( ',', '', $pks_bn_digits( trim( (string) $pks_amt_val ) ) );
+            if ( ! is_numeric( $pks_amt_norm ) || (float) $pks_amt_norm < 0 ) {
+                wp_send_json_error( array( 'message' => 'টাকার পরিমাণ শুধু সংখ্যায় লিখুন।' ), 400 );
+            }
+            if ( 'paid_amount' === $pks_amt_key ) {
+                $paid_amount = $pks_amt_norm;
+            } else {
+                $donate_amt = $pks_amt_norm;
+            }
+        }
+    }
+    // Consent is mandatory on the server too, not only in the browser.
+    if ( 'হ্যাঁ' !== $agree_const || 'হ্যাঁ' !== $agree_disc || 'হ্যাঁ' !== $agree_fee ) {
+        wp_send_json_error( array( 'message' => 'গঠনতন্ত্র, শৃঙ্খলাবিধি ও ফি সংক্রান্ত তিনটি সম্মতিতেই “হ্যাঁ” নির্বাচন করা বাধ্যতামূলক।' ), 400 );
+    }
+    // Category whitelist: the form has no category field, so only the known
+    // membership tiers are accepted; anything else is rejected, not stored.
+    $pks_allowed_tiers = array( 'সাধারণ সদস্য', 'আজীবন সদস্য' );
+    if ( ! in_array( $tier, $pks_allowed_tiers, true ) ) {
+        wp_send_json_error( array( 'message' => 'সদস্যপদের ধরন সঠিক নয়।' ), 400 );
+    }
+    // District must resolve to a known district (typed, extracted from the
+    // address, or via upazila); never silently default to Dhaka.
+    if ( ( '' === $district || ! in_array( $district, $pks_known_districts, true ) ) && '' !== $upazila && function_exists( 'pks_resolve_upazila_entry' ) ) {
+        // Last chance: resolve the district from the upazila alone.
+        $pks_retry = pks_resolve_upazila_entry( $upazila, '' );
+        if ( ! empty( $pks_retry['dist'] ) && in_array( $pks_retry['dist'], $pks_known_districts, true ) ) {
+            $district = $pks_retry['dist'];
+            $upazila  = $pks_retry['bn'] ?: $upazila;
+            $division = function_exists( 'pks_district_to_division' ) ? pks_district_to_division( $district, $present_addr ) : $division;
+        }
+    }
+    if ( '' === $district || ! in_array( $district, $pks_known_districts, true ) ) {
+        wp_send_json_error( array( 'message' => 'আপনার জেলা শনাক্ত করা যায়নি। বর্তমান ঠিকানায় জেলার নাম স্পষ্টভাবে লিখে আবার চেষ্টা করুন।' ), 400 );
+    }
+
+    // Validate uploads BEFORE creating the pending profile, so a bad photo/
+    // signature returns a clear error instead of being silently dropped.
+    $pks_validate_upload = function ( $field_name, $label_bn ) {
+        if ( empty( $_FILES[ $field_name ]['name'] ) ) {
+            return; // Optional field, nothing submitted.
+        }
+        if ( ! empty( $_FILES[ $field_name ]['error'] ) ) {
+            wp_send_json_error( array( 'message' => $label_bn . ' আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।' ), 400 );
+        }
+        if ( (int) $_FILES[ $field_name ]['size'] > 10 * 1024 * 1024 ) {
+            wp_send_json_error( array( 'message' => $label_bn . ' ফাইলটি ১০ MB-এর বেশি বড়। ছোট ফাইল দিন।' ), 400 );
+        }
+        $check = wp_check_filetype_and_ext( $_FILES[ $field_name ]['tmp_name'], $_FILES[ $field_name ]['name'], array(
+            'jpg|jpeg|jpe' => 'image/jpeg',
+            'png'          => 'image/png',
+            'webp'         => 'image/webp',
+        ) );
+        if ( empty( $check['ext'] ) || empty( $check['type'] ) ) {
+            wp_send_json_error( array( 'message' => $label_bn . ' শুধু JPG, PNG অথবা WebP ছবি গ্রহণযোগ্য।' ), 400 );
+        }
+    };
+    $pks_validate_upload( 'photo', 'ছবি' );
+    $pks_validate_upload( 'signature', 'স্বাক্ষর' );
+
+    // Unique reference code: large random suffix, checked against the DB
+    // with retries so two applicants never share a reference.
+    global $wpdb;
+    $ref_code = '';
+    for ( $pks_ref_try = 0; $pks_ref_try < 10; $pks_ref_try++ ) {
+        $pks_candidate = 'PWAB-' . gmdate( 'ymd' ) . '-' . strtoupper( wp_generate_password( 8, false ) );
+        $pks_ref_taken = $wpdb->get_var( $wpdb->prepare(
+            "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1",
+            '_pks_member_ref',
+            $pks_candidate
+        ) );
+        if ( ! $pks_ref_taken ) {
+            $ref_code = $pks_candidate;
+            break;
+        }
+    }
+    if ( '' === $ref_code ) {
+        wp_send_json_error( array( 'message' => 'আবেদনটি এই মুহূর্তে গ্রহণ করা যায়নি। আবার চেষ্টা করুন।' ), 500 );
+    }
     $summary  = sprintf( '%s · %s · %s', $tier, $district, $desig ?: $employer );
     $content  = pks_build_public_profile_blocks( array(
         'name_bn'      => $name_bn,
         'name_en'      => $name_en,
-        'dob'          => $dob,
-        'present_addr' => $present_addr,
+        'district'     => $district,
+        'upazila'      => $upazila,
         'service_type' => $service_type,
         'employer'     => $employer,
         'tier'         => $tier,
@@ -581,34 +757,32 @@ function pks_handle_membership_submission() {
 
     wp_set_object_terms( $profile_id, array( 'member' ), 'pks_member_group', false );
 
-    $handle_img = function ( $field_name, $is_thumb = false ) use ( $profile_id ) {
-        if ( empty( $_FILES[ $field_name ]['name'] ) || ! empty( $_FILES[ $field_name ]['error'] ) ) {
+    // Uploads were pre-validated above; if storing one still fails, roll
+    // back the pending profile and tell the applicant instead of silently
+    // accepting an application without its photo/signature.
+    $handle_img = function ( $field_name, $label_bn, $is_thumb = false ) use ( $profile_id ) {
+        if ( empty( $_FILES[ $field_name ]['name'] ) ) {
             return;
         }
-        if ( (int) $_FILES[ $field_name ]['size'] > 10 * 1024 * 1024 ) {
-            return;
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        $att_id = media_handle_upload( $field_name, $profile_id );
+        if ( is_wp_error( $att_id ) ) {
+            wp_delete_post( $profile_id, true );
+            wp_send_json_error( array( 'message' => $label_bn . ' সংরক্ষণ করা যায়নি, তাই আবেদনটি জমা হয়নি। আবার চেষ্টা করুন।' ), 500 );
         }
-        $check = wp_check_filetype_and_ext( $_FILES[ $field_name ]['tmp_name'], $_FILES[ $field_name ]['name'], array(
-            'jpg|jpeg|jpe' => 'image/jpeg',
-            'png'          => 'image/png',
-            'webp'         => 'image/webp',
-        ) );
-        if ( ! empty( $check['ext'] ) && ! empty( $check['type'] ) ) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/media.php';
-            require_once ABSPATH . 'wp-admin/includes/image.php';
-            $att_id = media_handle_upload( $field_name, $profile_id );
-            if ( ! is_wp_error( $att_id ) ) {
-                if ( $is_thumb ) {
-                    set_post_thumbnail( $profile_id, $att_id );
-                } else {
-                    update_post_meta( $profile_id, '_pks_member_signature_id', $att_id );
-                }
-            }
+        if ( $is_thumb ) {
+            set_post_thumbnail( $profile_id, $att_id );
+        } else {
+            update_post_meta( $profile_id, '_pks_member_signature_id', $att_id );
         }
     };
-    $handle_img( 'photo', true );
-    $handle_img( 'signature', false );
+    $handle_img( 'photo', 'ছবি', true );
+    $handle_img( 'signature', 'স্বাক্ষর', false );
+
+    // Count only now: validation passed and the application is stored.
+    set_transient( $pks_rl_key, $pks_rl_count + 1, 10 * MINUTE_IN_SECONDS );
 
     $admin_email = get_option( 'admin_email' );
     if ( is_email( $admin_email ) ) {
@@ -629,7 +803,7 @@ add_action( 'wp_ajax_pks_submit_membership', 'pks_handle_membership_submission' 
 add_action( 'wp_ajax_nopriv_pks_submit_membership', 'pks_handle_membership_submission' );
 
 function pks_render_membership() {
-    wp_enqueue_script( 'pks-membership', plugins_url( 'membership.js', __FILE__ ), array(), '3.0.0', true );
+    wp_enqueue_script( 'pks-membership', plugins_url( 'membership.js', __FILE__ ), array(), '3.0.3', true );
     wp_enqueue_style( 'pks-membership', plugins_url( 'membership.css', __FILE__ ), array(), '3.0.0' );
     $id        = wp_unique_id( 'pks-membership-' );
     $labels    = pks_membership_text();
@@ -654,6 +828,17 @@ function pks_render_membership() {
         <form data-flow hidden enctype="multipart/form-data" novalidate>
             <input type="hidden" name="district" value="<?php echo esc_attr( isset( $_GET['district'] ) ? sanitize_text_field( wp_unslash( $_GET['district'] ) ) : '' ); ?>">
             <input type="hidden" name="upazila" value="<?php echo esc_attr( isset( $_GET['upazila'] ) ? sanitize_text_field( wp_unslash( $_GET['upazila'] ) ) : '' ); ?>">
+            <?php // Honeypot: hidden from people, bots tend to fill it. ?>
+            <div aria-hidden="true" style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden;">
+                <label>Website<input type="text" name="pks_website_hp" value="" tabindex="-1" autocomplete="off"></label>
+            </div>
+            <?php
+            $pks_ts_site_key = defined( 'PKS_TURNSTILE_SITE_KEY' ) ? PKS_TURNSTILE_SITE_KEY : get_option( 'pks_turnstile_site_key', '' );
+            if ( ! empty( $pks_ts_site_key ) ) :
+                wp_enqueue_script( 'cf-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, true );
+                ?>
+                <div class="cf-turnstile" data-sitekey="<?php echo esc_attr( $pks_ts_site_key ); ?>"></div>
+            <?php endif; ?>
             <ol class="pks-steps" aria-label="আবেদনের ৩টি ধাপ">
                 <?php
                 $bn_nums = array( '১', '২', '৩' );
@@ -968,7 +1153,7 @@ function pks_render_membership() {
                             <span class="pks-label-bn">আইডি কার্ডের জন্য আপনার একটি ছবি আপলোড করুন। Please upload a photo for your ID card</span>
                         </label>
                         <small class="pks-hint pks-hint-italic">নির্দেশনা: অনুগ্রহ করে সামনের দিক থেকে তোলা সাম্প্রতিক, পরিষ্কার ও পাসপোর্ট সাইজের ছবি আপলোড করুন।</small>
-                        <small class="pks-hint pks-hint-italic">Accepted file formats: JPG, JPEG, PNG<br>Maximum file size: 10 MB</small>
+                        <small class="pks-hint pks-hint-italic">Accepted file formats: JPG, JPEG, PNG, WebP<br>Maximum file size: 10 MB</small>
                         <input id="<?php echo esc_attr( $id . '-photo' ); ?>" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="pks-input-file">
                     </div>
                     <div class="pks-field pks-gforms-card">
@@ -977,7 +1162,7 @@ function pks_render_membership() {
                             <span class="pks-label-en">Please upload your signature for your ID card</span>
                         </label>
                         <small class="pks-hint pks-hint-italic">নির্দেশনা: সাদা কাগজের ওপর স্বাক্ষর করে পর্যাপ্ত আলোতে তোলা পরিষ্কার ও স্পষ্ট স্বাক্ষরের ছবি আপলোড করুন।</small>
-                        <small class="pks-hint pks-hint-italic">Accepted file formats: JPG, JPEG, PNG<br>Maximum file size: 10 MB</small>
+                        <small class="pks-hint pks-hint-italic">Accepted file formats: JPG, JPEG, PNG, WebP<br>Maximum file size: 10 MB</small>
                         <input id="<?php echo esc_attr( $id . '-signature' ); ?>" name="signature" type="file" accept="image/jpeg,image/png,image/webp" class="pks-input-file">
                     </div>
                 </div>

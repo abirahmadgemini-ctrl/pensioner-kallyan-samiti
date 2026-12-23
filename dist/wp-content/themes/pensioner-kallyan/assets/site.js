@@ -3210,14 +3210,13 @@
         const cache = new Map();
 
         let is3D = true;
-        let showAllPins = true;
         let zoom = 1;
-        let scaleY = 0.86;
-        let skewDeg = -4;
+        let scaleY = 0.92;
+        let skewDeg = -2.5;
         let centerX = halfW;
         let centerY = halfH;
         let dragging = false;
-        let dragStart = { x: 0, y: 0, cx: halfW, cy: halfH, sk: -4, sy: 0.86 };
+        let dragStart = { x: 0, y: 0, cx: halfW, cy: halfH, sk: -2.5, sy: 0.92 };
 
         function projectPoint(rawX, rawY) {
             if (!is3D) return [rawX, rawY];
@@ -3232,8 +3231,14 @@
             const vpW = Math.max(240, rect.width || 700);
             const vpH = Math.max(240, rect.height || 620);
             const vpAR = vpW / vpH;
-            const vh = (geoH * 1.15) / zoom;
-            const vw = vh * vpAR;
+            const effW = geoW * 1.10;
+            const effH = geoH * 1.12;
+            let vh = effH / zoom;
+            let vw = vh * vpAR;
+            if (vw < effW / zoom) {
+                vw = effW / zoom;
+                vh = vw / vpAR;
+            }
             return { vw, vh, vpW, vpH };
         }
 
@@ -3489,8 +3494,8 @@
             tooltip.innerHTML = `<strong>${distName} জেলা</strong><span>${toBnDigits(cnt)} জন সদস্য · ক্লিক করে তালিকা দেখুন</span>`;
             tooltip.hidden = false;
             const rect = stage.getBoundingClientRect();
-            const x = Math.min(rect.width - 170, Math.max(12, e.clientX - rect.left + 12));
-            const y = Math.max(48, e.clientY - rect.top - 42);
+            const x = Math.min(Math.max(12, rect.width - 195), Math.max(12, e.clientX - rect.left + 12));
+            const y = Math.min(Math.max(12, rect.height - 62), Math.max(12, e.clientY - rect.top - 48));
             tooltip.style.left = `${x}px`;
             tooltip.style.top = `${y}px`;
         }
@@ -3503,6 +3508,7 @@
                     selectMapDistrict(p.dataset.mmapDist, false, true);
                 }
             });
+            p.addEventListener('mouseenter', (e) => showTooltip(e, p.dataset.mmapDist));
             p.addEventListener('mousemove', (e) => showTooltip(e, p.dataset.mmapDist));
             p.addEventListener('mouseleave', () => { if (tooltip) tooltip.hidden = true; });
         });
@@ -3585,8 +3591,8 @@
                     }
                 } else {
                     zoom = 1;
-                    scaleY = 0.86;
-                    skewDeg = -4;
+                    scaleY = 0.92;
+                    skewDeg = -2.5;
                     centerX = halfW;
                     centerY = halfH;
                 }

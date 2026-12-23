@@ -52,6 +52,9 @@ add_action( 'after_setup_theme', function () {
     }
 } );
 
+// We output our own absolute canonical below; drop core's to avoid duplicates.
+remove_action( 'wp_head', 'rel_canonical' );
+
 add_action( 'wp_head', function () {
     $title   = wp_get_document_title();
     $desc    = get_bloginfo( 'description' ) ?: 'Pensioners Welfare Association, Bangladesh';
@@ -60,7 +63,8 @@ add_action( 'wp_head', function () {
     $fav_png = get_theme_file_uri( 'assets/favicon.png' );
     $fav_ico = get_theme_file_uri( 'assets/favicon.ico' );
     $apple   = get_theme_file_uri( 'assets/apple-touch-icon.png' );
-    $og_url  = is_singular() ? get_permalink() : home_url( '/' );
+    $og_img_w = 1200;
+    $og_img_h = 630;
     if ( is_singular( 'pks_profile' ) ) {
         $pid     = get_queried_object_id();
         $og_type = 'profile';
@@ -69,21 +73,33 @@ add_action( 'wp_head', function () {
         if ( $excerpt || $mno ) {
             $desc = trim( $excerpt . ( $mno ? ( $excerpt ? ' · ' : '' ) . 'সদস্য নং: ' . $mno : '' ) );
         }
-        $thumb = $pid ? get_the_post_thumbnail_url( $pid, 'large' ) : '';
+        $thumb = $pid ? wp_get_attachment_image_src( get_post_thumbnail_id( $pid ), 'large' ) : false;
         if ( $thumb ) {
-            $og_img = $thumb;
+            $og_img   = $thumb[0];
+            $og_img_w = (int) $thumb[1];
+            $og_img_h = (int) $thumb[2];
         }
     }
     echo '<link rel="icon" type="image/x-icon" href="' . esc_url( $fav_ico ) . '" />' . "\n";
     echo '<link rel="icon" type="image/png" sizes="64x64" href="' . esc_url( $fav_png ) . '" />' . "\n";
     echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $apple ) . '" />' . "\n";
+    global $wp;
+    $canonical = is_singular() ? get_permalink() : home_url( ! empty( $wp->request ) ? '/' . trim( $wp->request, '/' ) . '/' : '/' );
+    echo '<meta name="description" content="' . esc_attr( $desc ) . '" />' . "\n";
+    if ( is_404() || is_search() ) {
+        echo '<meta name="robots" content="noindex, follow" />' . "\n";
+    } else {
+        echo '<link rel="canonical" href="' . esc_url( $canonical ) . '" />' . "\n";
+    }
     echo '<meta property="og:type" content="' . esc_attr( $og_type ) . '" />' . "\n";
     echo '<meta property="og:title" content="' . esc_attr( $title ) . '" />' . "\n";
     echo '<meta property="og:description" content="' . esc_attr( $desc ) . '" />' . "\n";
-    echo '<meta property="og:url" content="' . esc_url( $og_url ) . '" />' . "\n";
+    echo '<meta property="og:url" content="' . esc_url( $canonical ) . '" />' . "\n";
     echo '<meta property="og:image" content="' . esc_url( $og_img ) . '" />' . "\n";
-    echo '<meta property="og:image:width" content="1200" />' . "\n";
-    echo '<meta property="og:image:height" content="630" />' . "\n";
+    if ( $og_img_w > 0 && $og_img_h > 0 ) {
+        echo '<meta property="og:image:width" content="' . esc_attr( $og_img_w ) . '" />' . "\n";
+        echo '<meta property="og:image:height" content="' . esc_attr( $og_img_h ) . '" />' . "\n";
+    }
     echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
     echo '<meta name="twitter:image" content="' . esc_url( $og_img ) . '" />' . "\n";
 }, 5 );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Pensioners Welfare Demo Content
  * Description: Custom post types, interactive membership form, and full demo installer for Pensioners Welfare Association, Bangladesh.
- * Version: 2.1.0
+ * Version: 2.1.2
  * Requires at least: 6.6
  * Requires PHP: 8.1
  */
@@ -126,7 +126,7 @@ function pks_demo_media() {
             $name = 'logo-bn.png';
         } elseif ( 'logo' === $key && is_readable( __DIR__ . '/media/logo.png' ) ) {
             $name = 'logo.png';
-        } elseif ( str_ends_with( $key, '-cutout' ) && is_readable( __DIR__ . '/media/' . $key . '.png' ) ) {
+        } elseif ( is_readable( __DIR__ . '/media/' . $key . '.png' ) ) {
             $name = $key . '.png';
         } else {
             $name = $key . '.jpg';
@@ -652,22 +652,25 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
     foreach ( $members as $idx => $m ) {
         $pid          = $m->ID;
         $serial_bn    = pks_bn_digits( sprintf( '%02d', $idx + 1 ) );
-        $fallback_pfx = $is_founder
-            ? sprintf( 'FN-%02d', $idx + 1 )
-            : ( 'advisory' === $group
-                ? sprintf( 'AD-%02d', $idx + 1 )
-                : ( $is_committee
-                    ? sprintf( 'EC-%02d', $idx + 1 )
-                    : ( 'citycorp-north' === $group
-                        ? sprintf( 'CCN-%02d', $idx + 1 )
-                        : ( 'citycorp-south' === $group ? sprintf( 'CCS-%02d', $idx + 1 ) : sprintf( 'PKS-2026-%03d', $idx + 1 ) ) ) ) );
+        $fallback_pfx = sprintf( 'PWAB-%s-%03d', current_time( 'Y' ), $idx + 1 );
         $mno          = get_post_meta( $pid, '_pks_member_no', true ) ?: $fallback_pfx;
         $name_bn      = get_post_meta( $pid, '_pks_member_name_bn', true );
         $employer     = get_post_meta( $pid, '_pks_member_employer', true ) ?: ( $m->post_excerpt ?: 'পেনশনার কল্যাণ সমিতি' );
         $service      = get_post_meta( $pid, '_pks_member_service_type', true ) ?: 'Civilian';
-        $present_addr = get_post_meta( $pid, '_pks_member_present_addr', true ) ?: ( get_post_meta( $pid, '_pks_member_district', true ) ?: 'কেন্দ্রীয় দপ্তর, ঢাকা' );
-        $district     = pks_extract_district( get_post_meta( $pid, '_pks_member_district', true ), $present_addr );
+        // Privacy: full present address is read only to derive district/
+        // division internally; SSR cards and data-search below must only
+        // ever contain upazila + district, never the full address.
+        $present_addr = get_post_meta( $pid, '_pks_member_present_addr', true ) ?: '';
+        $raw_district = get_post_meta( $pid, '_pks_member_district', true );
+        $district     = pks_extract_district( $raw_district, $present_addr );
+        if ( '' === trim( (string) $raw_district ) && ! in_array( $district, pks_all_districts_flat(), true ) ) {
+            // Extract fell back to an address fragment (e.g. postcode);
+            // that fragment is part of the private address, do not publish.
+            $district = 'অন্যান্য';
+        }
         $division     = get_post_meta( $pid, '_pks_member_division', true ) ?: pks_district_to_division( $district, $present_addr );
+        $upazila      = trim( (string) get_post_meta( $pid, '_pks_member_upazila', true ) );
+        $public_addr  = $upazila ? $upazila . ', ' . $district : $district;
         $tier         = get_post_meta( $pid, '_pks_member_tier', true ) ?: ( $is_general_dir ? 'সাধারণ সদস্য' : 'নির্বাহী পরিষদ' );
         $ftier        = get_post_meta( $pid, '_pks_founder_tier', true ) ?: '4';
         $is_life      = $is_founder ? ( '1' === (string) $ftier ) : ( ! $is_general_dir ? ( $idx < 2 ) : ( false !== strpos( $tier, 'আজীবন' ) || false !== stripos( $tier, 'Life' ) ) );
@@ -684,7 +687,9 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
 
         $d_alias     = $dist_aliases[ $district ] ?? '';
         $roles       = pks_get_profile_role_badges( $pid );
-        $search_blob = mb_strtolower( trim( $mno . ' ' . $name_bn . ' ' . $m->post_title . ' ' . $employer . ' ' . $present_addr . ' ' . $district . ' ' . $d_alias . ' ' . $division . ' ' . $service . ' ' . $tier . ' ' . implode( ' ', $roles ) ), 'UTF-8' );
+        // data-search is a public HTML attribute: upazila/district only,
+        // never the full present address.
+        $search_blob = mb_strtolower( trim( $mno . ' ' . $name_bn . ' ' . $m->post_title . ' ' . $employer . ' ' . $public_addr . ' ' . $district . ' ' . $d_alias . ' ' . $division . ' ' . $service . ' ' . $tier . ' ' . implode( ' ', $roles ) ), 'UTF-8' );
 
         $rows_data[] = array(
             'id'           => $pid,
@@ -694,8 +699,11 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
             'name_en'      => $m->post_title,
             'employer'     => $employer,
             'service'      => $service,
-            'present_addr' => $present_addr,
+            // Legacy field name kept for card templates; value is now
+            // only upazila + district (see $public_addr above).
+            'present_addr' => $public_addr,
             'district'     => $district,
+            'upazila'      => $upazila,
             'dist_aliases' => $d_alias,
             'division'     => $division,
             'tier'         => $tier,
@@ -1035,12 +1043,24 @@ add_shortcode( 'pks_member_table', function ( $atts = array() ) {
 function pks_format_hub_member( $mid ) {
     $m_tier  = get_post_meta( $mid, '_pks_member_tier', true ) ?: 'সাধারণ সদস্য';
     $is_life = ( false !== strpos( $m_tier, 'আজীবন' ) || false !== stripos( $m_tier, 'Life' ) );
-    $mno     = get_post_meta( $mid, '_pks_member_no', true ) ?: sprintf( 'PKS-2026-%03d', (int) $mid );
+    $mno     = get_post_meta( $mid, '_pks_member_no', true ) ?: sprintf( 'PWAB-%s-%03d', current_time( 'Y' ), (int) $mid );
     $name_bn = get_post_meta( $mid, '_pks_member_name_bn', true );
     $title   = get_the_title( $mid );
     $emp     = get_post_meta( $mid, '_pks_member_employer', true ) ?: ( get_the_excerpt( $mid ) ?: 'পেনশনার কল্যাণ সমিতি' );
+    // Full present address is read only to derive the district internally;
+    // it is never returned by this public formatter (REST + SSR cards).
     $addr    = get_post_meta( $mid, '_pks_member_present_addr', true ) ?: '';
-    $dist    = pks_extract_district( get_post_meta( $mid, '_pks_member_district', true ), $addr );
+    $raw_dist = get_post_meta( $mid, '_pks_member_district', true );
+    $dist    = pks_extract_district( $raw_dist, $addr );
+    if ( '' === trim( (string) $raw_dist ) && ! in_array( $dist, pks_all_districts_flat(), true ) ) {
+        // Address fragment fallback (e.g. postcode) must not be published.
+        $dist = 'অন্যান্য';
+    }
+    $upazila = trim( (string) get_post_meta( $mid, '_pks_member_upazila', true ) );
+    // Privacy: keep the legacy 'present_addr' field name so site.js cards
+    // keep working, but its value is now only upazila/district, never the
+    // member's full present address.
+    $public_addr = $upazila ? $upazila . ', ' . $dist : $dist;
     $srv     = get_post_meta( $mid, '_pks_member_service_type', true ) ?: 'Civilian';
     $thumb   = get_the_post_thumbnail_url( $mid, 'medium' );
 
@@ -1056,8 +1076,9 @@ function pks_format_hub_member( $mid ) {
         'is_life'      => $is_life,
         'roles'        => $lead_roles,
         'employer'     => $emp,
-        'present_addr' => $addr ?: $dist,
+        'present_addr' => $public_addr,
         'district'     => $dist,
+        'upazila'      => $upazila,
         'service'      => $srv,
         'link'         => get_permalink( $mid ),
         'avatar_url'   => $thumb ? $thumb : '',
@@ -1134,8 +1155,16 @@ function pks_query_district_members( $district, $page = 1, $per_page = 12, $q = 
                 'value'   => $q,
                 'compare' => 'LIKE',
             ),
+            // Privacy: q must not LIKE-search the full present-address meta,
+            // otherwise anyone could probe private addresses via this
+            // public REST endpoint. District/upazila remain searchable.
             array(
-                'key'     => '_pks_member_present_addr',
+                'key'     => '_pks_member_district',
+                'value'   => $q,
+                'compare' => 'LIKE',
+            ),
+            array(
+                'key'     => '_pks_member_upazila',
                 'value'   => $q,
                 'compare' => 'LIKE',
             ),
@@ -1154,7 +1183,7 @@ function pks_query_district_members( $district, $page = 1, $per_page = 12, $q = 
             array(
                 'taxonomy' => 'pks_member_group',
                 'field'    => 'slug',
-                'terms'    => array( 'member', 'district', 'upazila' ),
+                'terms'    => array( 'member' ),
             ),
         ),
         'meta_query'     => $meta_query,
@@ -1197,7 +1226,7 @@ function pks_compute_member_map_payload() {
             array(
                 'taxonomy' => 'pks_member_group',
                 'field'    => 'slug',
-                'terms'    => array( 'member', 'district', 'upazila' ),
+                'terms'    => array( 'member' ),
             ),
         ),
     ) );
@@ -1341,11 +1370,15 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
         }
         $coordinators[ $d_name ][] = array(
             'id'           => $dp->ID,
-            'mno'          => get_post_meta( $dp->ID, '_pks_member_no', true ) ?: sprintf( 'DST-%02d', count( $coordinators ) ),
+            'mno'          => get_post_meta( $dp->ID, '_pks_member_no', true ) ?: sprintf( 'PWAB-%s-%03d', current_time( 'Y' ), count( $coordinators ) ),
             'name'         => get_post_meta( $dp->ID, '_pks_member_name_bn', true ) ?: $dp->post_title,
             'tier'         => preg_replace( '/\s*\([^)]*\)/u', '', (string) ( get_post_meta( $dp->ID, '_pks_member_tier', true ) ?: $d_name . ' জেলা' ) ),
             'employer'     => get_post_meta( $dp->ID, '_pks_member_employer', true ) ?: 'পেনশনার কল্যাণ সমিতি',
-            'present_addr' => get_post_meta( $dp->ID, '_pks_member_present_addr', true ) ?: $d_name . ' জেলা শাখা',
+            // Privacy: coordinator chips are public SSR (all district
+            // panels are in the HTML, hidden ones included), so only
+            // upazila + district here, never the full present address.
+            'present_addr' => ( $coord_upz = trim( (string) get_post_meta( $dp->ID, '_pks_member_upazila', true ) ) ) ? $coord_upz . ', ' . $d_name : $d_name . ' জেলা শাখা',
+            'upazila'      => $coord_upz,
             'link'         => get_permalink( $dp->ID ),
             'avatar'       => get_the_post_thumbnail( $dp->ID, 'medium', array( 'class' => 'pks-roster-avatar-img', 'decoding' => 'async' ) ),
         );
@@ -1360,7 +1393,7 @@ add_shortcode( 'pks_district_hub', function ( $atts = array() ) {
             array(
                 'taxonomy' => 'pks_member_group',
                 'field'    => 'slug',
-                'terms'    => array( 'member', 'district', 'upazila' ),
+                'terms'    => array( 'member' ),
             ),
         ),
     ) );
@@ -1850,12 +1883,19 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
 
     static $map_geo_cache = null;
     if ( null === $map_geo_cache ) {
-        $geo_path      = plugin_dir_path( __FILE__ ) . 'bd-districts-map.json';
+        // Simplified geometry (Douglas-Peucker, ~85% smaller inline SVG);
+        // fall back to the full-precision file if the min copy is absent,
+        // unreadable, or fails to decode into usable district geometry.
         $map_geo_cache = array( 'viewBox' => '0 0 560 740', 'districts' => array() );
-        if ( file_exists( $geo_path ) ) {
+        foreach ( array( 'bd-districts-map.min.json', 'bd-districts-map.json' ) as $geo_file ) {
+            $geo_path = plugin_dir_path( __FILE__ ) . $geo_file;
+            if ( ! file_exists( $geo_path ) ) {
+                continue;
+            }
             $decoded = json_decode( (string) file_get_contents( $geo_path ), true );
             if ( is_array( $decoded ) && ! empty( $decoded['districts'] ) ) {
                 $map_geo_cache = $decoded;
+                break;
             }
         }
     }
@@ -1889,7 +1929,7 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
             <div class="pks-mmap-brand">
                 <span class="pks-mmap-kicker"><?php echo esc_html( $atts['kicker'] ); ?></span>
                 <h2 class="pks-mmap-title"><?php echo esc_html( $atts['title'] ); ?></h2>
-                <p class="pks-mmap-sub">বাংলাদেশের ৬৪ জেলার জীবন্ত সদস্য মানচিত্র — যেকোনো জেলা বা সদস্য সংখ্যার আইকনে ক্লিক করলে ডান পাশে ওই জেলার সদস্যদের তালিকা খুলবে।</p>
+                <p class="pks-mmap-sub">বাংলাদেশের ৬৪ জেলার জীবন্ত সদস্য মানচিত্র — যেকোনো জেলায় মাউস রাখলে সদস্য সংখ্যা দেখাবে এবং ক্লিক করলে ডান পাশে ওই জেলার সদস্যদের তালিকা খুলবে।</p>
             </div>
             <div class="pks-mmap-hud-right">
                 <div class="pks-mmap-kpis">
@@ -1920,7 +1960,6 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
                 <div class="pks-mmap-stage-glow" aria-hidden="true"></div>
                 <div class="pks-mmap-top-controls">
                     <button type="button" class="pks-mmap-ctrl-pill is-active" data-mmap-toggle-3d aria-pressed="true">৩ডি ভিউ</button>
-                    <button type="button" class="pks-mmap-ctrl-pill is-active" data-mmap-toggle-pins aria-pressed="true">সকল ৬৪ সংখ্যা</button>
                 </div>
 
                 <div class="pks-mmap-viewport" data-mmap-viewport>
@@ -1930,13 +1969,18 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
                                 <filter id="<?php echo esc_attr( $uid ); ?>-shadow" x="-15%" y="-15%" width="135%" height="135%">
                                     <feDropShadow dx="0" dy="44" stdDeviation="24" flood-color="#000000" flood-opacity="0.62" />
                                 </filter>
+                                <linearGradient id="<?php echo esc_attr( $uid ); ?>-river-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#38BDF8" />
+                                    <stop offset="50%" stop-color="#0EA5E9" />
+                                    <stop offset="100%" stop-color="#0284C7" />
+                                </linearGradient>
                                 <g id="<?php echo esc_attr( $uid ); ?>-extrude-base">
                                     <?php foreach ( $districts_geo as $dg ) : ?>
                                         <path d="<?php echo esc_attr( $dg['d'] ); ?>" />
                                     <?php endforeach; ?>
                                 </g>
                             </defs>
-                            <g data-mmap-tilt transform="translate(<?php echo esc_attr( (string) ( $geo_w * 0.5 ) ); ?>, <?php echo esc_attr( (string) ( $geo_h * 0.5 ) ); ?>) scale(1, 0.86) skewX(-4) translate(<?php echo esc_attr( (string) ( -$geo_w * 0.5 ) ); ?>, <?php echo esc_attr( (string) ( -$geo_h * 0.5 ) ); ?>)">
+                            <g data-mmap-tilt transform="translate(<?php echo esc_attr( (string) ( $geo_w * 0.5 ) ); ?>, <?php echo esc_attr( (string) ( $geo_h * 0.5 ) ); ?>) scale(1, 0.92) skewX(-2.5) translate(<?php echo esc_attr( (string) ( -$geo_w * 0.5 ) ); ?>, <?php echo esc_attr( (string) ( -$geo_h * 0.5 ) ); ?>)">
                                 <use href="#<?php echo esc_attr( $uid ); ?>-extrude-base" class="pks-mmap-extrude-layer is-deep" transform="translate(0, 44)" aria-hidden="true" />
                                 <use href="#<?php echo esc_attr( $uid ); ?>-extrude-base" class="pks-mmap-extrude-layer is-mid" transform="translate(0, 26)" aria-hidden="true" />
                                 <use href="#<?php echo esc_attr( $uid ); ?>-extrude-base" class="pks-mmap-extrude-layer is-rim" transform="translate(0, 10)" aria-hidden="true" />
@@ -1960,47 +2004,41 @@ add_shortcode( 'pks_member_map', function ( $atts = array() ) {
                                             aria-label="<?php echo esc_attr( $bn_d . ' জেলা: ' . pks_bn_digits( $c_val ) . ' জন সদস্য' ); ?>"
                                         />
                                     <?php endforeach; ?>
+                                    <g class="pks-mmap-rivers" aria-hidden="true">
+                                        <!-- অ্যাটলাস স্টাইল নদীপথ: যমুনা, পদ্মা, মেঘনা -->
+                                        <defs>
+                                            <path id="<?php echo esc_attr( $uid ); ?>-path-jamuna" d="M 885 410 C 855 495, 882 575, 854 660 C 826 745, 856 825, 838 910 C 820 995, 855 1075, 848 1165 C 842 1255, 875 1335, 862 1412" />
+                                            <path id="<?php echo esc_attr( $uid ); ?>-path-padma" d="M 185 1048 C 265 1105, 345 1110, 425 1175 C 505 1240, 585 1235, 675 1295 C 755 1345, 810 1385, 862 1412 C 940 1455, 1025 1515, 1115 1548 C 1175 1570, 1215 1588, 1240 1605" />
+                                            <path id="<?php echo esc_attr( $uid ); ?>-path-meghna" d="M 1495 975 C 1470 1045, 1415 1105, 1392 1175 C 1368 1245, 1355 1305, 1322 1375 C 1292 1440, 1295 1495, 1265 1555 C 1250 1585, 1245 1595, 1240 1605 C 1228 1695, 1252 1795, 1245 1895 C 1238 1995, 1268 2095, 1270 2205 C 1272 2245, 1275 2270, 1275 2290" />
+                                        </defs>
+                                        <!-- নরম জল-প্রান্ত (subtle shoreline halo) -->
+                                        <use href="#<?php echo esc_attr( $uid ); ?>-path-jamuna" class="pks-mmap-river-bank" />
+                                        <use href="#<?php echo esc_attr( $uid ); ?>-path-padma" class="pks-mmap-river-bank" />
+                                        <use href="#<?php echo esc_attr( $uid ); ?>-path-meghna" class="pks-mmap-river-bank" />
+                                        <!-- সূক্ষ্ম অ্যাটলাস জলরেখা -->
+                                        <use href="#<?php echo esc_attr( $uid ); ?>-path-jamuna" class="pks-mmap-river-core" />
+                                        <use href="#<?php echo esc_attr( $uid ); ?>-path-padma" class="pks-mmap-river-core" />
+                                        <use href="#<?php echo esc_attr( $uid ); ?>-path-meghna" class="pks-mmap-river-core" />
+                                        <!-- নদীপথ বরাবর বাঁকানো নাম (Curved Atlas Labels) -->
+                                        <text class="pks-mmap-river-label" dy="-16"><textPath href="#<?php echo esc_attr( $uid ); ?>-path-jamuna" startOffset="48%" text-anchor="middle">যমুনা</textPath></text>
+                                        <text class="pks-mmap-river-label" dy="-16"><textPath href="#<?php echo esc_attr( $uid ); ?>-path-padma" startOffset="44%" text-anchor="middle">পদ্মা</textPath></text>
+                                        <text class="pks-mmap-river-label" dy="-16"><textPath href="#<?php echo esc_attr( $uid ); ?>-path-meghna" startOffset="40%" text-anchor="middle">মেঘনা</textPath></text>
+                                    </g>
                                 </g>
                             </g>
                         </svg>
-
-                        <div class="pks-mmap-pins" data-mmap-pins>
-                            <?php foreach ( $districts_geo as $dg ) :
-                                $bn_d    = (string) $dg['bn'];
-                                $c_val   = (int) ( $cnt_all[ $bn_d ] ?? 0 );
-                                $cx_raw  = (float) $dg['cx'];
-                                $cy_raw  = (float) $dg['cy'];
-                                $cx_pct  = round( ( $cx_raw / $geo_w ) * 100, 3 );
-                                $cy_pct  = round( ( $cy_raw / $geo_h ) * 100, 3 );
-                                $is_sel  = false;
-                                $pin_cls = 'pks-mmap-pin' . ( $c_val > 0 ? ' is-active-dist' : ' is-zero-dist' ) . ( $c_val >= 15 ? ' is-hotspot' : '' );
-                                ?>
-                                <button
-                                    type="button"
-                                    class="<?php echo esc_attr( $pin_cls ); ?>"
-                                    style="left:<?php echo esc_attr( $cx_pct ); ?>%;top:<?php echo esc_attr( $cy_pct ); ?>%;"
-                                    data-mmap-pin="<?php echo esc_attr( $bn_d ); ?>"
-                                    data-cx="<?php echo esc_attr( (string) $cx_raw ); ?>"
-                                    data-cy="<?php echo esc_attr( (string) $cy_raw ); ?>"
-                                    title="<?php echo esc_attr( $bn_d . ' জেলা · ' . pks_bn_digits( $c_val ) . ' জন' ); ?>"
-                                    aria-label="<?php echo esc_attr( $bn_d . ' জেলা · ' . pks_bn_digits( $c_val ) . ' জন সদস্য দেখতে ক্লিক করুন' ); ?>"
-                                >
-                                    <?php echo $user_svg; ?>
-                                    <span class="pks-mmap-pin-cnt"><?php echo esc_html( pks_bn_digits( $c_val ) ); ?></span>
-                                </button>
-                            <?php endforeach; ?>
-                        </div>
                     </div>
                 </div>
 
                 <div class="pks-mmap-tooltip" data-mmap-tooltip hidden></div>
 
                 <div class="pks-mmap-bottom-bar">
-                    <div class="pks-mmap-legend" aria-label="সদস্য ঘনত্ব নির্দেশিকা">
+                    <div class="pks-mmap-legend" aria-label="সদস্য ঘনত্ব ও নদী নির্দেশিকা">
                         <span class="pks-mmap-leg-item"><i class="is-d0"></i> ০</span>
                         <span class="pks-mmap-leg-item"><i class="is-d1"></i> ১–৩</span>
                         <span class="pks-mmap-leg-item"><i class="is-d2"></i> ৪–১৪</span>
                         <span class="pks-mmap-leg-item"><i class="is-d3"></i> ১৫+</span>
+                        <span class="pks-mmap-leg-item"><i class="is-river"></i> পদ্মা · মেঘনা · যমুনা</span>
                     </div>
                     <div class="pks-mmap-zoom-bar">
                         <button type="button" class="pks-mmap-zbtn" data-mmap-zoom="out" aria-label="জুম আউট">−</button>
@@ -2103,7 +2141,6 @@ add_shortcode( 'pks_quick_reg', function () {
           <input id="hq-addr" name="present_address" type="text" required placeholder="যেমন: মিরপুর-১০, ঢাকা">
         </div>
         <button type="submit" class="pks-quick-submit">পরবর্তী ধাপ ও পূর্ণ ফর্ম →</button>
-        <p class="pks-quick-note">অথবা সরাসরি দেখুন: <a href="/member-benefits/">সদস্য ফি ও সুবিধা (১,৫০০/-)</a> · <a href="/general-members/">সদস্য নামের তালিকা</a></p>
       </form>
     </div>
     <?php
@@ -2227,9 +2264,13 @@ add_filter( 'the_content', function ( $content ) {
     $pid   = get_the_ID();
     $mno   = get_post_meta( $pid, '_pks_member_no', true );
     if ( ! $mno ) {
-        $mno = sprintf( 'PKS-%03d', (int) $pid );
+        $mno = sprintf( 'PWAB-%s-%03d', current_time( 'Y' ), (int) $pid );
     }
-    $chip  = '<p class="pks-profile-serial-chip" data-pks-profile-serial-chip><span class="pks-serial-lbl">সদস্য নং</span><strong>' . esc_html( $mno ) . '</strong></p>';
+    // Avoid duplicating the Member ID when the profile body already renders it (e.g., stat strip / details list).
+    $has_mno_in_content = ( '' !== $mno && false !== strpos( $content, $mno ) );
+    $chip  = $has_mno_in_content
+        ? ''
+        : '<p class="pks-profile-serial-chip" data-pks-profile-serial-chip><span class="pks-serial-lbl">সদস্য নং</span><strong>' . esc_html( $mno ) . '</strong></p>';
     $roles = pks_get_profile_role_badges( $pid );
     $rhtml = '';
     if ( ! empty( $roles ) ) {
@@ -2277,7 +2318,7 @@ add_action( 'add_meta_boxes', function () {
             </div>
             <?php
             $fields = array(
-                '_pks_member_no'           => 'সদস্য নং (খালি রাখলে অটো নম্বর: PKS-2026-XXX)',
+                '_pks_member_no'           => sprintf( 'সদস্য নং (খালি রাখলে অটো নম্বর: PWAB-%s-XXX)', current_time( 'Y' ) ),
                 '_pks_member_name_bn'      => 'বাংলা পূর্ণ নাম',
                 '_pks_member_tier'         => 'পদবি / সদস্য ধরন (যেমন: সাধারণ সদস্য, আজীবন সদস্য, সভাপতি)',
                 '_pks_extra_roles'         => 'অন্যান্য পদবি / অতিরিক্ত দায়িত্বসমূহ (| দিয়ে আলাদা করুন)',
@@ -2347,15 +2388,27 @@ add_action( 'save_post_pks_profile', function ( $post_id ) {
         if ( isset( $_POST[ $key ] ) ) {
             $val = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
             if ( '_pks_member_no' === $key && '' === $val ) {
-                global $wpdb;
-                $existing = $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_pks_member_no'" );
-                $used     = array_flip( $existing ?: array() );
-                $seq      = max( 100, count( $used ) + 1 );
-                do {
-                    $candidate = sprintf( 'PKS-2026-%03d', $seq );
-                    ++$seq;
-                } while ( isset( $used[ $candidate ] ) );
-                $val = $candidate;
+                if ( function_exists( 'pks_generate_next_member_no' ) ) {
+                    $val = pks_generate_next_member_no();
+                } else {
+                    global $wpdb;
+                    $year     = current_time( 'Y' );
+                    $prefix   = 'PWAB-' . $year . '-';
+                    $existing = $wpdb->get_col(
+                        $wpdb->prepare(
+                            "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value LIKE %s",
+                            '_pks_member_no',
+                            $wpdb->esc_like( $prefix ) . '%'
+                        )
+                    );
+                    $max = 0;
+                    foreach ( (array) $existing as $ev ) {
+                        if ( preg_match( '/^PWAB-\d{4}-(\d+)$/', (string) $ev, $m ) ) {
+                            $max = max( $max, (int) $m[1] );
+                        }
+                    }
+                    $val = $prefix . str_pad( (string) ( $max + 1 ), 3, '0', STR_PAD_LEFT );
+                }
             }
             update_post_meta( $post_id, $key, $val );
         }

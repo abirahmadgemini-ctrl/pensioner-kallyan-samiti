@@ -1,0 +1,265 @@
+<?php
+/**
+ * PKS Privacy Migration (one-time)
+ * ---------------------------------------------------------------------------
+ * উদ্দেশ্য: আগে প্রকাশিত/অপেক্ষমাণ সদস্য প্রোফাইলের post_content ও post_excerpt
+ * থেকে জন্মতারিখ (DOB) ও পূর্ণ বর্তমান ঠিকানা সরিয়ে, membership.php-র
+ * pks_build_public_profile_blocks() দিয়ে শুধু জেলা/উপজেলাসহ পুনর্নির্মাণ।
+ *
+ * ব্যবহার (সতর্কভাবে):
+ *  1. আগে সম্পূর্ণ DB backup নিন।
+ *  2. এই ফাইলের নাম বদলে pks-privacy-migration.php করুন এবং
+ *     plugin\pks-demo\ ফোল্ডারে রেখে pks-demo.php থেকে একবার require করুন,
+ *     অথবা wp-content\mu-plugins\ -এ রাখুন (সেক্ষেত্রে builder না পেলে
+ *     নিচের fallback include পথটি নিজের সেটআপ অনুযায়ী মিলিয়ে নিন)।
+ *  3. WP Admin > Tools > PKS Privacy Migration — প্রথমে অবশ্যই Dry-run।
+ *  4. সংখ্যা মিলিয়ে দেখে তারপর Apply। কাজ শেষে ফাইলটি সরিয়ে ফেলুন।
+ *
+ * গ্যারান্টি:
+ *  - শুধু manage_options ক্ষমতাধারী admin, nonce যাচাইসহ।
+ *  - Dry-run-ই default; Apply-তে আলাদা নিশ্চিতকরণ checkbox লাগবে।
+ *  - শুধু post_content ও post_excerpt বদলায় ($wpdb->update সরাসরি)।
+ *    meta, post_status, terms/taxonomy, slug — কিছুই ছোঁয়া হয় না।
+ *  - রিপোর্টে DOB/ঠিকানার মান ছাপা হয় না, শুধু সংখ্যা ও প্রোফাইল ID/নাম।
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! function_exists( 'pks_build_public_profile_blocks' ) ) {
+    $pks_membership_file = __DIR__ . '/membership.php';
+    if ( file_exists( $pks_membership_file ) ) {
+        require_once $pks_membership_file;
+    }
+}
+
+add_action( 'admin_menu', function () {
+    add_management_page(
+        'PKS Privacy Migration',
+        'PKS Privacy Migration',
+        'manage_options',
+        'pks-privacy-migration',
+        'pks_privacy_migration_page'
+    );
+} );
+
+/**
+ * একটি প্রোফাইলে DOB/পূর্ণ ঠিকানা ফাঁস আছে কিনা (মান প্রকাশ না করে)।
+ */
+function pks_privacy_profile_leaks( $post ) {
+    $haystack = (string) $post->post_content . "\n" . (string) $post->post_excerpt;
+
+    if ( false !== mb_strpos( $haystack, 'জন্মতারিখ (Date of Birth)' )
+        || false !== mb_strpos( $haystack, 'বর্তমান ঠিকানা (Present Address)' ) ) {
+        return true;
+    }
+
+    foreach ( array( '_pks_member_dob', '_pks_member_present_addr' ) as $meta_key ) {
+        $value = trim( (string) get_post_meta( $post->ID, $meta_key, true ) );
+        // খুব ছোট মান (যেমন শুধু জেলার নাম) ভুল শনাক্ত এড়াতে বাদ।
+        if ( mb_strlen( $value ) > 3 && false !== mb_strpos( $haystack, $value ) ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Builder দিয়ে নিরাপদ content/excerpt বানানো (approval পথের হুবহু নিয়ম)।
+ */
+function pks_privacy_rebuild_profile( $post ) {
+    $member_no    = get_post_meta( $post->ID, '_pks_member_no', true );
+    $name_bn      = get_post_meta( $post->ID, '_pks_member_name_bn', true );
+    $district     = get_post_meta( $post->ID, '_pks_member_district', true );
+    $upazila      = get_post_meta( $post->ID, '_pks_member_upazila', true );
+    $service_type = get_post_meta( $post->ID, '_pks_member_service_type', true );
+    $employer     = get_post_meta( $post->ID, '_pks_member_employer', true );
+    $tier         = get_post_meta( $post->ID, '_pks_member_tier', true ) ?: 'সাধারণ সদস্য';
+
+    $content = pks_build_public_profile_blocks( array(
+        'member_no'    => $member_no,
+        'name_bn'      => $name_bn,
+        'name_en'      => $post->post_title,
+        'district'     => $district,
+        'upazila'      => $upazila,
+        'service_type' => $service_type,
+        'employer'     => $employer,
+        'tier'         => $tier,
+    ) );
+
+    $excerpt_parts = array_filter( array(
+        $member_no,
+        $tier,
+        $employer ?: ( $district ?: 'বাংলাদেশ' ),
+    ) );
+    $excerpt = implode( ' · ', $excerpt_parts );
+
+    return array( $content, $excerpt );
+}
+
+function pks_privacy_migration_page() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_die( esc_html__( 'আপনার এই পেজ দেখার অনুমতি নেই।', 'pks-privacy-migration' ) );
+    }
+
+    $report = null;
+
+    if ( isset( $_POST['pks_privacy_migration_submit'] ) ) {
+        check_admin_referer( 'pks_privacy_migration' );
+
+        $mode = isset( $_POST['pks_migration_mode'] )
+            ? sanitize_text_field( wp_unslash( $_POST['pks_migration_mode'] ) )
+            : 'dry-run';
+        $apply = ( 'apply' === $mode );
+
+        if ( $apply && empty( $_POST['pks_migration_confirm_backup'] ) ) {
+            echo '<div class="notice notice-error"><p>'
+                . esc_html__( 'Apply করার আগে DB backup নেওয়ার নিশ্চিতকরণ checkbox-এ টিক দিন। কিছুই বদলানো হয়নি।', 'pks-privacy-migration' )
+                . '</p></div>';
+            $apply = false;
+            $mode  = 'dry-run';
+        }
+
+        if ( ! function_exists( 'pks_build_public_profile_blocks' ) ) {
+            echo '<div class="notice notice-error"><p>'
+                . esc_html__( 'pks_build_public_profile_blocks() পাওয়া যায়নি — membership.php লোড হয়েছে কিনা যাচাই করুন। কিছুই বদলানো হয়নি।', 'pks-privacy-migration' )
+                . '</p></div>';
+        } else {
+            global $wpdb;
+
+            $profiles = get_posts( array(
+                'post_type'      => 'pks_profile',
+                'post_status'    => array( 'publish', 'pending', 'draft', 'private', 'future' ),
+                'posts_per_page' => -1,
+                'orderby'        => 'ID',
+                'order'          => 'ASC',
+            ) );
+
+            $report = array(
+                'mode'         => $apply ? 'apply' : 'dry-run',
+                'total'        => count( $profiles ),
+                'leaked_before' => 0,
+                'updated'      => 0,
+                'errors'       => 0,
+                'leaked_after' => 0,
+                'items'        => array(),
+            );
+
+            foreach ( $profiles as $post ) {
+                if ( ! pks_privacy_profile_leaks( $post ) ) {
+                    continue;
+                }
+                $report['leaked_before']++;
+
+                list( $new_content, $new_excerpt ) = pks_privacy_rebuild_profile( $post );
+
+                if ( ! $apply ) {
+                    $report['items'][] = array( $post->ID, $post->post_title, $post->post_status, 'dry-run: বদলানো হবে' );
+                    continue;
+                }
+
+                // শুধু content/excerpt — meta/status/terms/slug অপরিবর্তিত।
+                $result = $wpdb->update(
+                    $wpdb->posts,
+                    array(
+                        'post_content' => $new_content,
+                        'post_excerpt' => $new_excerpt,
+                    ),
+                    array( 'ID' => $post->ID )
+                );
+
+                if ( false === $result ) {
+                    $report['errors']++;
+                    $report['items'][] = array( $post->ID, $post->post_title, $post->post_status, 'ত্রুটি: update ব্যর্থ' );
+                } else {
+                    clean_post_cache( $post->ID );
+                    $report['updated']++;
+                    $report['items'][] = array( $post->ID, $post->post_title, $post->post_status, 'হালনাগাদ হয়েছে' );
+                }
+            }
+
+            if ( $apply ) {
+                // পরে আবার গুনে যাচাই: আর কোনো প্রোফাইলে ফাঁস আছে কিনা।
+                $after = get_posts( array(
+                    'post_type'      => 'pks_profile',
+                    'post_status'    => array( 'publish', 'pending', 'draft', 'private', 'future' ),
+                    'posts_per_page' => -1,
+                    'orderby'        => 'ID',
+                    'order'          => 'ASC',
+                ) );
+                foreach ( $after as $post ) {
+                    if ( pks_privacy_profile_leaks( $post ) ) {
+                        $report['leaked_after']++;
+                    }
+                }
+            } else {
+                $report['leaked_after'] = $report['leaked_before'];
+            }
+        }
+    }
+    ?>
+    <div class="wrap">
+        <h1>PKS Privacy Migration</h1>
+        <p>আগে প্রকাশিত প্রোফাইলের content/excerpt থেকে জন্মতারিখ ও পূর্ণ ঠিকানা সরিয়ে
+           শুধু জেলা/উপজেলাসহ পুনর্নির্মাণ করে। meta, status ও terms বদলায় না।
+           <strong>আগে DB backup নিন, প্রথমে Dry-run চালান।</strong></p>
+
+        <form method="post">
+            <?php wp_nonce_field( 'pks_privacy_migration' ); ?>
+            <p>
+                <label>
+                    <input type="radio" name="pks_migration_mode" value="dry-run" checked>
+                    Dry-run (শুধু রিপোর্ট, কিছু বদলাবে না)
+                </label><br>
+                <label>
+                    <input type="radio" name="pks_migration_mode" value="apply">
+                    Apply (আসলেই হালনাগাদ করবে)
+                </label>
+            </p>
+            <p>
+                <label>
+                    <input type="checkbox" name="pks_migration_confirm_backup" value="1">
+                    আমি DB backup নিয়েছি (Apply-এর জন্য বাধ্যতামূলক)
+                </label>
+            </p>
+            <p>
+                <button type="submit" name="pks_privacy_migration_submit" class="button button-primary">
+                    চালান
+                </button>
+            </p>
+        </form>
+
+        <?php if ( null !== $report ) : ?>
+            <h2>রিপোর্ট (<?php echo esc_html( $report['mode'] ); ?>)</h2>
+            <ul>
+                <li>মোট প্রোফাইল: <?php echo esc_html( number_format_i18n( $report['total'] ) ); ?></li>
+                <li>আগে DOB/ঠিকানা ফাঁস ছিল: <?php echo esc_html( number_format_i18n( $report['leaked_before'] ) ); ?>টি প্রোফাইলে</li>
+                <li>হালনাগাদ হয়েছে: <?php echo esc_html( number_format_i18n( $report['updated'] ) ); ?></li>
+                <li>ত্রুটি: <?php echo esc_html( number_format_i18n( $report['errors'] ) ); ?></li>
+                <li>পরে DOB/ঠিকানা ফাঁস আছে: <?php echo esc_html( number_format_i18n( $report['leaked_after'] ) ); ?>টি প্রোফাইলে
+                    <?php echo 'dry-run' === $report['mode'] ? '(dry-run, তাই অপরিবর্তিত)' : ''; ?></li>
+            </ul>
+            <?php if ( ! empty( $report['items'] ) ) : ?>
+                <table class="widefat striped">
+                    <thead>
+                        <tr><th>ID</th><th>নাম (title)</th><th>Status</th><th>ফলাফল</th></tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ( $report['items'] as $item ) : ?>
+                        <tr>
+                            <td><?php echo esc_html( $item[0] ); ?></td>
+                            <td><?php echo esc_html( $item[1] ); ?></td>
+                            <td><?php echo esc_html( $item[2] ); ?></td>
+                            <td><?php echo esc_html( $item[3] ); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+            <p><em>এরপর content.json-এ পুরনো DOB/ঠিকানা থাকলে পরিষ্কার করুন, dist re-export করুন
+               এবং CDN cache purge করুন — নইলে static পেজে পুরনো তথ্য থেকে যাবে।
+               কাজ শেষে এই migration ফাইলটি সরিয়ে ফেলুন।</em></p>
+        <?php endif; ?>
+    </div>
+    <?php
+}

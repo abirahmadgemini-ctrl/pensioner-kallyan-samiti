@@ -2,6 +2,7 @@ import html
 import http.cookiejar
 import json
 import re
+import datetime
 import shutil
 import sys
 import urllib.parse
@@ -44,6 +45,8 @@ routes = [
 for entry in data:
     if entry.get('status') == 'pending':
         continue
+    if entry.get('slug') == 'sample-page':
+        continue  # WordPress default placeholder page; never publish it
     path = '/' if entry['slug'] == 'home' else '/' + prefixes[entry['kind']] + entry['slug'] + '/'
     if path not in routes:
         routes.append(path)
@@ -56,7 +59,7 @@ try:
             lnk = li.get('link') or ''
             if lnk.startswith(BASE):
                 rpath = lnk[len(BASE):]
-                if rpath and rpath not in routes:
+                if rpath and '/sample-page/' not in rpath and rpath not in routes:
                     routes.append(rpath)
 except Exception:
     pass
@@ -93,10 +96,15 @@ def strip_admin_bar(text):
     text = text.replace(' admin-bar', '').replace('admin-bar ', '')
     return text
 
-def clean_html(raw_html):
+def clean_html(raw_html, route='/'):
     text = raw_html.decode('utf-8', errors='replace')
     text = re.sub(r'<html\b', '<html data-pks-static="1"', text, count=1)
+    # Content is Bengali; WordPress locale may still emit en-US.
+    text = re.sub(r'(<html[^>]*\blang=")[^"]*(")', r'\g<1>bn\g<2>', text, count=1)
     text = strip_admin_bar(text)
+    # Drop head links that cannot exist on the static host (dead links).
+    text = re.sub(r'<link[^>]+href=[\'"][^\'"]*(?:/feed/|/comments/feed/|xmlrpc\.php|/wp-json/oembed/)[^\'"]*[\'"][^>]*>\s*', '', text)
+    text = re.sub(r'<link[^>]+href=[\'"]//127\.0\.0\.1[^\'"]*[\'"][^>]*>\s*', '', text)
 
     # Collect local asset URLs (CSS, JS, images, fonts)
     pattern = re.escape(BASE) + r'(/wp-(?:content|includes)/[^\s"\'<>)]+)'
@@ -124,6 +132,9 @@ def clean_html(raw_html):
         text = re.sub(r'(<meta\s+property="og:image"\s+content=")' + re.escape(BASE), r'\g<1>' + PUBLIC_ORIGIN, text)
         text = re.sub(r'(<meta\s+name="twitter:image"\s+content=")' + re.escape(BASE), r'\g<1>' + PUBLIC_ORIGIN, text)
 
+    # Canonical must be an absolute public URL, not root-relative.
+    text = re.sub(r'(<link\s+rel="canonical"\s+href=")[^"]*(")',
+                  r'\g<1>' + PUBLIC_ORIGIN + route + r'\g<2>', text)
     # Rewrite absolute local URLs to root-relative
     text = text.replace(BASE + '/', '/')
     text = text.replace(BASE, '')
@@ -155,7 +166,7 @@ for route in routes:
     raw = fetch(BASE + route)
     out_dir = DIST if route == '/' else DIST / route.strip('/')
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / 'index.html').write_bytes(clean_html(raw))
+    (out_dir / 'index.html').write_bytes(clean_html(raw, route))
 
 # Export static fallback JSON for [pks_district_hub] & [pks_member_map] across all 64 districts
 district_pool = set(['ঢাকা'])
@@ -203,12 +214,32 @@ static_api_dir.mkdir(parents=True, exist_ok=True)
     encoding='utf-8',
 )
 
-# Export 404 page
+# Export 404 page. Verify it is a real 404: some local setups answer unknown
+# routes with the homepage (HTTP 200), which previously shipped a 404.html
+# byte-identical to index.html. Detect that and write a real 404 instead.
 try:
     with opener.open(BASE + '/non-existent-pks-404-page/', timeout=20) as resp:
-        (DIST / '404.html').write_bytes(clean_html(resp.read()))
+        status_404 = resp.status
+        body_404 = clean_html(resp.read(), '/404.html')
 except urllib.error.HTTPError as err:
-    (DIST / '404.html').write_bytes(clean_html(err.read()))
+    status_404 = err.code
+    body_404 = clean_html(err.read(), '/404.html')
+home_bytes = (DIST / 'index.html').read_bytes() if (DIST / 'index.html').exists() else b''
+if status_404 == 200 or body_404 == home_bytes:
+    print(f'WARN: unknown route returned status {status_404} / homepage copy; '
+          'writing a standalone real 404.html instead. Check the WP 404 template.')
+    body_404 = (
+        '<!DOCTYPE html>\n<html data-pks-static="1" lang="bn">\n<head>\n'
+        '<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1" />\n'
+        '<meta name="robots" content="noindex" />\n'
+        '<title>পেজটি পাওয়া যায়নি (404) — পেনশনার কল্যাণ সমিতি, বাংলাদেশ</title>\n'
+        '<style>body{font-family:sans-serif;text-align:center;padding:4rem 1rem;color:#00253A}'
+        'a{color:#0e5e40;font-weight:700}</style>\n</head>\n<body>\n'
+        '<h1>পেজটি পাওয়া যায়নি</h1>\n'
+        '<p>দুঃখিত, আপনি যে পেজটি খুঁজছেন সেটি নেই বা সরিয়ে ফেলা হয়েছে।</p>\n'
+        '<p><a href="/">হোমপেজে ফিরুন</a></p>\n</body>\n</html>\n'
+    ).encode('utf-8')
+(DIST / '404.html').write_bytes(body_404)
 
 # Download all collected static assets (ignoring query strings on disk)
 downloaded = 0
@@ -253,6 +284,36 @@ idx_src = ROOT / 'search-index.json'
 if idx_src.is_file():
     shutil.copyfile(idx_src, DIST / 'search-index.json')
 
-# Add robots.txt & _headers for clean Cloudflare Pages caching
-(DIST / 'robots.txt').write_text('User-agent: *\nDisallow: /wp-admin/\n', encoding='utf-8')
+# sitemap.xml for search engines (public origin, exported routes only)
+today = datetime.date.today().isoformat()
+sitemap_urls = ''.join(
+    f'  <url><loc>{PUBLIC_ORIGIN}{route}</loc><lastmod>{today}</lastmod></url>\n'
+    for route in routes
+)
+(DIST / 'sitemap.xml').write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + sitemap_urls + '</urlset>\n',
+    encoding='utf-8',
+)
+
+# robots.txt & _headers for Cloudflare Pages (caching + security headers)
+(DIST / 'robots.txt').write_text(
+    'User-agent: *\nDisallow: /wp-admin/\n'
+    f'Sitemap: {PUBLIC_ORIGIN}/sitemap.xml\n',
+    encoding='utf-8',
+)
+(DIST / '_headers').write_text(
+    '/*\n'
+    '  X-Content-Type-Options: nosniff\n'
+    '  Referrer-Policy: strict-origin-when-cross-origin\n'
+    '  X-Frame-Options: SAMEORIGIN\n'
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=()\n'
+    '  Cache-Control: public, max-age=0, must-revalidate\n'
+    '/wp-content/*\n'
+    '  Cache-Control: public, max-age=31536000, immutable\n'
+    '/wp-includes/*\n'
+    '  Cache-Control: public, max-age=31536000, immutable\n',
+    encoding='utf-8',
+)
 print(f'Exported {len(routes)} HTML routes + 404.html + {downloaded} static assets into {DIST}')

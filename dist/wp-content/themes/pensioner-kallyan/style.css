@@ -1,7 +1,7 @@
 /*
 Theme Name: Pensioner Kallyan
 Description: Modern, fully editable WordPress block theme for the Pensioners Welfare Association, Bangladesh (পেনশনার কল্যাণ সমিতি, বাংলাদেশ).
-Version: 2.7.18
+Version: 2.7.22
 Requires at least: 6.6
 Requires PHP: 8.1
 Text Domain: pensioner-kallyan
@@ -6429,7 +6429,7 @@ main:has(.pks-advocacy-leaflet) .section-band:has(.pks-advocacy-leaflet) {
 .pks-album-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   background: radial-gradient(circle at center, #7D0F1D 0%, #1A1C21 100%);
   touch-action: pan-y;
@@ -6440,9 +6440,123 @@ main:has(.pks-advocacy-leaflet) .section-band:has(.pks-advocacy-leaflet) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20% !important;
+  object-position: center 35% !important;
   display: block;
 }
+
+/* Gallery focal points (2026-12-20): source photos are 2:1 with people
+   often right of centre and empty space on the left. The 16/9 stage plus
+   per-photo object-position keeps people centred instead of cropped. */
+.pks-album-stage img[src*="gallery-auditorium"],
+.pks-album-thumb img[src*="gallery-auditorium"],
+.pks-album-stage img[src*="seminar-pdf"],
+.pks-album-thumb img[src*="seminar-pdf"] { object-position: 62% 35% !important; }
+.pks-album-stage img[src*="gallery-bouquet-honor"],
+.pks-album-thumb img[src*="gallery-bouquet-honor"],
+.pks-album-stage img[src*="hero-2"],
+.pks-album-thumb img[src*="hero-2"] { object-position: 52% 35% !important; }
+.pks-album-stage img[src*="gallery-carrom-club"],
+.pks-album-thumb img[src*="gallery-carrom-club"],
+.pks-album-stage img[src*="gallery-cultural-song"],
+.pks-album-thumb img[src*="gallery-cultural-song"],
+.pks-album-stage img[src*="gallery-healthcheck"],
+.pks-album-thumb img[src*="gallery-healthcheck"],
+.pks-album-stage img[src*="gallery-library-books"],
+.pks-album-thumb img[src*="gallery-library-books"],
+.pks-album-stage img[src*="gallery-memory-album"],
+.pks-album-thumb img[src*="gallery-memory-album"],
+.pks-album-stage img[src*="gallery-pitha-utsab"],
+.pks-album-thumb img[src*="gallery-pitha-utsab"],
+.pks-album-stage img[src*="gallery-reunion"],
+.pks-album-thumb img[src*="gallery-reunion"],
+.pks-album-stage img[src*="gallery-tree-planting"],
+.pks-album-thumb img[src*="gallery-tree-planting"] { object-position: 62% 35% !important; }
+.pks-album-stage img[src*="gallery-digital-literacy"],
+.pks-album-thumb img[src*="gallery-digital-literacy"],
+.pks-album-stage img[src*="gallery-medicine"],
+.pks-album-thumb img[src*="gallery-medicine"],
+.pks-album-stage img[src*="hero-3"],
+.pks-album-thumb img[src*="hero-3"] { object-position: 58% 35% !important; }
+.pks-album-stage img[src*="gallery-fellowship"],
+.pks-album-thumb img[src*="gallery-fellowship"],
+.pks-album-stage img[src*="gallery-morning-walk"],
+.pks-album-thumb img[src*="gallery-morning-walk"],
+.pks-album-stage img[src*="gallery-sports-badminton"],
+.pks-album-thumb img[src*="gallery-sports-badminton"],
+.pks-album-stage img[src*="district-network"],
+.pks-album-thumb img[src*="district-network"],
+.pks-album-stage img[src*="hero-1"],
+.pks-album-thumb img[src*="hero-1"] { object-position: 68% 35% !important; }
+.pks-album-stage img[src*="gallery-roundtable"],
+.pks-album-thumb img[src*="gallery-roundtable"],
+.pks-album-stage img[src*="annual-plan"],
+.pks-album-thumb img[src*="annual-plan"],
+.pks-album-stage img[src*="meeting"],
+.pks-album-thumb img[src*="meeting"],
+.pks-album-stage img[src*="discussion"],
+.pks-album-thumb img[src*="discussion"],
+.pks-album-stage img[src*="hall"],
+.pks-album-thumb img[src*="hall"],
+.pks-album-stage img[src*="notes"],
+.pks-album-thumb img[src*="notes"] { object-position: 55% 35% !important; }
+.pks-album-stage img[src*="/hero.jpg"],
+.pks-album-thumb img[src*="/hero.jpg"],
+.pks-album-stage img[src*="hero-1024"],
+.pks-album-thumb img[src*="hero-1024"] { object-position: 65% 35% !important; }
+
+
+/* Stronger right-focal overrides: people sit far right in these photos */
+.pks-album-stage img[src*="gallery-cultural-song"],
+.pks-album-thumb img[src*="gallery-cultural-song"],
+.pks-album-stage img[src*="gallery-pitha-utsab"],
+.pks-album-thumb img[src*="gallery-pitha-utsab"],
+.pks-album-stage img[src*="gallery-reunion"],
+.pks-album-thumb img[src*="gallery-reunion"] { object-position: 74% 35% !important; }
+.pks-album-stage img[src*="gallery-fellowship"],
+.pks-album-thumb img[src*="gallery-fellowship"],
+.pks-album-stage img[src*="gallery-morning-walk"],
+.pks-album-thumb img[src*="gallery-morning-walk"],
+.pks-album-stage img[src*="gallery-sports-badminton"],
+.pks-album-thumb img[src*="gallery-sports-badminton"],
+.pks-album-stage img[src*="district-network"],
+.pks-album-thumb img[src*="district-network"],
+.pks-album-stage img[src*="hero-1"],
+.pks-album-thumb img[src*="hero-1"] { object-position: 85% 35% !important; }
+
+/* Gallery balance pass 2 (2026-12-20): originals are 2:1 with people
+   right of centre and empty space left (generation composition). At 16/9
+   only ~11% width is cropped, so object-position alone cannot centre
+   people. The 3/2 stage crops ~25%, letting moderate focal values put
+   people visually central with roughly even space both sides. CSS only:
+   original photo pixels/faces are untouched. */
+.pks-album-stage img[src*="gallery-auditorium"], .pks-album-thumb img[src*="gallery-auditorium"],
+.pks-album-stage img[src*="gallery-roundtable"], .pks-album-thumb img[src*="gallery-roundtable"],
+.pks-album-stage img[src*="annual-plan"], .pks-album-thumb img[src*="annual-plan"],
+.pks-album-stage img[src*="meeting"], .pks-album-thumb img[src*="meeting"],
+.pks-album-stage img[src*="discussion"], .pks-album-thumb img[src*="discussion"],
+.pks-album-stage img[src*="hall"], .pks-album-thumb img[src*="hall"],
+.pks-album-stage img[src*="notes"], .pks-album-thumb img[src*="notes"] { object-position: 55% 35% !important; }
+.pks-album-stage img[src*="gallery-bouquet-honor"], .pks-album-thumb img[src*="gallery-bouquet-honor"],
+.pks-album-stage img[src*="gallery-healthcheck"], .pks-album-thumb img[src*="gallery-healthcheck"],
+.pks-album-stage img[src*="gallery-tree-planting"], .pks-album-thumb img[src*="gallery-tree-planting"],
+.pks-album-stage img[src*="/hero.jpg"], .pks-album-thumb img[src*="/hero.jpg"],
+.pks-album-stage img[src*="hero-1024"], .pks-album-thumb img[src*="hero-1024"] { object-position: 60% 35% !important; }
+.pks-album-stage img[src*="gallery-digital-literacy"], .pks-album-thumb img[src*="gallery-digital-literacy"],
+.pks-album-stage img[src*="gallery-library-books"], .pks-album-thumb img[src*="gallery-library-books"],
+.pks-album-stage img[src*="gallery-medicine"], .pks-album-thumb img[src*="gallery-medicine"],
+.pks-album-stage img[src*="gallery-memory-album"], .pks-album-thumb img[src*="gallery-memory-album"],
+.pks-album-stage img[src*="seminar-pdf"], .pks-album-thumb img[src*="seminar-pdf"],
+.pks-album-stage img[src*="hero-2"], .pks-album-thumb img[src*="hero-2"],
+.pks-album-stage img[src*="hero-3"], .pks-album-thumb img[src*="hero-3"] { object-position: 62% 35% !important; }
+.pks-album-stage img[src*="gallery-carrom-club"], .pks-album-thumb img[src*="gallery-carrom-club"] { object-position: 65% 35% !important; }
+.pks-album-stage img[src*="gallery-cultural-song"], .pks-album-thumb img[src*="gallery-cultural-song"],
+.pks-album-stage img[src*="gallery-fellowship"], .pks-album-thumb img[src*="gallery-fellowship"],
+.pks-album-stage img[src*="gallery-pitha-utsab"], .pks-album-thumb img[src*="gallery-pitha-utsab"],
+.pks-album-stage img[src*="gallery-reunion"], .pks-album-thumb img[src*="gallery-reunion"],
+.pks-album-stage img[src*="district-network"], .pks-album-thumb img[src*="district-network"],
+.pks-album-stage img[src*="hero-1"], .pks-album-thumb img[src*="hero-1"] { object-position: 72% 35% !important; }
+.pks-album-stage img[src*="gallery-morning-walk"], .pks-album-thumb img[src*="gallery-morning-walk"],
+.pks-album-stage img[src*="gallery-sports-badminton"], .pks-album-thumb img[src*="gallery-sports-badminton"] { object-position: 78% 35% !important; }
 
 .pks-album-stage img:not(.is-slide-active) {
   display: none;
@@ -6516,8 +6630,8 @@ main:has(.pks-advocacy-leaflet) .section-band:has(.pks-advocacy-leaflet) {
 .pks-album-thumb {
   appearance: none;
   flex: 0 0 auto;
-  width: 50px;
-  height: 38px;
+  width: 56px;
+  height: 36px;
   padding: 0;
   border-radius: 8px;
   border: 1.5px solid #DFE5E9;
@@ -6543,7 +6657,7 @@ main:has(.pks-advocacy-leaflet) .section-band:has(.pks-advocacy-leaflet) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 35%;
   display: block;
 }
 
@@ -11963,6 +12077,50 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
   stroke-width: 1.75;
 }
 
+/* Highlighted Major Rivers: Padma, Meghna, Jamuna */
+.pks-mmap-rivers {
+  pointer-events: none;
+}
+
+.pks-mmap-river-bank {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pks-mmap-river-core {
+  fill: none;
+  stroke: #7FB3D5;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.68;
+}
+
+.pks-mmap-river-label {
+  font-family: inherit;
+  font-size: 46px;
+  font-style: normal;
+  font-weight: 800;
+  fill: #0C4A6E;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.96);
+  stroke-width: 11px;
+  stroke-linejoin: round;
+  letter-spacing: 0.03em;
+  opacity: 1;
+}
+
+.pks-mmap-leg-item i.is-river {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38BDF8 0%, #0EA5E9 50%, #0284C7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
 .pks-mmap-pins {
   position: absolute;
   inset: 0;
@@ -12593,9 +12751,15 @@ body main .section-band .pks-mmap h2.pks-mmap-title {
     gap: 0.35rem;
   }
   .pks-mmap-legend {
-    padding: 0.22rem 0.55rem;
-    gap: 0.42rem;
-    font-size: 0.68rem;
+    padding: 0.28rem 0.6rem;
+    gap: 0.28rem 0.5rem;
+    font-size: 0.66rem;
+    flex-wrap: wrap;
+    border-radius: 12px;
+    max-width: calc(100% - 110px);
+  }
+  .pks-mmap-leg-item {
+    white-space: nowrap;
   }
   .pks-mmap-zoom-bar {
     padding: 2px;
@@ -12986,5 +13150,74 @@ body.admin-bar .pks-a11y-drawer {
   .pks-mmap-drawer-list {
     max-height: none !important;
     overflow: visible !important;
+  }
+}
+
+/* ==========================================================================
+   Header overlap fix (2026-12-20)
+   Fixed header was fully transparent on cover pages, so scrolled content
+   (section headings) showed through the logo/nav/search and looked broken.
+   - Header gains a solid background + shadow as soon as the page scrolls
+     (CSS scroll-driven animation; graceful fallback keeps a soft backdrop).
+   - Anchor/section jumps stop below the fixed header (admin-bar aware).
+   ========================================================================== */
+html {
+  scroll-padding-top: 148px;
+}
+body.admin-bar {
+  scroll-padding-top: 180px;
+}
+main :is(section, .section-band, h1, h2, h3)[id],
+main .section-band {
+  scroll-margin-top: 148px;
+}
+body.admin-bar main :is(section, .section-band, h1, h2, h3)[id],
+body.admin-bar main .section-band {
+  scroll-margin-top: 180px;
+}
+@media (max-width: 960px) {
+  html { scroll-padding-top: 118px; }
+  body.admin-bar { scroll-padding-top: 164px; }
+  main :is(section, .section-band, h1, h2, h3)[id],
+  main .section-band { scroll-margin-top: 118px; }
+  body.admin-bar main :is(section, .section-band, h1, h2, h3)[id],
+  body.admin-bar main .section-band { scroll-margin-top: 164px; }
+}
+
+/* Keep top menu bar 100% transparent over the homepage cover photo (no white backdrop box). */
+.wp-site-blocks:has(.pks-header-shell):has(.homepage-cover) .site-header {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+html body .wp-site-blocks:not(:has(.homepage-cover)) .site-header {
+  background: linear-gradient(135deg, #6E0D19 0%, #9E1324 58%, #780F1D 100%) !important;
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes pks-header-solidify {
+    from {
+      background-color: rgba(255,255,255,0);
+      box-shadow: 0 0 0 rgba(20, 22, 27, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+    to {
+      background-color: rgba(255,255,255,0.96);
+      box-shadow: 0 8px 28px rgba(20, 22, 27, 0.16);
+      backdrop-filter: blur(12px) saturate(150%);
+      -webkit-backdrop-filter: blur(12px) saturate(150%);
+    }
+  }
+  .wp-site-blocks:has(.pks-header-shell):has(.homepage-cover) .site-header {
+    background-color: rgba(255,255,255,0);
+    background-image: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    animation: pks-header-solidify linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px 180px;
   }
 }
