@@ -486,7 +486,8 @@ members_home = section(
         btns(('পূর্ণাঙ্গ নির্বাহী কমিটি', '/committee/'), ('ফাউন্ডারস তালিকা', '/founders/')),
     ], 'section-heading')
     + p('পেনশনার কল্যাণ সমিতি, বাংলাদেশের কেন্দ্রীয় নির্বাহী পরিষদের দায়িত্বশীল সদস্যবৃন্দ। প্রতিটি নামে ক্লিক করলে বিস্তারিত প্রোফাইল দেখা যাবে এবং কার্ড, স্লাইডার, কমপ্যাক্ট গ্রিড ও তালিকা—এই ৪টি ভিউ স্টাইলে দেখতে পারবেন। (সাধারণ ও আজীবন সদস্যদের জেলাভিত্তিক তালিকা “সদস্যবৃন্দ ও ফর্ম” মেনুতে আলাদাভাবে সংরক্ষিত রয়েছে।)')
-    + block('shortcode', '[pks_member_table group="committee" default_view="cards" title="কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৫–২০২৬)" kicker="কেন্দ্রীয় নির্বাহী পরিষদ · EXECUTIVE COMMITTEE" per_page="6"]')
+    + block('shortcode', '[pks_member_table group="committee" default_view="cards" title="কেন্দ্রীয় নির্বাহী কমিটির তালিকা (২০২৫–২০২৬)" kicker="কেন্দ্রীয় নির্বাহী পরিষদ · EXECUTIVE COMMITTEE" per_page="4"]')
+    + block('html', '<div class="pks-ec-more-wrap" style="text-align:center;margin:1.25rem 0 0.75rem;"><a class="wp-block-button__link wp-element-button" href="/committee/" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.78rem 1.9rem;border-radius:999px;font-weight:700;background:#9E1324;color:#ffffff;text-decoration:none;border:1px solid #9E1324;box-shadow:0 6px 18px rgba(158,19,36,0.2);">আরও দেখুন (সকল ১৩ জন সদস্য) →</a></div>')
     + btns(('উপদেষ্টা কমিটি', '/advisory-committee/'), ('জেলা কমিটিসমূহ (৬৪ জেলা)', '/branches/'), ('সদস্য নিবন্ধন ফর্ম', '/membership/')),
 )
 
