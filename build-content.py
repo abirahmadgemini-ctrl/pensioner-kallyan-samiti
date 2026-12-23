@@ -2216,13 +2216,19 @@ for item in data:
         continue
     url = '/' if item['slug'] == 'home' else '/' + prefixes[item['kind']] + item['slug'] + '/'
     img_key = item.get('image') or ''
-    avatar_url = f'/wp-content/uploads/2026/12/{img_key}.jpg' if img_key.startswith('member-') else ''
+    avatar_url = f'/wp-content/uploads/2026/12/{img_key}.png' if img_key.startswith('member-') else ''
+    member_no = str((item.get('meta') or {}).get('_pks_member_no') or '').strip()
+    summary_txt = item['summary']
+    if member_no and member_no not in summary_txt:
+        summary_txt = f"{member_no} · {summary_txt}"
     entry = {
         'title': item['title'],
-        'summary': item['summary'],
+        'summary': summary_txt,
         'type': type_labels.get(item['kind'], 'পাতা'),
         'url': url,
     }
+    if member_no:
+        entry['member_no'] = member_no
     if avatar_url:
         entry['avatar'] = avatar_url
     search_idx.append(entry)
