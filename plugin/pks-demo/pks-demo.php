@@ -9,6 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/membership.php';
+require_once __DIR__ . '/admin-menu.php';
 
 function pks_register_content_types() {
     $locale_is_bengali = str_starts_with( get_user_locale(), 'bn' );
