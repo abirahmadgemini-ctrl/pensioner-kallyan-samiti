@@ -640,11 +640,11 @@ ol,ul{box-sizing:border-box}:root :where(.wp-block-list.has-background){padding:
                 </article>
                                         </div>
         <div class="pks-roster-pagination" data-pks-roster-pager hidden></div>
-        <p class="pks-roster-empty" data-pks-roster-empty hidden>কোনো সদস্য খুঁজে পাওয়া যায়নি। অন্য নাম, জেলা বা ফিল্টার চেষ্টা করুন।</p>
+        <div class="pks-ec-home-wrap"><style>.pks-ec-home-wrap:not(.is-expanded) .pks-roster-row:nth-of-type(n+5){display:none !important;}.pks-ec-home-wrap:not(.is-expanded) .pks-roster-pager,.pks-ec-home-wrap:not(.is-expanded) .pks-roster-pagination{display:none !important;}.pks-ec-expand-btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.78rem 1.9rem;border-radius:999px;font-weight:700;background:#9E1324;color:#ffffff;border:1px solid #9E1324;cursor:pointer;box-shadow:0 6px 18px rgba(158,19,36,0.2);font-family:inherit;font-size:0.95rem;}.pks-ec-expand-btn:hover{background:#7E0F1D;border-color:#7E0F1D;}</style><p class="pks-roster-empty" data-pks-roster-empty hidden>কোনো সদস্য খুঁজে পাওয়া যায়নি। অন্য নাম, জেলা বা ফিল্টার চেষ্টা করুন।</p>
     </div>
     
 
-<div class="pks-ec-more-wrap" style="text-align:center;margin:1.25rem 0 0.75rem"><a class="wp-block-button__link wp-element-button" href="/committee/" style="align-items:center;gap:0.5rem;padding:0.78rem 1.9rem;border-radius:999px;font-weight:700;background:#9E1324;color:#ffffff;text-decoration:none;border:1px solid #9E1324">আরও দেখুন (সকল ১৩ জন সদস্য) →</a></div>
+<div class="pks-ec-more-wrap" style="text-align:center;margin:1.25rem 0 0.75rem;"><button type="button" class="wp-block-button__link wp-element-button pks-ec-expand-btn" aria-expanded="false" onclick="var w=this.closest('.pks-ec-home-wrap');if(!w)return;var open=w.classList.toggle('is-expanded');this.setAttribute('aria-expanded',open?'true':'false');this.textContent=open?'সংক্ষিপ্ত করুন ↑':'আরও দেখুন (বাকি ৯ জন সদস্য) ↓';">আরও দেখুন (বাকি ৯ জন সদস্য) ↓</button></div></div>
 
 <div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
 <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/advisory-committee/">উপদেষ্টা কমিটি</a></div>
